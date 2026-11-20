@@ -9,6 +9,7 @@ through, and picks a bus's frames out of the recording.
 from __future__ import annotations
 
 from looper.application.bench_joining import answering, settled_bench
+from looper.application.bus_naming import bus_id_named
 from looper.application.event_stream import EventStream
 from looper.application.ports import Inspector, SimulationRefusedError
 from looper.domain.model.bench import (
@@ -22,6 +23,8 @@ from looper.domain.model.readings import Exchange
 
 #: What `bus_records(sender=...)` takes for a frame of any other device of the bench.
 ANY_PEER = "peer"
+#: What `bus_records(sender=...)` takes for what a program on the host sent through a breakout.
+HOST = "host"
 #: How long a join may take: both devices are built as libraries first.
 JOIN_TIMEOUT_SECONDS = 600.0
 #: How long a leave may take: both devices restart alone.
@@ -117,7 +120,8 @@ class BenchMembership:
 
         On a bench a frame another device sent names it in `sender_device`;
         `sender` picks those of one device, ``"peer"`` those of any other
-        device. Reads the recording from event `since` until it reached the
+        device, ``"host"`` those a program on the host sent through a
+        breakout. Reads the recording from event `since` until it reached the
         time the clock stands at now: right after `advance` a server, on a
         bench each one from its own device, may still be taking the last
         frames in.
@@ -135,22 +139,20 @@ class BenchMembership:
 
     def _bus_id(self, name: str) -> int:
         """The id of the bus the firmware calls `name`."""
-        buses = self._inspector.read_buses()
-        for bus in buses:
-            if bus.name == name:
-                return bus.bus_id
-        known = ", ".join(sorted(bus.name for bus in buses)) or "none at all"
-        raise SimulationRefusedError(
-            f"the firmware registered no bus named {name!r}; it has {known}"
-        )
+        return bus_id_named(self._inspector, name)
 
 
 def _sent_by(exchange: Exchange, sender: str | None) -> bool:
-    """Whether a frame is one of `sender`'s: any for None, another device's for ``peer``."""
+    """Whether a frame is one of `sender`'s: any for None, another device's for ``peer``.
+
+    ``host`` is what a program on the host sent through a breakout.
+    """
     if sender is None:
         return True
     if sender == ANY_PEER:
         return exchange.from_peer
+    if sender == HOST:
+        return exchange.from_host
     return exchange.sender_device == sender
 
 

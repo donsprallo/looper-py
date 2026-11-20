@@ -31,6 +31,8 @@ class BoardNodeKind(StrEnum):
     PWM = "pwm"
     #: Another device of the bench on a joined bus, drawn at the end of its rail.
     PEER = "peer"
+    #: A program on the host reached through a breakout, ``host:3``, titled ``127.0.0.1:27000``.
+    HOST = "host"
 
 
 class BoardEdgeKind(StrEnum):
@@ -98,6 +100,8 @@ class BoardNode:
             name, ``joined with gateway``; empty for every other node.
         join_hint_text: A CAN bus that could be joined, on its empty rail's
             second line; empty for every other node.
+        breakout_text: A bus with a breakout: the rail's caption after its
+            name, ``on the host as socketcand :29536``; empty for every other node.
     """
 
     key: str
@@ -127,6 +131,7 @@ class BoardNode:
     empty_text: str = ""
     joined_text: str = ""
     join_hint_text: str = ""
+    breakout_text: str = ""
 
     @property
     def is_port(self) -> bool:

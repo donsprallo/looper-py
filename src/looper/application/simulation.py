@@ -16,6 +16,7 @@ from looper.application import pulses
 from looper.application.bench_membership import BenchMembership
 from looper.application.board_reading import BoardReading
 from looper.application.bootloader import Otp
+from looper.application.breakout_access import BreakoutAccess
 from looper.application.chain_runs import run_until_chain
 from looper.application.event_stream import EventStream
 from looper.application.expectations import MICROSECONDS_PER_SECOND, Expectations
@@ -64,7 +65,7 @@ from looper.domain.model.interrupts import Interrupts
 from looper.domain.model.pwm import PwmOutput, PwmOutputs
 
 
-class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership):
+class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, BreakoutAccess):
     """One running simulation, as a test sees it.
 
     Use it as a context manager, or call `close` when done: closing lets go

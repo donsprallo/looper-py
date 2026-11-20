@@ -178,6 +178,17 @@ from looper.domain.model.board import (
     BoardTap,
 )
 from looper.domain.model.board_state import BoardNodeState, BoardState, BoardTapState
+from looper.domain.model.breakouts import (
+    Breakout,
+    BreakoutKind,
+    BreakoutKindOption,
+    BreakoutKinds,
+    BreakoutOrigin,
+    BreakoutOverflow,
+    Breakouts,
+    HostPort,
+    RunBreakouts,
+)
 from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
 from looper.domain.model.servers import AnnouncedServer
 from looper.infrastructure.bench_run import BenchProLockedError
@@ -215,6 +226,13 @@ __all__ = [
     "BoardNodeState",
     "BoardState",
     "BoardTapState",
+    "Breakout",
+    "BreakoutKind",
+    "BreakoutKindOption",
+    "BreakoutKinds",
+    "BreakoutOrigin",
+    "BreakoutOverflow",
+    "Breakouts",
     "SignalLabel",
     "GroupDo",
     "SwitchGroup",
@@ -239,6 +257,7 @@ __all__ = [
     "EventBlock",
     "EventLink",
     "Hold",
+    "HostPort",
     "Mark",
     "PinTargetState",
     "PinDo",
@@ -301,6 +320,7 @@ __all__ = [
     "Profile",
     "ProfileEntry",
     "Quiet",
+    "RunBreakouts",
     "RunStatus",
     "Signal",
     "SignalGraph",

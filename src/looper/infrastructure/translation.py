@@ -29,6 +29,7 @@ from looper.domain.model import (
 )
 from looper.domain.model.event_loss import EventLoss, RingCount
 from looper.infrastructure import (
+    breakout_translation,
     interrupt_translation,
     mark_translation,
     pwm_translation,
@@ -97,6 +98,7 @@ def run_status_of(message: contract.RunState) -> RunStatus:
         peer_stop_text=message.peer_stop_text,
         bench_chip_text=message.bench_chip_text,
         bench_chip_hover_text=message.bench_chip_hover_text,
+        breakouts=breakout_translation.run_breakouts_of(message),
     )
 
 
@@ -282,6 +284,8 @@ def _exchange_of(event: contract.Event) -> Exchange:
         sender_text=exchange.sender_text,
         acknowledged_by_text=exchange.acknowledged_by_text,
         refused_text=exchange.refused_text,
+        from_host=exchange.source == contract.SOURCE_HOST,
+        host_text=exchange.host_text,
     )
 
 

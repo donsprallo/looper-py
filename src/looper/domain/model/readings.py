@@ -12,6 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import StrEnum
 
+from looper.domain.model.breakouts import RunBreakouts
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.graph_switches import GraphSwitchMark
 from looper.domain.model.interrupt_facts import InterruptMark
@@ -101,6 +102,10 @@ class Exchange:
             ``acknowledged by thermostat``; empty when nobody did.
         refused_text: Why nobody acknowledged it, naming the other device's
             state; empty when somebody did.
+        from_host: Whether a program on the host sent it through a
+            breakout; its `sender_text` is then ``host``.
+        host_text: For one from the host, the Exchange tab's sentence:
+            ``From the host through 127.0.0.1:27000 · entered at 1.1000 s.``
     """
 
     bus_id: int
@@ -117,6 +122,8 @@ class Exchange:
     sender_text: str = ""
     acknowledged_by_text: str = ""
     refused_text: str = ""
+    from_host: bool = False
+    host_text: str = ""
 
     @property
     def was_refused(self) -> bool:
@@ -195,6 +202,7 @@ class RunStatus:
             empty while every device runs.
         bench_chip_text: The header's chip, ``⇄ gateway``; empty off a bench.
         bench_chip_hover_text: The chip's hover.
+        breakouts: What the header says about the buses broken out to the host.
     """
 
     now_us: int
@@ -212,6 +220,7 @@ class RunStatus:
     peer_stop_text: str = ""
     bench_chip_text: str = ""
     bench_chip_hover_text: str = ""
+    breakouts: RunBreakouts = RunBreakouts()
 
 
 @dataclass(frozen=True)

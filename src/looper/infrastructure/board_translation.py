@@ -58,6 +58,7 @@ def node_of(node: contract.BoardNode) -> BoardNode:
         empty_text=node.empty_text,
         joined_text=node.joined_text,
         join_hint_text=node.join_hint_text,
+        breakout_text=node.breakout_text,
     )
 
 

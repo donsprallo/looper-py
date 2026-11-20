@@ -165,6 +165,15 @@ def test_bus_records_are_picked_by_bus_and_by_sender() -> None:
     assert simulation.bus_records("CAN1", sender="peer")[0].sender_text == "gateway"
 
 
+def test_what_the_host_sent_through_a_breakout_is_picked_as_host() -> None:
+    inspector, simulation = a_device()
+    from_host = replace(a_frame(2, 0x101), sender_text="host", from_host=True)
+    inspector.exchanges = (a_frame(1, 0x100), from_host)
+
+    assert simulation.bus_records("CAN1", sender="host") == (from_host,)
+    assert simulation.bus_records(sender="peer") == ()
+
+
 def test_a_bus_the_firmware_lacks_is_a_refusal_that_names_those_it_has() -> None:
     _, simulation = a_device()
 

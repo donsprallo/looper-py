@@ -59,6 +59,7 @@ from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 from looper.infrastructure.grpc_bench import GrpcBenchCalls
 from looper.infrastructure.grpc_board import GrpcBoardCalls
 from looper.infrastructure.grpc_boot import GrpcBootCalls
+from looper.infrastructure.grpc_breakouts import GrpcBreakoutCalls
 from looper.infrastructure.grpc_chains import GrpcChainCalls
 from looper.infrastructure.grpc_graph import GrpcGraphCalls
 from looper.infrastructure.grpc_interrupts import GrpcInterruptCalls
@@ -105,6 +106,7 @@ class GrpcInspector(
     GrpcGraphCalls,
     GrpcBoardCalls,
     GrpcBenchCalls,
+    GrpcBreakoutCalls,
     Inspector,
 ):
     """The inspector contract, spoken to a server at one address."""
