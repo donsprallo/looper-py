@@ -24,6 +24,11 @@ dev = [
     # Only the code generation script needs these.
     "grpcio-tools>=1.84.0",
     "hypothesis>=6.140",
+    # The breakout examples talk to the firmware as a host program would:
+    # pyserial over socket:// and python-can's socketcand interface. The
+    # library does not need them; their tests skip without them.
+    "pyserial>=3.5",
+    "python-can>=4.6.1",
 ]
 # The handbook in docs/: uv run --group docs sphinx-build -W docs docs/_build
 docs = [
