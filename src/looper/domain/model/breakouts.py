@@ -154,7 +154,7 @@ class Breakout:
         kind: How it is opened.
         overflow: Its overflow rule.
         origin: Who made it.
-        origin_text: ``from this window``, ``from looper.toml``.
+        origin_text: ``opened while running``, ``from looper.toml``.
         where_text: Where the host reaches it: ``127.0.0.1:27000``,
             ``socketcand :29536``, ``COM6``, the pty's link.
         state_text: ``waiting for a client``, ``open``, ``2 clients``,
