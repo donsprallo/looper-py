@@ -73,6 +73,7 @@ which remains as a deprecated alias).
 | `send_bus_message(looper.BusMessage(...))` | one message onto a bus |
 | `exchanges(since)`, `read_events(since)` | reading the recorded traffic back, exchange by exchange or page by page |
 | `bus_records(bus, sender=..., since=...)` | a bus's recorded frames once the recording caught up with the clock; on a bench each names its sender (`sender_device`, `sender_text`) and who acknowledged it (`acknowledged_by_text`) |
+| `open_breakout(bus, as_=..., port=...)`, `breakouts()`, `breakout_kinds(bus)`, `change_breakout(...)`, `close_breakout(...)` | a UART port or a CAN bus opened on the host -- TCP for pyserial `socket://`, socketcand for python-can, a pty, a COM pair -- so that a program there talks to the firmware; what it sent is recorded as sent by `host` (`bus_records(bus, sender="host")`) |
 | `bench_state()`, `join_candidates(bus)`, `join_bus(bus, candidate)`, `wait_for_bench()`, `leave_bench()` | the bench this device is on, and joining another running simulation's bus or leaving (Pro) |
 | `clear_recordings()`, `clear_measurements()` | throwing away what was recorded and counted, between two phases of a test |
 | `run_state()`, `timings()`, `memory()` | the run, the call counts and the heap and stack as they stand |
@@ -128,7 +129,9 @@ The tests under `tests/integration` start looper-srv (`LOOPER_SRV_EXE`, by
 default the debug build of a `looper-srv` checkout beside this one) and build
 and run the test firmware in `fixtures/` of a `looper-docs` checkout beside this
 one (`LOOPER_FIXTURES` points elsewhere); they skip without it or without a C
-compiler. looper-core is not started, not even as a reference.
+compiler. The breakout examples there talk to the firmware through pyserial
+and python-can, both in the dev group; they skip without them. looper-core is
+not started, not even as a reference.
 
 The contract is `src/looper/infrastructure/contract/looper_inspector.proto`,
 a copy of the schema in `looper-srv`; `tests/test_contract_in_step.py` fails

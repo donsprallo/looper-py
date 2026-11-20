@@ -361,6 +361,86 @@ with the server's sentence; a join that did not go through raises
 .. autoclass:: looper.JoinBusChoice
 ```
 
+## Breakouts: a bus out to the host
+
+A breakout opens a UART port or a CAN bus of the simulation on the computer
+the server runs on, so that a program there talks to the firmware as it talks
+to a board: pyserial over `socket://`, python-can's socketcand interface,
+PuTTY, SavvyCAN. looper opens a port and never creates one; what may be
+opened, where it is reached and every sentence about it are looper-srv's.
+
+```python
+import can
+
+breakout = simulation.open_breakout("CAN1", as_="socketcand")
+bus = can.Bus(interface="socketcand", host="127.0.0.1", port=breakout.number, channel="can1")
+simulation.advance(0.6)
+status = bus.recv(timeout=1.0)          # 0x100, stamped with its simulated time
+bus.send(can.Message(arbitration_id=0x101, data=[1, 1], is_extended_id=False))
+simulation.advance(0.01)
+simulation.bus_records("CAN1", sender="host")   # the frame, sender_text "host"
+```
+
+```python
+import serial
+
+breakout = simulation.open_breakout("UART1", as_="tcp", uart_port=1)
+port = serial.serial_for_url(f"socket://127.0.0.1:{breakout.number}", timeout=0.2)
+```
+
+`open_breakout(bus, as_=..., port=..., uart_port=..., overflow=...)` takes
+what `[[breakouts]]` of `looper.toml` takes: `as_` is `tcp`, `pty` (Linux,
+macOS) or `com` (Windows, one end of a com0com pair) for a UART and
+`socketcand` for CAN; `port` is the TCP number of `tcp` and `socketcand` (left
+out: any free one, socketcand 29536), the pty's link or the COM port's name;
+`overflow` is `hold` (nothing is lost) or `drop` (COM and pty only). The
+breakout it returns says where the host reaches it -- `number`, `where_text`
+`127.0.0.1:27000`, `instruction_text` -- and `notice_text` what was done. It
+opens at the next boundary of the run: what the host sends enters at a pass
+boundary, what the firmware sends leaves at its end, both in simulated time,
+so a held clock is advanced for anything to move.
+
+`breakout_kinds(bus)` is what a bus can be broken out as here, each kind
+available or not and why, with the COM ports of the computer.
+`breakouts()` lists every breakout -- of `looper.toml`, of the board code and
+of every client -- with its state and counts; `.on("UART1", uart_port=1)` is
+one bus's. `change_breakout(breakout, port=..., overflow=...)` opens one again
+with other settings, `close_breakout(breakout)` closes it and returns the
+server's notice. A breakout lasts until the server ends; a restart keeps it.
+
+What a host program sent is an exchange with `from_host` set, `sender_text`
+`host` and `host_text`, the Exchange tab's sentence; `bus_records(bus,
+sender="host")` picks them. `run_state().breakouts` carries the header's
+texts.
+
+Every kind is free; a real COM port (no end of a pair) is Pro and raises
+`ProFeatureLockedError` in the free download. A refusal -- a second breakout
+on a port, a UART port the board code put a peer on, SPI or I2C, a project's
+code without a simulation -- raises `SimulationRefusedError` with the
+server's sentence.
+
+```{eval-rst}
+.. autoclass:: looper.Breakout
+
+.. autoclass:: looper.Breakouts
+   :members: on
+
+.. autoclass:: looper.BreakoutKinds
+   :members: kind
+
+.. autoclass:: looper.BreakoutKindOption
+
+.. autoclass:: looper.HostPort
+
+.. autoclass:: looper.BreakoutKind
+
+.. autoclass:: looper.BreakoutOverflow
+
+.. autoclass:: looper.BreakoutOrigin
+
+.. autoclass:: looper.RunBreakouts
+```
+
 ## Interrupts and DMA
 
 `simulation.interrupts()` reads the interrupt sources and the lock,
