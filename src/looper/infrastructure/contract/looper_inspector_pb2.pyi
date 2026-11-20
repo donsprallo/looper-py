@@ -65,6 +65,7 @@ class ProFeature(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     PRO_FEATURE_SCENARIOS: _ClassVar[ProFeature]
     PRO_FEATURE_HARDWARE: _ClassVar[ProFeature]
     PRO_FEATURE_BENCH: _ClassVar[ProFeature]
+    PRO_FEATURE_BREAKOUT_REAL_PORT: _ClassVar[ProFeature]
 
 class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -101,6 +102,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_BOARD: _ClassVar[Capability]
     CAPABILITY_SIGNAL_LIMITS: _ClassVar[Capability]
     CAPABILITY_BENCH: _ClassVar[Capability]
+    CAPABILITY_BREAKOUTS: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -134,6 +136,7 @@ class EventKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     EVENT_KIND_TASK: _ClassVar[EventKind]
     EVENT_KIND_PWM: _ClassVar[EventKind]
     EVENT_KIND_GRAPH_SWITCH: _ClassVar[EventKind]
+    EVENT_KIND_BREAKOUT: _ClassVar[EventKind]
 
 class InterruptEventKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -234,6 +237,7 @@ class Source(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SOURCE_CHAIN: _ClassVar[Source]
     SOURCE_GRAPH: _ClassVar[Source]
     SOURCE_LINK: _ClassVar[Source]
+    SOURCE_HOST: _ClassVar[Source]
 
 class TriggerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -522,6 +526,26 @@ class BenchPhase(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     BENCH_PHASE_JOINING: _ClassVar[BenchPhase]
     BENCH_PHASE_ON_BENCH: _ClassVar[BenchPhase]
     BENCH_PHASE_LEAVING: _ClassVar[BenchPhase]
+
+class BreakoutKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    BREAKOUT_KIND_UNSPECIFIED: _ClassVar[BreakoutKind]
+    BREAKOUT_KIND_COM: _ClassVar[BreakoutKind]
+    BREAKOUT_KIND_TCP: _ClassVar[BreakoutKind]
+    BREAKOUT_KIND_PTY: _ClassVar[BreakoutKind]
+    BREAKOUT_KIND_SOCKETCAND: _ClassVar[BreakoutKind]
+    BREAKOUT_KIND_TRANSPORT: _ClassVar[BreakoutKind]
+
+class BreakoutOverflow(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    BREAKOUT_OVERFLOW_HOLD: _ClassVar[BreakoutOverflow]
+    BREAKOUT_OVERFLOW_DROP: _ClassVar[BreakoutOverflow]
+
+class BreakoutOrigin(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    BREAKOUT_ORIGIN_CLIENT: _ClassVar[BreakoutOrigin]
+    BREAKOUT_ORIGIN_LOOPER_TOML: _ClassVar[BreakoutOrigin]
+    BREAKOUT_ORIGIN_BOARD_CODE: _ClassVar[BreakoutOrigin]
 CONTRACT_VERSION_UNSPECIFIED: ContractVersion
 CONTRACT_VERSION_CURRENT: ContractVersion
 REFUSAL_NONE: Refusal
@@ -557,6 +581,7 @@ PRO_FEATURE_RUN_FINDINGS: ProFeature
 PRO_FEATURE_SCENARIOS: ProFeature
 PRO_FEATURE_HARDWARE: ProFeature
 PRO_FEATURE_BENCH: ProFeature
+PRO_FEATURE_BREAKOUT_REAL_PORT: ProFeature
 CAPABILITY_UNSPECIFIED: Capability
 CAPABILITY_PACED: Capability
 CAPABILITY_JOBS: Capability
@@ -590,6 +615,7 @@ CAPABILITY_GRAPH_GROUPS: Capability
 CAPABILITY_BOARD: Capability
 CAPABILITY_SIGNAL_LIMITS: Capability
 CAPABILITY_BENCH: Capability
+CAPABILITY_BREAKOUTS: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -614,6 +640,7 @@ EVENT_KIND_CHAIN: EventKind
 EVENT_KIND_TASK: EventKind
 EVENT_KIND_PWM: EventKind
 EVENT_KIND_GRAPH_SWITCH: EventKind
+EVENT_KIND_BREAKOUT: EventKind
 INTERRUPT_EVENT_PENDING: InterruptEventKind
 INTERRUPT_EVENT_ENTERED: InterruptEventKind
 INTERRUPT_EVENT_LEFT: InterruptEventKind
@@ -678,6 +705,7 @@ SOURCE_COMPONENT: Source
 SOURCE_CHAIN: Source
 SOURCE_GRAPH: Source
 SOURCE_LINK: Source
+SOURCE_HOST: Source
 TRIGGER_MODE_SINGLE: TriggerMode
 TRIGGER_MODE_NORMAL: TriggerMode
 EDGE_RISE: EdgePolarity
@@ -852,6 +880,17 @@ BENCH_PHASE_ALONE: BenchPhase
 BENCH_PHASE_JOINING: BenchPhase
 BENCH_PHASE_ON_BENCH: BenchPhase
 BENCH_PHASE_LEAVING: BenchPhase
+BREAKOUT_KIND_UNSPECIFIED: BreakoutKind
+BREAKOUT_KIND_COM: BreakoutKind
+BREAKOUT_KIND_TCP: BreakoutKind
+BREAKOUT_KIND_PTY: BreakoutKind
+BREAKOUT_KIND_SOCKETCAND: BreakoutKind
+BREAKOUT_KIND_TRANSPORT: BreakoutKind
+BREAKOUT_OVERFLOW_HOLD: BreakoutOverflow
+BREAKOUT_OVERFLOW_DROP: BreakoutOverflow
+BREAKOUT_ORIGIN_CLIENT: BreakoutOrigin
+BREAKOUT_ORIGIN_LOOPER_TOML: BreakoutOrigin
+BREAKOUT_ORIGIN_BOARD_CODE: BreakoutOrigin
 
 class Empty(_message.Message):
     __slots__ = ()
@@ -1151,7 +1190,7 @@ class RunReply(_message.Message):
     def __init__(self, ack: _Optional[_Union[Ack, _Mapping]] = ..., state: _Optional[_Union[RunState, _Mapping]] = ...) -> None: ...
 
 class RunState(_message.Message):
-    __slots__ = ("now_us", "mode", "pace_ratio", "behind_us", "slipped_us", "epoch", "next_event_seq", "pass_cost_us", "target_us", "queued_commands", "hold_reason", "life", "resets", "life_text", "watchdog", "reset_loop_text", "power_cut_text", "time_model", "bench_text", "peer_stop_text", "bench_chip_text", "bench_chip_hover_text")
+    __slots__ = ("now_us", "mode", "pace_ratio", "behind_us", "slipped_us", "epoch", "next_event_seq", "pass_cost_us", "target_us", "queued_commands", "hold_reason", "life", "resets", "life_text", "watchdog", "reset_loop_text", "power_cut_text", "time_model", "bench_text", "peer_stop_text", "bench_chip_text", "bench_chip_hover_text", "open_breakouts", "breakout_clock_text", "breakout_clock_hover_text", "breakout_traffic_text", "breakout_traffic_hover_text")
     NOW_US_FIELD_NUMBER: _ClassVar[int]
     MODE_FIELD_NUMBER: _ClassVar[int]
     PACE_RATIO_FIELD_NUMBER: _ClassVar[int]
@@ -1174,6 +1213,11 @@ class RunState(_message.Message):
     PEER_STOP_TEXT_FIELD_NUMBER: _ClassVar[int]
     BENCH_CHIP_TEXT_FIELD_NUMBER: _ClassVar[int]
     BENCH_CHIP_HOVER_TEXT_FIELD_NUMBER: _ClassVar[int]
+    OPEN_BREAKOUTS_FIELD_NUMBER: _ClassVar[int]
+    BREAKOUT_CLOCK_TEXT_FIELD_NUMBER: _ClassVar[int]
+    BREAKOUT_CLOCK_HOVER_TEXT_FIELD_NUMBER: _ClassVar[int]
+    BREAKOUT_TRAFFIC_TEXT_FIELD_NUMBER: _ClassVar[int]
+    BREAKOUT_TRAFFIC_HOVER_TEXT_FIELD_NUMBER: _ClassVar[int]
     now_us: int
     mode: ClockMode
     pace_ratio: float
@@ -1196,7 +1240,12 @@ class RunState(_message.Message):
     peer_stop_text: str
     bench_chip_text: str
     bench_chip_hover_text: str
-    def __init__(self, now_us: _Optional[int] = ..., mode: _Optional[_Union[ClockMode, str]] = ..., pace_ratio: _Optional[float] = ..., behind_us: _Optional[int] = ..., slipped_us: _Optional[int] = ..., epoch: _Optional[int] = ..., next_event_seq: _Optional[int] = ..., pass_cost_us: _Optional[int] = ..., target_us: _Optional[int] = ..., queued_commands: _Optional[int] = ..., hold_reason: _Optional[str] = ..., life: _Optional[int] = ..., resets: _Optional[int] = ..., life_text: _Optional[str] = ..., watchdog: _Optional[_Union[WatchdogState, _Mapping]] = ..., reset_loop_text: _Optional[str] = ..., power_cut_text: _Optional[str] = ..., time_model: _Optional[_Union[TimeModelState, _Mapping]] = ..., bench_text: _Optional[str] = ..., peer_stop_text: _Optional[str] = ..., bench_chip_text: _Optional[str] = ..., bench_chip_hover_text: _Optional[str] = ...) -> None: ...
+    open_breakouts: int
+    breakout_clock_text: str
+    breakout_clock_hover_text: str
+    breakout_traffic_text: str
+    breakout_traffic_hover_text: str
+    def __init__(self, now_us: _Optional[int] = ..., mode: _Optional[_Union[ClockMode, str]] = ..., pace_ratio: _Optional[float] = ..., behind_us: _Optional[int] = ..., slipped_us: _Optional[int] = ..., epoch: _Optional[int] = ..., next_event_seq: _Optional[int] = ..., pass_cost_us: _Optional[int] = ..., target_us: _Optional[int] = ..., queued_commands: _Optional[int] = ..., hold_reason: _Optional[str] = ..., life: _Optional[int] = ..., resets: _Optional[int] = ..., life_text: _Optional[str] = ..., watchdog: _Optional[_Union[WatchdogState, _Mapping]] = ..., reset_loop_text: _Optional[str] = ..., power_cut_text: _Optional[str] = ..., time_model: _Optional[_Union[TimeModelState, _Mapping]] = ..., bench_text: _Optional[str] = ..., peer_stop_text: _Optional[str] = ..., bench_chip_text: _Optional[str] = ..., bench_chip_hover_text: _Optional[str] = ..., open_breakouts: _Optional[int] = ..., breakout_clock_text: _Optional[str] = ..., breakout_clock_hover_text: _Optional[str] = ..., breakout_traffic_text: _Optional[str] = ..., breakout_traffic_hover_text: _Optional[str] = ...) -> None: ...
 
 class WatchdogState(_message.Message):
     __slots__ = ("running", "timeout_us", "last_kick_us", "deadline_us", "remaining_us", "kicks", "is_close", "remaining_text", "last_kick_text", "text")
@@ -1325,7 +1374,7 @@ class ChannelValueSince(_message.Message):
     def __init__(self, channel_id: _Optional[int] = ..., value: _Optional[float] = ..., since_us: _Optional[int] = ...) -> None: ...
 
 class Event(_message.Message):
-    __slots__ = ("event_seq", "sim_us", "sample", "pin", "exchange", "call", "command", "job", "fault", "run", "trigger_fired", "trigger_disarmed", "reset", "life", "flash", "interrupt", "dma", "chain", "task", "pwm", "graph_switch")
+    __slots__ = ("event_seq", "sim_us", "sample", "pin", "exchange", "call", "command", "job", "fault", "run", "trigger_fired", "trigger_disarmed", "reset", "life", "flash", "interrupt", "dma", "chain", "task", "pwm", "graph_switch", "breakout")
     EVENT_SEQ_FIELD_NUMBER: _ClassVar[int]
     SIM_US_FIELD_NUMBER: _ClassVar[int]
     SAMPLE_FIELD_NUMBER: _ClassVar[int]
@@ -1347,6 +1396,7 @@ class Event(_message.Message):
     TASK_FIELD_NUMBER: _ClassVar[int]
     PWM_FIELD_NUMBER: _ClassVar[int]
     GRAPH_SWITCH_FIELD_NUMBER: _ClassVar[int]
+    BREAKOUT_FIELD_NUMBER: _ClassVar[int]
     event_seq: int
     sim_us: int
     sample: Sample
@@ -1368,7 +1418,8 @@ class Event(_message.Message):
     task: TaskSwitch
     pwm: PwmChange
     graph_switch: GraphSwitchEvent
-    def __init__(self, event_seq: _Optional[int] = ..., sim_us: _Optional[int] = ..., sample: _Optional[_Union[Sample, _Mapping]] = ..., pin: _Optional[_Union[PinChange, _Mapping]] = ..., exchange: _Optional[_Union[Exchange, _Mapping]] = ..., call: _Optional[_Union[Call, _Mapping]] = ..., command: _Optional[_Union[CommandApplied, _Mapping]] = ..., job: _Optional[_Union[JobEvent, _Mapping]] = ..., fault: _Optional[_Union[Fault, _Mapping]] = ..., run: _Optional[_Union[RunEvent, _Mapping]] = ..., trigger_fired: _Optional[_Union[TriggerFired, _Mapping]] = ..., trigger_disarmed: _Optional[_Union[TriggerDisarmed, _Mapping]] = ..., reset: _Optional[_Union[ResetMark, _Mapping]] = ..., life: _Optional[_Union[LifeMark, _Mapping]] = ..., flash: _Optional[_Union[FlashMark, _Mapping]] = ..., interrupt: _Optional[_Union[InterruptEvent, _Mapping]] = ..., dma: _Optional[_Union[DmaEvent, _Mapping]] = ..., chain: _Optional[_Union[ChainFire, _Mapping]] = ..., task: _Optional[_Union[TaskSwitch, _Mapping]] = ..., pwm: _Optional[_Union[PwmChange, _Mapping]] = ..., graph_switch: _Optional[_Union[GraphSwitchEvent, _Mapping]] = ...) -> None: ...
+    breakout: BreakoutEvent
+    def __init__(self, event_seq: _Optional[int] = ..., sim_us: _Optional[int] = ..., sample: _Optional[_Union[Sample, _Mapping]] = ..., pin: _Optional[_Union[PinChange, _Mapping]] = ..., exchange: _Optional[_Union[Exchange, _Mapping]] = ..., call: _Optional[_Union[Call, _Mapping]] = ..., command: _Optional[_Union[CommandApplied, _Mapping]] = ..., job: _Optional[_Union[JobEvent, _Mapping]] = ..., fault: _Optional[_Union[Fault, _Mapping]] = ..., run: _Optional[_Union[RunEvent, _Mapping]] = ..., trigger_fired: _Optional[_Union[TriggerFired, _Mapping]] = ..., trigger_disarmed: _Optional[_Union[TriggerDisarmed, _Mapping]] = ..., reset: _Optional[_Union[ResetMark, _Mapping]] = ..., life: _Optional[_Union[LifeMark, _Mapping]] = ..., flash: _Optional[_Union[FlashMark, _Mapping]] = ..., interrupt: _Optional[_Union[InterruptEvent, _Mapping]] = ..., dma: _Optional[_Union[DmaEvent, _Mapping]] = ..., chain: _Optional[_Union[ChainFire, _Mapping]] = ..., task: _Optional[_Union[TaskSwitch, _Mapping]] = ..., pwm: _Optional[_Union[PwmChange, _Mapping]] = ..., graph_switch: _Optional[_Union[GraphSwitchEvent, _Mapping]] = ..., breakout: _Optional[_Union[BreakoutEvent, _Mapping]] = ...) -> None: ...
 
 class ResetMark(_message.Message):
     __slots__ = ("cause", "cause_text", "life", "reason", "jump_target", "text")
@@ -1533,7 +1584,7 @@ class Call(_message.Message):
     def __init__(self, function: _Optional[str] = ..., peripheral: _Optional[str] = ...) -> None: ...
 
 class Exchange(_message.Message):
-    __slots__ = ("bus_id", "start_us", "end_us", "direction", "address_value", "payload", "response", "payload_length", "response_length", "accepted", "refusal", "source", "source_name", "source_id", "requested_at_us", "command_seq", "can", "uart", "i2c", "spi", "sender_text", "sender_device", "acknowledged_by_text", "refused_text")
+    __slots__ = ("bus_id", "start_us", "end_us", "direction", "address_value", "payload", "response", "payload_length", "response_length", "accepted", "refusal", "source", "source_name", "source_id", "requested_at_us", "command_seq", "can", "uart", "i2c", "spi", "sender_text", "sender_device", "acknowledged_by_text", "refused_text", "host_text")
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     START_US_FIELD_NUMBER: _ClassVar[int]
     END_US_FIELD_NUMBER: _ClassVar[int]
@@ -1558,6 +1609,7 @@ class Exchange(_message.Message):
     SENDER_DEVICE_FIELD_NUMBER: _ClassVar[int]
     ACKNOWLEDGED_BY_TEXT_FIELD_NUMBER: _ClassVar[int]
     REFUSED_TEXT_FIELD_NUMBER: _ClassVar[int]
+    HOST_TEXT_FIELD_NUMBER: _ClassVar[int]
     bus_id: int
     start_us: int
     end_us: int
@@ -1582,7 +1634,8 @@ class Exchange(_message.Message):
     sender_device: str
     acknowledged_by_text: str
     refused_text: str
-    def __init__(self, bus_id: _Optional[int] = ..., start_us: _Optional[int] = ..., end_us: _Optional[int] = ..., direction: _Optional[_Union[Direction, str]] = ..., address_value: _Optional[int] = ..., payload: _Optional[bytes] = ..., response: _Optional[bytes] = ..., payload_length: _Optional[int] = ..., response_length: _Optional[int] = ..., accepted: _Optional[bool] = ..., refusal: _Optional[_Union[Refusal, str]] = ..., source: _Optional[_Union[Source, str]] = ..., source_name: _Optional[str] = ..., source_id: _Optional[int] = ..., requested_at_us: _Optional[int] = ..., command_seq: _Optional[int] = ..., can: _Optional[_Union[CanDetail, _Mapping]] = ..., uart: _Optional[_Union[UartDetail, _Mapping]] = ..., i2c: _Optional[_Union[I2cDetail, _Mapping]] = ..., spi: _Optional[_Union[SpiDetail, _Mapping]] = ..., sender_text: _Optional[str] = ..., sender_device: _Optional[str] = ..., acknowledged_by_text: _Optional[str] = ..., refused_text: _Optional[str] = ...) -> None: ...
+    host_text: str
+    def __init__(self, bus_id: _Optional[int] = ..., start_us: _Optional[int] = ..., end_us: _Optional[int] = ..., direction: _Optional[_Union[Direction, str]] = ..., address_value: _Optional[int] = ..., payload: _Optional[bytes] = ..., response: _Optional[bytes] = ..., payload_length: _Optional[int] = ..., response_length: _Optional[int] = ..., accepted: _Optional[bool] = ..., refusal: _Optional[_Union[Refusal, str]] = ..., source: _Optional[_Union[Source, str]] = ..., source_name: _Optional[str] = ..., source_id: _Optional[int] = ..., requested_at_us: _Optional[int] = ..., command_seq: _Optional[int] = ..., can: _Optional[_Union[CanDetail, _Mapping]] = ..., uart: _Optional[_Union[UartDetail, _Mapping]] = ..., i2c: _Optional[_Union[I2cDetail, _Mapping]] = ..., spi: _Optional[_Union[SpiDetail, _Mapping]] = ..., sender_text: _Optional[str] = ..., sender_device: _Optional[str] = ..., acknowledged_by_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., host_text: _Optional[str] = ...) -> None: ...
 
 class CanDetail(_message.Message):
     __slots__ = ("extended", "remote", "dlc", "fd", "brs", "esi", "error_frame")
@@ -7380,7 +7433,7 @@ class BoardNote(_message.Message):
     def __init__(self, text: _Optional[str] = ..., node_key: _Optional[str] = ...) -> None: ...
 
 class BoardNode(_message.Message):
-    __slots__ = ("key", "kind", "parent_key", "title", "subtitle", "bus_kind", "runtime_id", "registered", "unregistered_text", "hand_wired", "hand_wired_text", "is_input", "graph_can_drive", "graph_can_read", "drive_text", "hover_text", "driven_by_text", "driven_by_node_key", "read_by", "read_by_text", "reference_text", "reference_node_key", "endpoint_node_keys", "second_driver_text", "empty_text", "joined_text", "join_hint_text")
+    __slots__ = ("key", "kind", "parent_key", "title", "subtitle", "bus_kind", "runtime_id", "registered", "unregistered_text", "hand_wired", "hand_wired_text", "is_input", "graph_can_drive", "graph_can_read", "drive_text", "hover_text", "driven_by_text", "driven_by_node_key", "read_by", "read_by_text", "reference_text", "reference_node_key", "endpoint_node_keys", "second_driver_text", "empty_text", "joined_text", "join_hint_text", "breakout_text")
     class Kind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
         __slots__ = ()
         MCU: _ClassVar[BoardNode.Kind]
@@ -7393,6 +7446,7 @@ class BoardNode(_message.Message):
         DMA: _ClassVar[BoardNode.Kind]
         PWM: _ClassVar[BoardNode.Kind]
         PEER: _ClassVar[BoardNode.Kind]
+        HOST: _ClassVar[BoardNode.Kind]
     MCU: BoardNode.Kind
     PERIPHERAL: BoardNode.Kind
     BUS: BoardNode.Kind
@@ -7403,6 +7457,7 @@ class BoardNode(_message.Message):
     DMA: BoardNode.Kind
     PWM: BoardNode.Kind
     PEER: BoardNode.Kind
+    HOST: BoardNode.Kind
     KEY_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
     PARENT_KEY_FIELD_NUMBER: _ClassVar[int]
@@ -7430,6 +7485,7 @@ class BoardNode(_message.Message):
     EMPTY_TEXT_FIELD_NUMBER: _ClassVar[int]
     JOINED_TEXT_FIELD_NUMBER: _ClassVar[int]
     JOIN_HINT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    BREAKOUT_TEXT_FIELD_NUMBER: _ClassVar[int]
     key: str
     kind: BoardNode.Kind
     parent_key: str
@@ -7457,7 +7513,8 @@ class BoardNode(_message.Message):
     empty_text: str
     joined_text: str
     join_hint_text: str
-    def __init__(self, key: _Optional[str] = ..., kind: _Optional[_Union[BoardNode.Kind, str]] = ..., parent_key: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., bus_kind: _Optional[str] = ..., runtime_id: _Optional[int] = ..., registered: _Optional[bool] = ..., unregistered_text: _Optional[str] = ..., hand_wired: _Optional[bool] = ..., hand_wired_text: _Optional[str] = ..., is_input: _Optional[bool] = ..., graph_can_drive: _Optional[bool] = ..., graph_can_read: _Optional[bool] = ..., drive_text: _Optional[str] = ..., hover_text: _Optional[str] = ..., driven_by_text: _Optional[str] = ..., driven_by_node_key: _Optional[str] = ..., read_by: _Optional[_Iterable[_Union[BoardGraphRef, _Mapping]]] = ..., read_by_text: _Optional[str] = ..., reference_text: _Optional[str] = ..., reference_node_key: _Optional[str] = ..., endpoint_node_keys: _Optional[_Iterable[str]] = ..., second_driver_text: _Optional[str] = ..., empty_text: _Optional[str] = ..., joined_text: _Optional[str] = ..., join_hint_text: _Optional[str] = ...) -> None: ...
+    breakout_text: str
+    def __init__(self, key: _Optional[str] = ..., kind: _Optional[_Union[BoardNode.Kind, str]] = ..., parent_key: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., bus_kind: _Optional[str] = ..., runtime_id: _Optional[int] = ..., registered: _Optional[bool] = ..., unregistered_text: _Optional[str] = ..., hand_wired: _Optional[bool] = ..., hand_wired_text: _Optional[str] = ..., is_input: _Optional[bool] = ..., graph_can_drive: _Optional[bool] = ..., graph_can_read: _Optional[bool] = ..., drive_text: _Optional[str] = ..., hover_text: _Optional[str] = ..., driven_by_text: _Optional[str] = ..., driven_by_node_key: _Optional[str] = ..., read_by: _Optional[_Iterable[_Union[BoardGraphRef, _Mapping]]] = ..., read_by_text: _Optional[str] = ..., reference_text: _Optional[str] = ..., reference_node_key: _Optional[str] = ..., endpoint_node_keys: _Optional[_Iterable[str]] = ..., second_driver_text: _Optional[str] = ..., empty_text: _Optional[str] = ..., joined_text: _Optional[str] = ..., join_hint_text: _Optional[str] = ..., breakout_text: _Optional[str] = ...) -> None: ...
 
 class BoardGraphRef(_message.Message):
     __slots__ = ("text", "node_key", "probe")
@@ -7720,3 +7777,241 @@ class BenchMark(_message.Message):
     life: int
     text: str
     def __init__(self, sim_us: _Optional[int] = ..., device: _Optional[str] = ..., life: _Optional[int] = ..., text: _Optional[str] = ...) -> None: ...
+
+class BreakoutKindsRequest(_message.Message):
+    __slots__ = ("bus_id", "uart_port")
+    BUS_ID_FIELD_NUMBER: _ClassVar[int]
+    UART_PORT_FIELD_NUMBER: _ClassVar[int]
+    bus_id: int
+    uart_port: int
+    def __init__(self, bus_id: _Optional[int] = ..., uart_port: _Optional[int] = ...) -> None: ...
+
+class BreakoutKinds(_message.Message):
+    __slots__ = ("title", "bus_id", "bus_label", "uart_port", "kinds", "ports", "overflow_text", "footer_text", "existing_breakout_id", "existing_text")
+    TITLE_FIELD_NUMBER: _ClassVar[int]
+    BUS_ID_FIELD_NUMBER: _ClassVar[int]
+    BUS_LABEL_FIELD_NUMBER: _ClassVar[int]
+    UART_PORT_FIELD_NUMBER: _ClassVar[int]
+    KINDS_FIELD_NUMBER: _ClassVar[int]
+    PORTS_FIELD_NUMBER: _ClassVar[int]
+    OVERFLOW_TEXT_FIELD_NUMBER: _ClassVar[int]
+    FOOTER_TEXT_FIELD_NUMBER: _ClassVar[int]
+    EXISTING_BREAKOUT_ID_FIELD_NUMBER: _ClassVar[int]
+    EXISTING_TEXT_FIELD_NUMBER: _ClassVar[int]
+    title: str
+    bus_id: int
+    bus_label: str
+    uart_port: int
+    kinds: _containers.RepeatedCompositeFieldContainer[BreakoutKindOption]
+    ports: _containers.RepeatedCompositeFieldContainer[HostPort]
+    overflow_text: str
+    footer_text: str
+    existing_breakout_id: int
+    existing_text: str
+    def __init__(self, title: _Optional[str] = ..., bus_id: _Optional[int] = ..., bus_label: _Optional[str] = ..., uart_port: _Optional[int] = ..., kinds: _Optional[_Iterable[_Union[BreakoutKindOption, _Mapping]]] = ..., ports: _Optional[_Iterable[_Union[HostPort, _Mapping]]] = ..., overflow_text: _Optional[str] = ..., footer_text: _Optional[str] = ..., existing_breakout_id: _Optional[int] = ..., existing_text: _Optional[str] = ...) -> None: ...
+
+class BreakoutKindOption(_message.Message):
+    __slots__ = ("kind", "name_text", "description_text", "available", "reason_text", "guide_url", "licence_text", "overflows", "preselected", "number_text")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    NAME_TEXT_FIELD_NUMBER: _ClassVar[int]
+    DESCRIPTION_TEXT_FIELD_NUMBER: _ClassVar[int]
+    AVAILABLE_FIELD_NUMBER: _ClassVar[int]
+    REASON_TEXT_FIELD_NUMBER: _ClassVar[int]
+    GUIDE_URL_FIELD_NUMBER: _ClassVar[int]
+    LICENCE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    OVERFLOWS_FIELD_NUMBER: _ClassVar[int]
+    PRESELECTED_FIELD_NUMBER: _ClassVar[int]
+    NUMBER_TEXT_FIELD_NUMBER: _ClassVar[int]
+    kind: BreakoutKind
+    name_text: str
+    description_text: str
+    available: bool
+    reason_text: str
+    guide_url: str
+    licence_text: str
+    overflows: _containers.RepeatedScalarFieldContainer[BreakoutOverflow]
+    preselected: bool
+    number_text: str
+    def __init__(self, kind: _Optional[_Union[BreakoutKind, str]] = ..., name_text: _Optional[str] = ..., description_text: _Optional[str] = ..., available: _Optional[bool] = ..., reason_text: _Optional[str] = ..., guide_url: _Optional[str] = ..., licence_text: _Optional[str] = ..., overflows: _Optional[_Iterable[_Union[BreakoutOverflow, str]]] = ..., preselected: _Optional[bool] = ..., number_text: _Optional[str] = ...) -> None: ...
+
+class HostPort(_message.Message):
+    __slots__ = ("kind", "name", "partner", "state_text", "free", "real", "preselected")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    PARTNER_FIELD_NUMBER: _ClassVar[int]
+    STATE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    FREE_FIELD_NUMBER: _ClassVar[int]
+    REAL_FIELD_NUMBER: _ClassVar[int]
+    PRESELECTED_FIELD_NUMBER: _ClassVar[int]
+    kind: BreakoutKind
+    name: str
+    partner: str
+    state_text: str
+    free: bool
+    real: bool
+    preselected: bool
+    def __init__(self, kind: _Optional[_Union[BreakoutKind, str]] = ..., name: _Optional[str] = ..., partner: _Optional[str] = ..., state_text: _Optional[str] = ..., free: _Optional[bool] = ..., real: _Optional[bool] = ..., preselected: _Optional[bool] = ...) -> None: ...
+
+class BreakoutRequest(_message.Message):
+    __slots__ = ("breakout_id", "bus_id", "uart_port", "kind", "port", "number", "link", "overflow", "when")
+    BREAKOUT_ID_FIELD_NUMBER: _ClassVar[int]
+    BUS_ID_FIELD_NUMBER: _ClassVar[int]
+    UART_PORT_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    PORT_FIELD_NUMBER: _ClassVar[int]
+    NUMBER_FIELD_NUMBER: _ClassVar[int]
+    LINK_FIELD_NUMBER: _ClassVar[int]
+    OVERFLOW_FIELD_NUMBER: _ClassVar[int]
+    WHEN_FIELD_NUMBER: _ClassVar[int]
+    breakout_id: int
+    bus_id: int
+    uart_port: int
+    kind: BreakoutKind
+    port: str
+    number: int
+    link: str
+    overflow: BreakoutOverflow
+    when: When
+    def __init__(self, breakout_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., uart_port: _Optional[int] = ..., kind: _Optional[_Union[BreakoutKind, str]] = ..., port: _Optional[str] = ..., number: _Optional[int] = ..., link: _Optional[str] = ..., overflow: _Optional[_Union[BreakoutOverflow, str]] = ..., when: _Optional[_Union[When, _Mapping]] = ...) -> None: ...
+
+class CloseBreakoutRequest(_message.Message):
+    __slots__ = ("breakout_id", "when")
+    BREAKOUT_ID_FIELD_NUMBER: _ClassVar[int]
+    WHEN_FIELD_NUMBER: _ClassVar[int]
+    breakout_id: int
+    when: When
+    def __init__(self, breakout_id: _Optional[int] = ..., when: _Optional[_Union[When, _Mapping]] = ...) -> None: ...
+
+class BreakoutReply(_message.Message):
+    __slots__ = ("ack", "breakout", "notice_text")
+    ACK_FIELD_NUMBER: _ClassVar[int]
+    BREAKOUT_FIELD_NUMBER: _ClassVar[int]
+    NOTICE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    ack: Ack
+    breakout: BreakoutView
+    notice_text: str
+    def __init__(self, ack: _Optional[_Union[Ack, _Mapping]] = ..., breakout: _Optional[_Union[BreakoutView, _Mapping]] = ..., notice_text: _Optional[str] = ...) -> None: ...
+
+class BreakoutsState(_message.Message):
+    __slots__ = ("revision", "breakouts")
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    BREAKOUTS_FIELD_NUMBER: _ClassVar[int]
+    revision: int
+    breakouts: _containers.RepeatedCompositeFieldContainer[BreakoutView]
+    def __init__(self, revision: _Optional[int] = ..., breakouts: _Optional[_Iterable[_Union[BreakoutView, _Mapping]]] = ...) -> None: ...
+
+class BreakoutView(_message.Message):
+    __slots__ = ("breakout_id", "bus_id", "bus_label", "uart_port", "bus_kind", "kind", "overflow", "origin", "origin_text", "where_text", "state_text", "program_text", "clients", "count_in", "count_out", "unit", "waiting_on_host", "dropped_in", "not_taken_out", "traffic_text", "notes_text", "instruction_text", "hover_text", "toml_text", "via_text", "failed", "closable", "close_text", "port", "number", "link", "opened_at_us")
+    BREAKOUT_ID_FIELD_NUMBER: _ClassVar[int]
+    BUS_ID_FIELD_NUMBER: _ClassVar[int]
+    BUS_LABEL_FIELD_NUMBER: _ClassVar[int]
+    UART_PORT_FIELD_NUMBER: _ClassVar[int]
+    BUS_KIND_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    OVERFLOW_FIELD_NUMBER: _ClassVar[int]
+    ORIGIN_FIELD_NUMBER: _ClassVar[int]
+    ORIGIN_TEXT_FIELD_NUMBER: _ClassVar[int]
+    WHERE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    STATE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PROGRAM_TEXT_FIELD_NUMBER: _ClassVar[int]
+    CLIENTS_FIELD_NUMBER: _ClassVar[int]
+    COUNT_IN_FIELD_NUMBER: _ClassVar[int]
+    COUNT_OUT_FIELD_NUMBER: _ClassVar[int]
+    UNIT_FIELD_NUMBER: _ClassVar[int]
+    WAITING_ON_HOST_FIELD_NUMBER: _ClassVar[int]
+    DROPPED_IN_FIELD_NUMBER: _ClassVar[int]
+    NOT_TAKEN_OUT_FIELD_NUMBER: _ClassVar[int]
+    TRAFFIC_TEXT_FIELD_NUMBER: _ClassVar[int]
+    NOTES_TEXT_FIELD_NUMBER: _ClassVar[int]
+    INSTRUCTION_TEXT_FIELD_NUMBER: _ClassVar[int]
+    HOVER_TEXT_FIELD_NUMBER: _ClassVar[int]
+    TOML_TEXT_FIELD_NUMBER: _ClassVar[int]
+    VIA_TEXT_FIELD_NUMBER: _ClassVar[int]
+    FAILED_FIELD_NUMBER: _ClassVar[int]
+    CLOSABLE_FIELD_NUMBER: _ClassVar[int]
+    CLOSE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PORT_FIELD_NUMBER: _ClassVar[int]
+    NUMBER_FIELD_NUMBER: _ClassVar[int]
+    LINK_FIELD_NUMBER: _ClassVar[int]
+    OPENED_AT_US_FIELD_NUMBER: _ClassVar[int]
+    breakout_id: int
+    bus_id: int
+    bus_label: str
+    uart_port: int
+    bus_kind: str
+    kind: BreakoutKind
+    overflow: BreakoutOverflow
+    origin: BreakoutOrigin
+    origin_text: str
+    where_text: str
+    state_text: str
+    program_text: str
+    clients: int
+    count_in: int
+    count_out: int
+    unit: str
+    waiting_on_host: int
+    dropped_in: int
+    not_taken_out: int
+    traffic_text: str
+    notes_text: str
+    instruction_text: str
+    hover_text: str
+    toml_text: str
+    via_text: str
+    failed: bool
+    closable: bool
+    close_text: str
+    port: str
+    number: int
+    link: str
+    opened_at_us: int
+    def __init__(self, breakout_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., bus_label: _Optional[str] = ..., uart_port: _Optional[int] = ..., bus_kind: _Optional[str] = ..., kind: _Optional[_Union[BreakoutKind, str]] = ..., overflow: _Optional[_Union[BreakoutOverflow, str]] = ..., origin: _Optional[_Union[BreakoutOrigin, str]] = ..., origin_text: _Optional[str] = ..., where_text: _Optional[str] = ..., state_text: _Optional[str] = ..., program_text: _Optional[str] = ..., clients: _Optional[int] = ..., count_in: _Optional[int] = ..., count_out: _Optional[int] = ..., unit: _Optional[str] = ..., waiting_on_host: _Optional[int] = ..., dropped_in: _Optional[int] = ..., not_taken_out: _Optional[int] = ..., traffic_text: _Optional[str] = ..., notes_text: _Optional[str] = ..., instruction_text: _Optional[str] = ..., hover_text: _Optional[str] = ..., toml_text: _Optional[str] = ..., via_text: _Optional[str] = ..., failed: _Optional[bool] = ..., closable: _Optional[bool] = ..., close_text: _Optional[str] = ..., port: _Optional[str] = ..., number: _Optional[int] = ..., link: _Optional[str] = ..., opened_at_us: _Optional[int] = ...) -> None: ...
+
+class BreakoutEvent(_message.Message):
+    __slots__ = ("breakout_id", "kind", "bus_id", "uart_port", "data", "can_id", "extended", "remote", "count", "unit", "text", "client")
+    class Kind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+        __slots__ = ()
+        KIND_UNSPECIFIED: _ClassVar[BreakoutEvent.Kind]
+        INPUT: _ClassVar[BreakoutEvent.Kind]
+        CONNECTED: _ClassVar[BreakoutEvent.Kind]
+        DISCONNECTED: _ClassVar[BreakoutEvent.Kind]
+        FAILED: _ClassVar[BreakoutEvent.Kind]
+        OPENED: _ClassVar[BreakoutEvent.Kind]
+        CLOSED: _ClassVar[BreakoutEvent.Kind]
+        DROPPED_IN: _ClassVar[BreakoutEvent.Kind]
+        NOT_TAKEN_OUT: _ClassVar[BreakoutEvent.Kind]
+    KIND_UNSPECIFIED: BreakoutEvent.Kind
+    INPUT: BreakoutEvent.Kind
+    CONNECTED: BreakoutEvent.Kind
+    DISCONNECTED: BreakoutEvent.Kind
+    FAILED: BreakoutEvent.Kind
+    OPENED: BreakoutEvent.Kind
+    CLOSED: BreakoutEvent.Kind
+    DROPPED_IN: BreakoutEvent.Kind
+    NOT_TAKEN_OUT: BreakoutEvent.Kind
+    BREAKOUT_ID_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    BUS_ID_FIELD_NUMBER: _ClassVar[int]
+    UART_PORT_FIELD_NUMBER: _ClassVar[int]
+    DATA_FIELD_NUMBER: _ClassVar[int]
+    CAN_ID_FIELD_NUMBER: _ClassVar[int]
+    EXTENDED_FIELD_NUMBER: _ClassVar[int]
+    REMOTE_FIELD_NUMBER: _ClassVar[int]
+    COUNT_FIELD_NUMBER: _ClassVar[int]
+    UNIT_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    CLIENT_FIELD_NUMBER: _ClassVar[int]
+    breakout_id: int
+    kind: BreakoutEvent.Kind
+    bus_id: int
+    uart_port: int
+    data: bytes
+    can_id: int
+    extended: bool
+    remote: bool
+    count: int
+    unit: int
+    text: str
+    client: int
+    def __init__(self, breakout_id: _Optional[int] = ..., kind: _Optional[_Union[BreakoutEvent.Kind, str]] = ..., bus_id: _Optional[int] = ..., uart_port: _Optional[int] = ..., data: _Optional[bytes] = ..., can_id: _Optional[int] = ..., extended: _Optional[bool] = ..., remote: _Optional[bool] = ..., count: _Optional[int] = ..., unit: _Optional[int] = ..., text: _Optional[str] = ..., client: _Optional[int] = ...) -> None: ...

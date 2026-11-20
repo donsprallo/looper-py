@@ -509,6 +509,31 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchState.FromString,
                 _registered_method=True)
+        self.DescribeBreakoutKinds = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/DescribeBreakoutKinds',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutKindsRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutKinds.FromString,
+                _registered_method=True)
+        self.OpenBreakout = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/OpenBreakout',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutReply.FromString,
+                _registered_method=True)
+        self.ChangeBreakout = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ChangeBreakout',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutReply.FromString,
+                _registered_method=True)
+        self.CloseBreakout = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/CloseBreakout',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CloseBreakoutRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutReply.FromString,
+                _registered_method=True)
+        self.ObserveBreakouts = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveBreakouts',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutsState.FromString,
+                _registered_method=True)
         self.ObserveFunctionMetrics = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/ObserveFunctionMetrics',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ArchitectureRequest.SerializeToString,
@@ -1395,6 +1420,67 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def DescribeBreakoutKinds(self, request, context):
+        """---- Breakouts: a bus out to the host (CAPABILITY_BREAKOUTS) ----
+        A UART port or a CAN bus of the simulation opened on the computer the
+        server runs on, so that a program there -- a terminal, a vendor's tool,
+        SavvyCAN, python-can -- talks to the firmware as to a board. looper opens
+        a port, it never creates one: a COM port is one end of a pair the user
+        installed (com0com), a pty is made on Linux and macOS, TCP and
+        socketcand listen on 127.0.0.1. What the host sends enters at a pass
+        boundary, what the firmware sends leaves at its end in simulated time.
+        One breakout per UART port and per CAN bus. A breakout made here lasts
+        until the server ends (a restart keeps it); `[[breakouts]]` of
+        looper.toml are opened at 0 s of every start. Answered in a simulation;
+        a project's code without one and a board at a probe are refused with
+        FAILED_PRECONDITION and a sentence. Free; a real COM port is Pro
+        (PRO_FEATURE_BREAKOUT_REAL_PORT).
+
+        For the dialog: the kinds the server offers for this bus on this
+        platform, each available or not and why, and the COM ports or ptys of
+        this computer with their state. The window shows; it never probes ports.
+        A bus that cannot be broken out (SPI, I2C) is refused with the sentence.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def OpenBreakout(self, request, context):
+        """Open a breakout. A refusal (a second one on the port, a kind this bus or
+        platform does not take, a taken TCP number, a real COM port in the free
+        download) is Ack.refusal with the sentence; a port that cannot be opened
+        (taken by another program) is no refusal: the breakout exists, its
+        state_text says "cannot open COM5". notice_text says what was done:
+        "UART1 is on the host as COM6. Open it in your terminal at 115200 8N1."
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ChangeBreakout(self, request, context):
+        """Change a breakout's port or overflow rule (BreakoutRequest.breakout_id):
+        it is opened again at the boundary `when` names.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def CloseBreakout(self, request, context):
+        """Close a breakout; the program on the host sees its port go. One of
+        looper.toml opens again at the next start (notice_text says so); one
+        the board code made is refused with the sentence.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ObserveBreakouts(self, request, context):
+        """Every breakout, open, waiting or failed, with its counts and texts.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def ObserveFunctionMetrics(self, request, context):
         """---- Architecture (CAPABILITY_ARCHITECTURE) ----
         Read from the project's code index, which the server builds in the
@@ -2058,6 +2144,31 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.ObserveBench,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchState.SerializeToString,
+            ),
+            'DescribeBreakoutKinds': grpc.unary_unary_rpc_method_handler(
+                    servicer.DescribeBreakoutKinds,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutKindsRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutKinds.SerializeToString,
+            ),
+            'OpenBreakout': grpc.unary_unary_rpc_method_handler(
+                    servicer.OpenBreakout,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutReply.SerializeToString,
+            ),
+            'ChangeBreakout': grpc.unary_unary_rpc_method_handler(
+                    servicer.ChangeBreakout,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutReply.SerializeToString,
+            ),
+            'CloseBreakout': grpc.unary_unary_rpc_method_handler(
+                    servicer.CloseBreakout,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CloseBreakoutRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutReply.SerializeToString,
+            ),
+            'ObserveBreakouts': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveBreakouts,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutsState.SerializeToString,
             ),
             'ObserveFunctionMetrics': grpc.unary_unary_rpc_method_handler(
                     servicer.ObserveFunctionMetrics,
@@ -4735,6 +4846,141 @@ class Inspector:
             '/looper.inspector.v3.Inspector/ObserveBench',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchState.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DescribeBreakoutKinds(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/DescribeBreakoutKinds',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutKindsRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutKinds.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def OpenBreakout(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/OpenBreakout',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ChangeBreakout(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ChangeBreakout',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def CloseBreakout(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/CloseBreakout',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CloseBreakoutRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ObserveBreakouts(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveBreakouts',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BreakoutsState.FromString,
             options,
             channel_credentials,
             insecure,

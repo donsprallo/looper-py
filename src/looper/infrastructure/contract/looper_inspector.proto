@@ -340,6 +340,11 @@ enum ProFeature {
   // `looper-srv run --bench`, and everything that serves a member of one
   // (CAPABILITY_BENCH). The free download refuses it with its sentence.
   PRO_FEATURE_BENCH = 6;
+  // A breakout to a real COM port of this PC -- a USB-UART to a real device,
+  // not an end of a virtual pair (CAPABILITY_BREAKOUTS). Every other kind of
+  // breakout is free. The free download refuses it with "A real COM port is
+  // part of looper Pro - this is the free download."
+  PRO_FEATURE_BREAKOUT_REAL_PORT = 7;
 }
 
 message LicenseView {
@@ -430,6 +435,14 @@ enum Capability {
   // every simulation; Pro (PRO_FEATURE_BENCH), so the free download answers
   // the calls with PERMISSION_DENIED and its sentence.
   CAPABILITY_BENCH = 34;
+  // Breakouts: a UART port or a CAN bus of the simulation opened on the host
+  // -- a COM port, a pty, TCP or socketcand -- so that a program on this PC
+  // talks to the firmware as to a board (DescribeBreakoutKinds,
+  // OpenBreakout, ChangeBreakout, CloseBreakout, ObserveBreakouts), the
+  // `[[breakouts]]` of looper.toml opened at 0 s, SOURCE_HOST in the stream,
+  // a HOST node on the Device page and RunState's breakout texts. In every
+  // simulation. Free, except a real COM port (PRO_FEATURE_BREAKOUT_REAL_PORT).
+  CAPABILITY_BREAKOUTS = 35;
 }
 
 enum ServerMode {
@@ -527,6 +540,22 @@ message RunState {
   // joined. Click for the bench."
   string bench_chip_text = 21;
   string bench_chip_hover_text = 22;
+  // Breakouts (CAPABILITY_BREAKOUTS), all in the server's words; empty and
+  // 0 while none is open. open_breakouts counts those open now, from any
+  // origin. breakout_clock_text ends the CLOCK text where run and host
+  // disagree: "host falls behind" at maximum speed; empty otherwise.
+  // breakout_clock_hover_text is the line the CLOCK's hover gains: held,
+  // "1 breakout is open; what the host sends waits for the next run."; at
+  // maximum speed, "The simulation runs faster than the host program can
+  // answer. Its answers arrive late in simulated time. Paced ×1 keeps them
+  // in step."; empty paced. breakout_traffic_text is the traffic line's
+  // quiet part, "⇱ 2", and its hover "2 breakouts open: UART1 as COM6, CAN1
+  // as socketcand :29536."
+  uint32 open_breakouts = 23;
+  string breakout_clock_text = 24;
+  string breakout_clock_hover_text = 25;
+  string breakout_traffic_text = 26;
+  string breakout_traffic_hover_text = 27;
 }
 
 // The watchdog of the running life, as the runtime last noted it. Every
@@ -613,6 +642,7 @@ enum EventKind {
   EVENT_KIND_TASK = 16;      // an RTOS switched from one task to another (TaskSwitch)
   EVENT_KIND_PWM = 17;       // a PWM output changed its state (PwmChange)
   EVENT_KIND_GRAPH_SWITCH = 18; // a group or a block of the graph switched (GraphSwitchEvent)
+  EVENT_KIND_BREAKOUT = 19;  // something at a breakout: input from the host, a client, a failure (BreakoutEvent)
 }
 
 message EventBatch {
@@ -675,6 +705,9 @@ message Event {
     // A group of the graph or a single block switched on or off
     // (CAPABILITY_GRAPH_GROUPS), by a client or by a chain's Switch group.
     GraphSwitchEvent graph_switch = 23;
+    // Something at a breakout (CAPABILITY_BREAKOUTS): what the host sent
+    // and when it entered, a client that came or went, a port that failed.
+    BreakoutEvent breakout = 24;
   }
   // 13 is the simulation's record of a call between lifelines, which the
   // server keeps for ObserveSequence and does not serve as a body.
@@ -921,6 +954,17 @@ message Exchange {
   string sender_device = 25;
   string acknowledged_by_text = 26;
   string refused_text = 27;
+  // An exchange from the host through a breakout (SOURCE_HOST,
+  // CAPABILITY_BREAKOUTS): sender_text is "host", source_name the
+  // breakout's where_text ("COM6", "socketcand :29536") and source_id its
+  // breakout_id; a client's query `from=host` matches every exchange of
+  // SOURCE_HOST. host_text is the Exchange tab's sentence: "From the host
+  // through COM6 · entered at 12.4810 s · waited 0.3 ms in UART1's queue."
+  // Bytes a breakout with overflow DROP threw away are a refused exchange
+  // (REFUSAL_QUEUE_FULL, UartDetail.error_kind "overrun"), never red, whose
+  // refused_text says: "The firmware had not read UART1's queue; 12 bytes
+  // were dropped, as on a real UART."
+  string host_text = 28;
 }
 
 enum Direction { DIRECTION_UNSPECIFIED = 0; DIRECTION_OUTBOUND = 1; DIRECTION_INBOUND = 2; }
@@ -937,6 +981,10 @@ enum Source {
   // (CAPABILITY_BENCH); source_id is that device's index on the bench,
   // Exchange.sender_device its name.
   SOURCE_LINK = 7;
+  // Bytes or a frame a program on the host sent through a breakout
+  // (CAPABILITY_BREAKOUTS); source_id is the breakout's id, source_name its
+  // where_text, Exchange.sender_text "host".
+  SOURCE_HOST = 8;
 }
 
 message CanDetail { bool extended = 1; bool remote = 2; uint32 dlc = 3; bool fd = 4; bool brs = 5; bool esi = 6; bool error_frame = 7; }
@@ -1556,6 +1604,43 @@ service Inspector {
   // simulated time, the joined buses with their frames, the resets of the
   // other devices as marks, and a revision with what changed.
   rpc ObserveBench(Empty) returns (BenchState);
+
+  // ---- Breakouts: a bus out to the host (CAPABILITY_BREAKOUTS) ----
+  // A UART port or a CAN bus of the simulation opened on the computer the
+  // server runs on, so that a program there -- a terminal, a vendor's tool,
+  // SavvyCAN, python-can -- talks to the firmware as to a board. looper opens
+  // a port, it never creates one: a COM port is one end of a pair the user
+  // installed (com0com), a pty is made on Linux and macOS, TCP and
+  // socketcand listen on 127.0.0.1. What the host sends enters at a pass
+  // boundary, what the firmware sends leaves at its end in simulated time.
+  // One breakout per UART port and per CAN bus. A breakout made here lasts
+  // until the server ends (a restart keeps it); `[[breakouts]]` of
+  // looper.toml are opened at 0 s of every start. Answered in a simulation;
+  // a project's code without one and a board at a probe are refused with
+  // FAILED_PRECONDITION and a sentence. Free; a real COM port is Pro
+  // (PRO_FEATURE_BREAKOUT_REAL_PORT).
+  //
+  // For the dialog: the kinds the server offers for this bus on this
+  // platform, each available or not and why, and the COM ports or ptys of
+  // this computer with their state. The window shows; it never probes ports.
+  // A bus that cannot be broken out (SPI, I2C) is refused with the sentence.
+  rpc DescribeBreakoutKinds(BreakoutKindsRequest) returns (BreakoutKinds);
+  // Open a breakout. A refusal (a second one on the port, a kind this bus or
+  // platform does not take, a taken TCP number, a real COM port in the free
+  // download) is Ack.refusal with the sentence; a port that cannot be opened
+  // (taken by another program) is no refusal: the breakout exists, its
+  // state_text says "cannot open COM5". notice_text says what was done:
+  // "UART1 is on the host as COM6. Open it in your terminal at 115200 8N1."
+  rpc OpenBreakout(BreakoutRequest) returns (BreakoutReply);
+  // Change a breakout's port or overflow rule (BreakoutRequest.breakout_id):
+  // it is opened again at the boundary `when` names.
+  rpc ChangeBreakout(BreakoutRequest) returns (BreakoutReply);
+  // Close a breakout; the program on the host sees its port go. One of
+  // looper.toml opens again at the next start (notice_text says so); one
+  // the board code made is refused with the sentence.
+  rpc CloseBreakout(CloseBreakoutRequest) returns (BreakoutReply);
+  // Every breakout, open, waiting or failed, with its counts and texts.
+  rpc ObserveBreakouts(Empty) returns (BreakoutsState);
 
   // ---- Architecture (CAPABILITY_ARCHITECTURE) ----
   // Read from the project's code index, which the server builds in the
@@ -5661,6 +5746,15 @@ message BoardNode {
     // kbit/s". Its tap is a BoardEdge ON_BUS with the text "⇄ gateway"; its
     // state word and frames are in BoardNodeState.
     PEER = 9;
+    // A breakout (CAPABILITY_BREAKOUTS): the program on the host, drawn as a
+    // dotted card beside a UART port or at the end of a CAN rail: key
+    // "host:3" (its breakout_id), parent_key the bus's key, title its
+    // where_text "COM6", subtitle the bus and port "UART1 · port 0",
+    // hover_text the breakout's. Its tap is a BoardEdge ON_BUS with the text
+    // "⇱ COM6". Line 2 (the state word) is BoardNodeState.state_text, line 3
+    // (the traffic and its notes) BoardNodeState.frames_text; fault is set
+    // while it cannot open.
+    HOST = 10;
   }
   Kind kind = 2;
   // What it lies on: "mcu" for its pins, channels, buses, sources and DMA
@@ -5729,6 +5823,12 @@ message BoardNode {
   // A CAN bus that could be joined, on its empty rail's second line: "Join
   // CAN1 with another device to let them talk." Empty for every other node.
   string join_hint_text = 27;
+  // A bus with a breakout (CAPABILITY_BREAKOUTS): the rail's caption after
+  // its name, "on the host as socketcand :29536" (for a UART, "port 0 on
+  // the host as COM6" when it has several ports). Empty for every other
+  // node. An empty CAN rail's join_hint_text then also offers the breakout:
+  // "Join CAN1 with another device, or break it out to the host."
+  string breakout_text = 28;
 }
 
 // A block or probe of the applied signal graph.
@@ -5813,6 +5913,9 @@ message BoardNodeState {
   // ms ago", "no frames yet". Its state_text is its state as a word:
   // "runs", "held", "held · at a breakpoint", "stopped · HardFault",
   // "reset · life 2", "not answering"; fault is set for the last two.
+  // A HOST node: its traffic in the bus's unit with the notes that are not
+  // zero, "in 12 B · out 1.4 kB · 64 B wait on the host"; its state_text
+  // the breakout's, "open", "waiting for a client", "cannot open COM5".
   string frames_text = 11;
 }
 
@@ -5978,4 +6081,277 @@ message BenchMark {
   string device = 2;
   uint32 life = 3;            // the life that began
   string text = 4;            // "gateway reset · watchdog · life 2"
+}
+
+// ---- Breakouts: a bus out to the host (CAPABILITY_BREAKOUTS) ----
+
+// How a bus is opened on the host.
+enum BreakoutKind {
+  BREAKOUT_KIND_UNSPECIFIED = 0;
+  // One end of a COM pair the user installed (com0com), or with Pro a real
+  // COM port; Windows. BreakoutRequest.port names it: "COM5".
+  BREAKOUT_KIND_COM = 1;
+  // Raw bytes on 127.0.0.1 (PuTTY "Raw", pyserial socket://); UART.
+  // BreakoutRequest.number is the TCP port, 0 for any free one.
+  BREAKOUT_KIND_TCP = 2;
+  // A pty with a stable link; Linux and macOS. BreakoutRequest.link names
+  // the link, empty for /tmp/looper/<project>/<bus>.
+  BREAKOUT_KIND_PTY = 3;
+  // A socketcand server on 127.0.0.1 in rawmode (SavvyCAN, python-can
+  // interface socketcand, socketcandcl); CAN. BreakoutRequest.number is the
+  // TCP port, 0 for 29536.
+  BREAKOUT_KIND_SOCKETCAND = 4;
+  // A transport the board code gave (looper_tcp_uart, ...): listed with
+  // origin BOARD_CODE, never opened or closed by a client.
+  BREAKOUT_KIND_TRANSPORT = 5;
+}
+
+// What happens when the host sends faster than the firmware reads.
+enum BreakoutOverflow {
+  // The rest waits on the host side (the pair's buffer, the TCP window);
+  // nothing is lost. The only rule TCP and socketcand take.
+  BREAKOUT_OVERFLOW_HOLD = 0;
+  // What does not fit is thrown away, as a real UART without flow control
+  // overruns, and counted (dropped_in); COM and pty.
+  BREAKOUT_OVERFLOW_DROP = 1;
+}
+
+// Who made a breakout.
+enum BreakoutOrigin {
+  // A client: the dialog of a window, looper-py.
+  BREAKOUT_ORIGIN_CLIENT = 0;
+  // `[[breakouts]]` of looper.toml, opened at 0 s of every start.
+  BREAKOUT_ORIGIN_LOOPER_TOML = 1;
+  // The firmware's board code (looper_tcp_uart, ...); not closed here.
+  BREAKOUT_ORIGIN_BOARD_CODE = 2;
+}
+
+message BreakoutKindsRequest {
+  // The bus, by its runtime bus_id, and for a UART its port.
+  uint32 bus_id = 1;
+  uint32 uart_port = 2;
+}
+
+// What the dialog "Break out UART1 to the host" shows: the server decides,
+// the window shows.
+message BreakoutKinds {
+  // "Break out UART1 to the host"
+  string title = 1;
+  uint32 bus_id = 2;
+  string bus_label = 3;           // "UART1"
+  uint32 uart_port = 4;
+  // Every kind this bus could take, available or not, in the order the
+  // dialog lists them; the one to preselect first among the available.
+  repeated BreakoutKindOption kinds = 5;
+  // The COM ports of this computer (Windows) or the ptys looper made (Linux,
+  // macOS), each with its state.
+  repeated HostPort ports = 6;
+  // The ⓘ of "When the firmware cannot keep up": "The host can send faster
+  // than the firmware reads. Hold keeps the rest on the host side, so
+  // nothing is lost. Drop throws away what does not fit, as a real UART
+  // does, and counts every byte."
+  string overflow_text = 7;
+  // The footer: "This lasts until the server ends. To keep it, Copy as
+  // looper.toml."
+  string footer_text = 8;
+  // The bus has a breakout already: the dialog offers "Show its breakout"
+  // instead (its breakout_id, 0 when none), and why: "UART1 is on the host
+  // as COM6 already. One breakout per UART port."
+  uint32 existing_breakout_id = 9;
+  string existing_text = 10;
+}
+
+message BreakoutKindOption {
+  BreakoutKind kind = 1;
+  string name_text = 2;           // "COM port", "TCP", "pty", "socketcand"
+  // "one end of a com0com pair", "raw bytes on 127.0.0.1 – PuTTY \"Raw\",
+  // socket://", "Linux and macOS only"
+  string description_text = 3;
+  bool available = 4;
+  // Why not, in the hover of a greyed kind, or the calm lines under the
+  // kinds when the COM kind has no pair: "pty needs Linux or macOS; this
+  // server runs on Windows.", "No virtual COM pair on this computer.
+  // com0com makes one; the guide shows how in five minutes. Until then, TCP
+  // works with PuTTY \"Raw\" and pyserial.", "com0com is installed, but no
+  // pair is set up. The guide's step 3 makes one." Empty when available.
+  string reason_text = 5;
+  // The guide "A COM port for the simulation", where it helps; else empty.
+  string guide_url = 6;
+  // "A real COM port is part of looper Pro - this is the free download."
+  // for a kind only Pro opens here; empty otherwise.
+  string licence_text = 7;
+  // The overflow rules it takes, HOLD first: TCP and socketcand only HOLD.
+  repeated BreakoutOverflow overflows = 8;
+  // The kind the dialog opens on.
+  bool preselected = 9;
+  // TCP and socketcand: the number a port 0 asks for ("Any free" for TCP,
+  // 29536 for socketcand), as a text; empty for the others.
+  string number_text = 10;
+}
+
+// A COM port of this computer, or a pty looper made.
+message HostPort {
+  BreakoutKind kind = 1;          // COM or PTY
+  string name = 2;                // "COM5", "/dev/pts/4"
+  // The other end of its pair, "COM6"; empty for a real port and a pty.
+  string partner = 3;
+  // "pair of COM6 · free", "pair of COM8 · in use by another program", "in
+  // use by breakout of UART2", "USB serial, not a pair", "missing – the
+  // pair was removed"
+  string state_text = 4;
+  // Free to open, and its partner free too where it has one.
+  bool free = 5;
+  // A real port, no end of a pair: a breakout to it is Pro.
+  bool real = 6;
+  // The one the dialog preselects: the first free end whose partner is free.
+  bool preselected = 7;
+}
+
+message BreakoutRequest {
+  // ChangeBreakout: the breakout to change; 0 for OpenBreakout.
+  uint32 breakout_id = 1;
+  uint32 bus_id = 2;
+  uint32 uart_port = 3;           // UART only, default 0
+  BreakoutKind kind = 4;          // `as` of looper.toml
+  string port = 5;                // COM: looper's end, "COM5"
+  uint32 number = 6;              // TCP, socketcand: 0 any free (socketcand: 29536)
+  string link = 7;                // pty: the link, empty for the default
+  BreakoutOverflow overflow = 8;
+  When when = 9;
+}
+
+message CloseBreakoutRequest {
+  uint32 breakout_id = 1;
+  When when = 2;
+}
+
+message BreakoutReply {
+  // `applied_at_us` is the boundary it opened, changed or closed at; a
+  // refusal's sentence is `refusal_text`.
+  Ack ack = 1;
+  // The breakout as it stands after the call; unset when refused.
+  BreakoutView breakout = 2;
+  // The notice: "UART1 is on the host as COM6. Open it in your terminal at
+  // 115200 8N1.", "CAN1 is on the host as socketcand :29536. Point SavvyCAN
+  // or python-can at it.", "Closed UART1 on the host. COM6 is free again."
+  // (and for one of looper.toml: "It opens again at the next start; remove
+  // it from looper.toml to stop that.")
+  string notice_text = 3;
+}
+
+message BreakoutsState {
+  // One more whenever a breakout comes, goes or changes its state.
+  uint64 revision = 1;
+  // Every breakout, in the order they were made; one of looper.toml the
+  // server could not open is listed with breakout_id 0, failed and its
+  // sentence.
+  repeated BreakoutView breakouts = 2;
+}
+
+message BreakoutView {
+  uint32 breakout_id = 1;
+  uint32 bus_id = 2;
+  string bus_label = 3;           // "UART1"
+  uint32 uart_port = 4;
+  string bus_kind = 5;            // "uart", "can"
+  BreakoutKind kind = 6;
+  BreakoutOverflow overflow = 7;
+  BreakoutOrigin origin = 8;
+  // "from this window", "from looper.toml", "from board code"
+  string origin_text = 9;
+  // Where the host reaches it, line 1 of the host node: "COM6",
+  // "/tmp/looper/blinky/UART1", "127.0.0.1:27000", "socketcand :29536".
+  string where_text = 10;
+  // Line 2, the state word: "waiting" (COM, pty: nobody has the other end
+  // open), "waiting for a client" (TCP, socketcand), "open", "open ·
+  // PuTTY", "1 client", "2 clients", "waits for the run" (held), "cannot
+  // open COM5", "COM5 is gone".
+  string state_text = 11;
+  // The program at the other end where the server can tell; empty when
+  // unknown.
+  string program_text = 12;
+  uint32 clients = 13;
+  // Bytes (UART) or frames (CAN), each way, in `unit` ("B" or "frames").
+  uint64 count_in = 14;
+  uint64 count_out = 15;
+  string unit = 16;
+  // What waits on the host side (hold), what was thrown away coming in
+  // (drop), what the host did not take going out.
+  uint64 waiting_on_host = 17;
+  uint64 dropped_in = 18;
+  uint64 not_taken_out = 19;
+  // Line 3, the traffic with the notes that are not zero: "in 12 B · out
+  // 1.4 kB", "in 40 · out 312 frames · 64 B wait on the host".
+  string traffic_text = 20;
+  // The notes alone, each said only while it matters: "64 B wait on the
+  // host", "12 B dropped", "1.2 kB the host did not take", "paced ×0.1 ·
+  // the host runs 10× faster", "5 B wait for the run". Joined by " · ".
+  string notes_text = 21;
+  // The one sentence the user acts on, selectable: "Open COM6 in your
+  // terminal at 115200 8N1.", "Connect a raw TCP client to 127.0.0.1:27000
+  // – PuTTY \"Raw\", or pyserial socket://127.0.0.1:27000.", "Point
+  // SavvyCAN, python-can (interface socketcand) or socketcandcl at
+  // 127.0.0.1:29536, bus can1, 500 kbit/s."
+  string instruction_text = 22;
+  // "UART1 on the host as COM6 (looper keeps COM5) · open since 2.104 s ·
+  // 12 bytes in, 1 412 out, none dropped · overflow: hold · from this
+  // window." and the instruction again; with the time notes' sentences
+  // where they matter.
+  string hover_text = 23;
+  // "Copy as looper.toml": the [[breakouts]] entry that makes it again.
+  string toml_text = 24;
+  // On a bench, the device whose server holds it: "via thermostat"; empty
+  // in stage 1.
+  string via_text = 25;
+  // It cannot open, or is gone: the error colour on state_text.
+  bool failed = 26;
+  // Whether CloseBreakout takes it, and when not why: "UART1's breakout is
+  // made in the board code (looper_tcp_uart); remove it there."
+  bool closable = 27;
+  string close_text = 28;
+  // The port, number and link it was asked for, for the Properties.
+  string port = 29;
+  uint32 number = 30;
+  string link = 31;
+  // Simulated time it opened at; 0 while it never opened.
+  uint64 opened_at_us = 32;
+}
+
+// Something at a breakout, at the simulated time of the boundary that saw
+// it -- never a host clock. Every input from the host is one, so that a live
+// session can be repeated later.
+message BreakoutEvent {
+  uint32 breakout_id = 1;
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    // What the host sent entered the bus: data, or the frame.
+    INPUT = 1;
+    // A program on the host side came or went; count is the clients now.
+    CONNECTED = 2;
+    DISCONNECTED = 3;
+    // The port failed or could not open; text says why.
+    FAILED = 4;
+    OPENED = 5;
+    CLOSED = 6;
+    // Overflow DROP: count units the bus had no room for; data what it was.
+    DROPPED_IN = 7;
+    // count units the host did not take since the last such event.
+    NOT_TAKEN_OUT = 8;
+  }
+  Kind kind = 2;
+  uint32 bus_id = 3;
+  uint32 uart_port = 4;
+  // A UART's bytes; a CAN frame's data.
+  bytes data = 5;
+  // A CAN frame.
+  uint32 can_id = 6;
+  bool extended = 7;
+  bool remote = 8;
+  uint64 count = 9;
+  // 1 bytes, 2 frames.
+  uint32 unit = 10;
+  string text = 11;
+  // TCP and socketcand: the client, numbered from 1 in the order they
+  // connected; 0 for the others.
+  uint32 client = 12;
 }
