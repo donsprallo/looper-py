@@ -28,6 +28,7 @@ class ClockMode(StrEnum):
     it matters and not once at the start.
     """
 
+    #: The clock is halted: it runs only when a client lets time pass.
     HELD = "held"
     PACED = "paced"
     MAX = "max"
@@ -185,7 +186,7 @@ class RunStatus:
         power_cut_text: The power cut armed, in the server's words; empty
             when none is (Pro).
         pace_ratio: How fast a PACED clock is asked to go, as a multiple of
-            real time; 1.0 is real time. Zero while the clock is held or at
+            real time; 1.0 is real time. Zero while the clock is halted or at
             full speed.
         behind_us: PACED only: simulated time owed to the pace right now.
         slipped_us: PACED only: simulated time given up by re-anchoring
@@ -198,7 +199,7 @@ class RunStatus:
         bench_text: On a bench, the end of the clock's text: ``bench``,
             ``waiting for gateway``, ``gateway stopped``; empty otherwise.
         peer_stop_text: Why the bench cannot go on because of another
-            device, ``gateway stopped at 4.214 s: … The bench is held.``;
+            device, ``gateway stopped at 4.214 s: … The bench is halted.``;
             empty while every device runs.
         bench_chip_text: The header's chip, ``⇄ gateway``; empty off a bench.
         bench_chip_hover_text: The chip's hover.

@@ -47,7 +47,7 @@ class BootInspector(ABC):
 
     @abstractmethod
     def read_boot_chains(self) -> tuple[BootChain, ...]:
-        """The run's lives as boot chains, oldest first."""
+        """The run's boots as boot chains, oldest first."""
 
     @abstractmethod
     def cut_power(

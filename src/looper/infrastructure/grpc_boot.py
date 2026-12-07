@@ -54,7 +54,7 @@ class GrpcBootCalls(BootInspector):
         self._taken(self._call(self._stub.WriteFlash, request))
 
     def read_boot_chains(self) -> tuple[BootChain, ...]:
-        """The run's lives as boot chains."""
+        """The run's boots as boot chains."""
         return boot_translation.chains_of(self._call(self._stub.ObserveBootChain, EMPTY))
 
     def cut_power(

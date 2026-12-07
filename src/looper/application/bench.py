@@ -3,7 +3,7 @@
 Each device of a bench keeps a server of its own, and each is a `Simulation`
 here. Run control from any one of them acts on the whole bench -- the bench
 host lets every device run to the furthest time any client waits for, and
-the other servers follow a hold within a quarter of a second -- so the bench
+the other servers follow a halt within a quarter of a second -- so the bench
 moves its clock through the leader and waits, where it matters, until every
 device says it followed.
 """
@@ -75,10 +75,10 @@ class Bench:
         return self.leader.bench_state()
 
     def advance(self, seconds: float) -> None:
-        """Run the held bench for a span of simulated time; every device gets there.
+        """Run the halted bench for a span of simulated time; every device gets there.
 
         Raises:
-            SimulationRefusedError: If the clock is not held.
+            SimulationRefusedError: If the clock is not halted.
         """
         self.leader.advance(seconds)
 
@@ -87,7 +87,7 @@ class Bench:
         self.leader.advance_microseconds(microseconds)
 
     def hold(self) -> None:
-        """Hold the whole bench, and return once every device's clock is held.
+        """Halt the whole bench, and return once every device's clock is halted.
 
         Raises:
             SimulationRefusedError: If the server declines.

@@ -26,7 +26,7 @@ RUNNING_IMAGE = contract.ImageScope()
 
 
 class GrpcInterruptCalls(InterruptInspector):
-    """The interrupt sources, the lock, and raising a source, over the inspector's stub."""
+    """The interrupt sources, the lock, and pending a source, over the inspector's stub."""
 
     _stub: service.InspectorStub
 

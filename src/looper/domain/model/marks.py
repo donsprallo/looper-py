@@ -16,7 +16,7 @@ class ResetMark:
     Attributes:
         sim_us: When.
         cause: ``power-on``, ``software``, ``watchdog``, ``pin`` or ``brown-out``.
-        life: The life that ended.
+        life: The boot that ended.
     """
 
     sim_us: int

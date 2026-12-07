@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class DmaChannel:
-    """One DMA channel and what it moved in this life.
+    """One DMA channel and what it moved in this boot.
 
     Attributes:
         dma_id: Its number.

@@ -4,7 +4,7 @@ The simulation watches, not this library: it fires at the exact simulated
 instant a condition became true, where the facts are recorded, and a test
 reads afterwards when and how often. Triggers are shared like the
 simulation itself -- a window sees the ones a test armed, any client may
-disarm any, and a SINGLE trigger holds the simulation for everybody.
+disarm any, and a SINGLE trigger halts the simulation for everybody.
 
 Times are simulated microseconds, as everywhere in the event stream.
 """
@@ -42,9 +42,9 @@ class TriggerMode(StrEnum):
     There is no AUTO: that is a window's rule for showing a NORMAL trigger.
     """
 
-    #: Fires once and holds the simulation `post_us` later, for every client.
+    #: Fires once and halts the simulation `post_us` later, for every client.
     SINGLE = "single"
-    #: Counts every fire and never holds.
+    #: Counts every fire and never halts.
     NORMAL = "normal"
 
 
@@ -53,6 +53,7 @@ class TriggerState(StrEnum):
 
     ARMED = "armed"
     FIRED = "fired"
+    #: A SINGLE trigger fired and the simulation is halted at its halt point.
     HELD = "held"
     DISARMED = "disarmed"
     REFUSED = "refused"
@@ -115,7 +116,7 @@ class Quiet:
 class Value:
     """A watched variable compares with a number, or changes at all.
 
-    Compared where the simulation reads the watch, so at most once a pass.
+    Compared where the simulation reads the watch, so at most once a loop.
 
     Attributes:
         channel_id: The watch's channel.
@@ -211,11 +212,11 @@ class TriggerRequest:
 
     Attributes:
         condition: What to watch for.
-        mode: Fire once and hold, or count every fire.
+        mode: Fire once and halt, or count every fire.
         label: What other clients are shown; the server describes the
             condition itself as well.
         pre_us: How much before a fire a window shows.
-        post_us: How long after the fire a SINGLE trigger holds the
+        post_us: How long after the fire a SINGLE trigger halts the
             simulation, and how much after it a window shows.
         replaces_trigger_id: A trigger this one takes the place of.
     """
@@ -238,11 +239,11 @@ class Trigger:
         description: The condition in the server's words, such as
             ``BUTTON falls``.
         state: Where it stands.
-        mode: Fire once and hold, or count every fire.
+        mode: Fire once and halt, or count every fire.
         fires: How often it fired.
         armed_at_us: When it was armed.
         last_fired_at_us: When it last fired; 0 before the first fire.
-        hold_at_us: SINGLE and fired: when the simulation holds.
+        hold_at_us: SINGLE and fired: when the simulation halts.
         armed_by: The client that armed it.
         disarmed_by: The client that disarmed it, empty while armed.
     """

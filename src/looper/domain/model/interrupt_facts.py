@@ -15,7 +15,7 @@ class InterruptMark:
         kind: pending, entered, left, lost, locked or storm.
         latency_us: An entry's latency.
         duration_us: An ISR's or a lock section's duration.
-        by_race: Raised by the race mode (Pro).
+        by_race: Pended by the race mode (Pro).
     """
 
     sim_us: int

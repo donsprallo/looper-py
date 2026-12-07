@@ -1,4 +1,4 @@
-"""The firmware's lives and the flash marks, from the contract's messages."""
+"""The firmware's boots and the flash marks, from the contract's messages."""
 
 from __future__ import annotations
 
@@ -17,14 +17,14 @@ CAUSES = {
 }
 
 
-#: How a life began, in the server's words.
+#: How a boot began, in the server's words.
 ENTERED_BY = {
     contract.ENTERED_BY_RESET: "reset",
     contract.ENTERED_BY_JUMP: "jump",
     contract.ENTERED_BY_POWER_ON: "power-on",
 }
 
-#: How a life ended, in the server's words.
+#: How a boot ended, in the server's words.
 ENDED_BY = {
     contract.LIFE_END_REASON_RESET: "reset",
     contract.LIFE_END_REASON_JUMP: "jump",
@@ -33,7 +33,7 @@ ENDED_BY = {
 
 
 def life_of(view: contract.LifeView) -> Life:
-    """One life."""
+    """One boot."""
     cause = contract.ResetCause.Name(view.cause) if view.cause else ""
     return Life(
         number=view.life,
@@ -50,7 +50,7 @@ def life_of(view: contract.LifeView) -> Life:
 
 
 def lives_of(listing: contract.LifeList) -> Lives:
-    """Every life of the run."""
+    """Every boot of the run."""
     return Lives(
         lives=tuple(life_of(one) for one in listing.lives),
         resets=listing.resets,
@@ -59,7 +59,7 @@ def lives_of(listing: contract.LifeList) -> Lives:
 
 
 def dump_of(view: contract.LifeDumpView) -> LifeDump:
-    """What a life left behind."""
+    """What a boot left behind."""
     return LifeDump(
         life=life_of(view.life),
         memory=translation.memory_of(view.memory),

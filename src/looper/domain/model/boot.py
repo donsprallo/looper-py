@@ -50,7 +50,7 @@ class PartitionHeader:
 
 @dataclass(frozen=True)
 class BootStep:
-    """One life of a boot chain: one image, from one partition."""
+    """One boot of a boot chain: one image, from one partition."""
 
     life: int
     image: str = ""
@@ -61,10 +61,10 @@ class BootStep:
 
 @dataclass(frozen=True)
 class BootChain:
-    """The lives between two resets: the way one start of the board went.
+    """The boots between two resets: the way one start of the board went.
 
     Attributes:
-        steps: The lives, in order.
+        steps: The boots, in order.
         started_by: What reset the board before the first: ``power-on``, ``pin``, ...
         text: ``stage0 → stage1@1.0 (stage1_a) → app@2.1 (app_b)``.
     """

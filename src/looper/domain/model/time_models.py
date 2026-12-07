@@ -1,4 +1,4 @@
-"""Time models: how far simulated time moves between passes of the firmware's loop.
+"""Time models: how far simulated time moves between loops of the firmware.
 
 A simulation runs on one time model at a time -- looper-rt's ``fixed`` or
 ``adaptive``, or one of the project's own -- and can restart on another

@@ -23,7 +23,7 @@ DEFINITION = FIXTURES / "pwm_firmware" / "looper.toml"
 
 @pytest.fixture
 def simulation() -> Iterator[looper.Simulation]:
-    """The PWM firmware, built, started on a held clock and attached to."""
+    """The PWM firmware, built, started on a halted clock and attached to."""
     if not DEFINITION.is_file():
         pytest.skip(f"no fixture at {DEFINITION}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:

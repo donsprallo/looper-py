@@ -10,14 +10,14 @@ from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
 class InterruptSource:
-    """One interrupt source and what it did in this life.
+    """One interrupt source and what it did in this boot.
 
     Attributes:
-        source_id: Its number, which a raise names.
+        source_id: Its number, which a pend names.
         name: Its name in contract.toml, ``EXTI0``.
         kind_text: What makes it due, ``timer, every 1 ms``.
         handler: The firmware's function that handles it; empty without one.
-        is_raisable: Whether a test may raise it.
+        is_raisable: Whether a test may pend it.
         state_text: ``idle``, ``pending``, ``running`` or ``disabled``.
     """
 
@@ -42,7 +42,7 @@ class InterruptSource:
 
 @dataclass(frozen=True)
 class InterruptLock:
-    """The global lock in this life.
+    """The global lock in this boot.
 
     Attributes:
         disabled_now: Whether interrupts are masked now.

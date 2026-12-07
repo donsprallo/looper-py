@@ -20,7 +20,7 @@ class InterruptInspector(ABC):
 
     @abstractmethod
     def read_interrupts(self) -> Interrupts:
-        """Every source with what it did in this life, and the lock."""
+        """Every source with what it did in this boot, and the lock."""
 
     @abstractmethod
     def read_run_findings(self) -> tuple[RunFindingReading, ...]:
@@ -41,11 +41,11 @@ class InterruptInspector(ABC):
 
     @abstractmethod
     def read_dma(self) -> DmaChannels:
-        """Every DMA channel with where it stands and what it moved in this life."""
+        """Every DMA channel with where it stands and what it moved in this boot."""
 
     @abstractmethod
     def set_race(self, on: bool, source_id: int) -> RaceCoverage:  # noqa: FBT001
-        """Raise a source at each interruption point in turn, or stop (Pro).
+        """Pend a source at each interruption point in turn, or stop (Pro).
 
         Raises:
             ProFeatureLockedError: Without a licence for run findings.

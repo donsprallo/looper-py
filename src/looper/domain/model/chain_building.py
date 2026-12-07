@@ -171,7 +171,7 @@ class ChainBuilding:
         return self._with_block(EventBlock(key, "inject_fault", fault, group), after)
 
     def raise_interrupt(self, key: str, source_id: int, after: str = "", group: str = "") -> Self:
-        """Add a Raise interrupt: the source becomes pending, as its peripheral would make it."""
+        """Add a Pend interrupt: the source becomes pending, as its peripheral would make it."""
         raised = RaiseInterrupt(source_id)
         return self._with_block(EventBlock(key, "raise_interrupt", raised, group), after)
 
@@ -197,7 +197,7 @@ class ChainBuilding:
         return self._with_block(EventBlock(key, "mark", Mark(text), group), after)
 
     def hold(self, key: str, after_us: int = 0, after: str = "", group: str = "") -> Self:
-        """Add a hold: the simulation holds `after_us` after the event."""
+        """Add a halt: the simulation halts `after_us` after the event."""
         return self._with_block(EventBlock(key, "hold", Hold(after_us), group), after)
 
     def link(self, from_node: str, to_node: str, from_port: int = 0, to_port: int = 0) -> Self:

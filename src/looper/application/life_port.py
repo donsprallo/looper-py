@@ -1,4 +1,4 @@
-"""What the port answers about the firmware's lives and the memories that survive them.
+"""What the port answers about the firmware's boots and the memories that survive them.
 
 Apart from the rest of the port so that both stay readable; `Inspector`
 inherits it, and a test double answers it from a script like the rest.
@@ -12,7 +12,7 @@ from looper.domain.model import LifeDump, Lives
 
 
 class LifeInspector(ABC):
-    """Resets, lives, the retained memory and the flash."""
+    """Resets, boots, the retained memory and the flash."""
 
     @abstractmethod
     def reset_firmware(self, cause: str) -> None:
@@ -26,14 +26,14 @@ class LifeInspector(ABC):
 
     @abstractmethod
     def read_lives(self) -> Lives:
-        """Every life of the run."""
+        """Every boot of the run."""
 
     @abstractmethod
     def read_life_dump(self, life: int) -> LifeDump:
-        """What a life that ended left behind.
+        """What a boot that ended left behind.
 
         Raises:
-            SimulationRefusedError: If there is no such life, or it is not kept.
+            SimulationRefusedError: If there is no such boot, or it is not kept.
         """
 
     @abstractmethod

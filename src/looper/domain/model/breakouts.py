@@ -281,7 +281,7 @@ class RunBreakouts:
         open_breakouts: How many are open now, from any origin.
         clock_text: The end of the clock's text where run and host
             disagree, ``host falls behind``; empty otherwise.
-        clock_hover_text: The clock's hover line, held: ``1 breakout is
+        clock_hover_text: The clock's hover line, halted: ``1 breakout is
             open; what the host sends waits for the next run.``
         traffic_text: ``⇱ 2``; empty while none is open.
         traffic_hover_text: ``2 breakouts open: UART1 as COM6, …``.

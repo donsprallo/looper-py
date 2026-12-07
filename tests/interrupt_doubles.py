@@ -1,4 +1,4 @@
-"""The interrupts part of the scripted inspector: a fixed report, and what was raised."""
+"""The interrupts part of the scripted inspector: a fixed report, and what was pended."""
 
 from __future__ import annotations
 

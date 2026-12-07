@@ -35,8 +35,8 @@ class BenchDevice:
         where_text: ``own window`` for another device whose server has a
             window attached, ``this PC`` otherwise; decide by `windows`, not
             by this text.
-        state_text: ``runs``, ``held``, ``held · at a breakpoint``,
-            ``stopped · HardFault``, ``reset · life 2``, ``not answering``.
+        state_text: ``runs``, ``halted``, ``halted · at a breakpoint``,
+            ``stopped · HardFault``, ``reset · boot #2``, ``not answering``.
         now_us: Its simulated time; every device of a bench stands at the
             same moment.
         now_text: The same, ``4.214 s``.
@@ -93,10 +93,10 @@ class BenchMark:
     """Another device's reset, at its simulated time.
 
     Attributes:
-        sim_us: When its new life began.
+        sim_us: When its new boot began.
         device: The device that reset.
-        life: The life that began.
-        text: ``gateway reset · watchdog · life 2``.
+        life: The boot that began.
+        text: ``gateway reset · watchdog · boot #2``.
     """
 
     sim_us: int

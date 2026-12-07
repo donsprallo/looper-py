@@ -40,7 +40,7 @@ class BenchMembership:
     def bench_state(self) -> BenchState:
         """The bench as this simulation's server sees it.
 
-        ``state.device("gateway").state_text`` is ``held`` or ``runs``,
+        ``state.device("gateway").state_text`` is ``halted`` or ``runs``,
         ``state.marks`` the other devices' resets.
 
         Raises:

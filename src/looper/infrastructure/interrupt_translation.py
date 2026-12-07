@@ -137,7 +137,7 @@ def findings_of(message: contract.RunFindingList) -> tuple[RunFindingReading, ..
 
 
 def raise_request(source_id: int, after_us: int) -> contract.InterruptRaise:
-    """Raising a source, now or so long after the server takes it."""
+    """Pending a source, now or so long after the server takes it."""
     if after_us <= 0:
         return contract.InterruptRaise(source_id=source_id)
     return contract.InterruptRaise(source_id=source_id, when=contract.When(after_us=after_us))

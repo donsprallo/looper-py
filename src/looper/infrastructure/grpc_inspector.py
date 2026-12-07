@@ -174,7 +174,7 @@ class GrpcInspector(
         return translation.run_status_of(self._call(self._stub.ObserveRun, EMPTY))
 
     def run_for(self, microseconds: int) -> RunStatus:
-        """Let time pass on a held clock, and return once it has.
+        """Let time pass on a halted clock, and return once it has.
 
         The server may answer at once with the run still under way; then the
         run is looked at until it has reached its end.
@@ -320,11 +320,11 @@ class GrpcInspector(
         _acknowledged(self._call(self._stub.ResetFirmware, request))
 
     def read_lives(self) -> Lives:
-        """Every life of the run."""
+        """Every boot of the run."""
         return life_translation.lives_of(self._call(self._stub.ObserveLives, EMPTY))
 
     def read_life_dump(self, life: int) -> LifeDump:
-        """What a life that ended left behind."""
+        """What a boot that ended left behind."""
         view = self._call(self._stub.ReadLifeDump, contract.LifeChoice(life=life))
         return life_translation.dump_of(view)
 

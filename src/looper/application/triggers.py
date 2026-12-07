@@ -3,7 +3,7 @@
 Arm a condition, let time pass, then ask when and how often it fired. The
 simulation fires at the exact simulated instant, so a test reads the fire
 time rather than catching the moment itself. A SINGLE trigger holds the
-simulation `post_us` after it fires: on a held clock, `advance` returns
+simulation `post_us` after it fires: on a halted clock, `advance` returns
 there, early, and the window shows the same moment.
 
 Triggers outlive the connection and are shared with every client: what a

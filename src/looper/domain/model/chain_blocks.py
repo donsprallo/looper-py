@@ -2,7 +2,7 @@
 
 A condition fires inside the simulation at the instant its fact happens --
 an edge, a value read -- and every action linked to it runs at that same
-simulated time: a message on a bus, a pin set or pressed, a marker, a hold.
+simulated time: a message on a bus, a pin set or pressed, a marker, a halt.
 A test builds them as it builds the rest of the graph::
 
     graph = (
@@ -163,7 +163,7 @@ class Mark:
 
 @dataclass(frozen=True)
 class Hold:
-    """Hold the simulation, this long after the event -- as a single trigger does."""
+    """Halt the simulation, this long after the event -- as a single trigger does."""
 
     after_us: int = 0
 

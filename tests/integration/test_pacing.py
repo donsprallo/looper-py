@@ -22,7 +22,7 @@ DEFINITION = FIXTURES / "blinky" / "looper.toml"
 
 @pytest.fixture(scope="module")
 def simulation() -> Iterator[looper.Simulation]:
-    """Blinky on a held clock."""
+    """Blinky on a halted clock."""
     if not DEFINITION.is_file():
         pytest.skip(f"no fixture at {DEFINITION}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:

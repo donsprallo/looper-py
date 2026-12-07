@@ -29,7 +29,7 @@ MAINS = looper.Signal("sine", amplitude=325.0, frequency_hz=50.0)
 
 @pytest.fixture(scope="module")
 def simulation() -> Iterator[looper.Simulation]:
-    """Blinky, built, started on a held clock and attached to, for this module alone.
+    """Blinky, built, started on a halted clock and attached to, for this module alone.
 
     Its own start, because a pin the graph drove keeps its level afterwards.
     """

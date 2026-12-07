@@ -1,6 +1,6 @@
 """The things one can expect of a bootloader: what a partition holds, which way a boot went (Pro).
 
-The server reads the headers and puts the lives into chains; a check only
+The server reads the headers and puts the boots into chains; a check only
 compares what it says with what the test expects. Without the licence the
 server says no header state, and a check of one is not met -- with the
 reason in what it saw.

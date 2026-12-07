@@ -2,7 +2,7 @@
 
 ``looper.run_bench`` starts ``looper-srv run --bench`` for the pair as the
 development edition (a bench is Pro; ``LOOPER_DEV_EDITION=pro`` counts only
-in a debug build), each device with a server of its own on held virtual
+in a debug build), each device with a server of its own on halted virtual
 clocks:
 
 - the gateway hears the thermostat's status 0x120, named by its sender and
@@ -11,7 +11,7 @@ clocks:
   thermostat takes: its next status says 21.5 degC;
 - an OBD-II request 0x7DF put on the gateway's bus is answered with 0x7E8;
 - a reset of the gateway is a mark on the thermostat's bench;
-- a held bench stands: neither device's time moves;
+- a halted bench stands: neither device's time moves;
 - without a licence the bench is refused with the server's sentence.
 
 Needs a looper-docs checkout beside this one with the thermostat and gateway
@@ -72,7 +72,7 @@ def bench_toml(folder: Path, name: str) -> Path:
 
 @pytest.fixture(scope="module")
 def bench(tmp_path_factory: pytest.TempPathFactory) -> Iterator[looper.Bench]:
-    """The pair on one bench as the development edition, held at 0 s, for this module."""
+    """The pair on one bench as the development edition, halted at 0 s, for this module."""
     _skip_without_what_a_bench_needs()
     path = bench_toml(tmp_path_factory.mktemp("bench"), BENCH_NAME)
     with ExitStack() as stack, pytest.MonkeyPatch.context() as environment:
@@ -177,7 +177,7 @@ def test_a_reset_of_the_gateway_is_a_mark_on_the_thermostat_s_bench(bench: loope
     assert lives[-1].number == 2, "the reset is done when it returns"
     assert lives[-1].started_at_us >= reset_at_us
     assert [(mark.device, mark.life) for mark in marks] == [("gateway", 2)]
-    assert marks[0].text == "gateway reset · pin · life 2"
+    assert marks[0].text == "gateway reset · pin · boot #2"
 
 
 def test_a_paced_bench_runs_and_a_held_one_stands(bench: looper.Bench) -> None:

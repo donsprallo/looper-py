@@ -29,7 +29,7 @@ BROKEN = 2
 
 @pytest.fixture
 def simulation() -> Iterator[looper.Simulation]:
-    """The reset firmware, built, started on a held clock and attached to."""
+    """The reset firmware, built, started on a halted clock and attached to."""
     if not DEFINITION.is_file():
         pytest.skip(f"no fixture at {DEFINITION}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:

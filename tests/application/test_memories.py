@@ -1,4 +1,4 @@
-"""Resets, lives, the retained memory and the flash, through the port."""
+"""Resets, boots, the retained memory and the flash, through the port."""
 
 from __future__ import annotations
 

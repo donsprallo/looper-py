@@ -1,6 +1,6 @@
-"""The lives part of the scripted inspector: resets, lives, retained memory and flash.
+"""The boots part of the scripted inspector: resets, boots, retained memory and flash.
 
-The memories are byte arrays a test reads and writes; lives are a script.
+The memories are byte arrays a test reads and writes; boots are a script.
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ FLASH_SIZE = 4096
 
 
 class ScriptedLives:
-    """Answers the life questions from fixed state, and writes down the requests."""
+    """Answers the boot questions from fixed state, and writes down the requests."""
 
     def __init__(self) -> None:
         self.reset_causes: list[str] = []
@@ -43,7 +43,7 @@ class ScriptedLives:
 
     def read_life_dump(self, life: int) -> LifeDump:
         if life not in self.dumps:
-            raise SimulationRefusedError(f"Life {life} is no longer kept.")
+            raise SimulationRefusedError(f"Boot {life} is no longer kept.")
         return self.dumps[life]
 
     def read_retained(self) -> bytes:

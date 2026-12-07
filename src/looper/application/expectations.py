@@ -9,7 +9,7 @@ of time. That ordering is what lets twenty of them cost one reading of
 each recording, and it is also what lets a check look at the whole window
 rather than at the instant it happened to run.
 
-On a held clock the window is advanced rather than waited out, so a test
+On a halted clock the window is advanced rather than waited out, so a test
 takes as long as the firmware needs and not a second more, and two runs
 see the same thing. On a clock that runs by itself the window is waited
 out on the host and cut by simulated time.
@@ -196,11 +196,11 @@ class Expectations:
         clear begins a new recording epoch for all of them.
 
         The clock mode is read at the start of every window, because any
-        client may have switched it. A held clock is run for the window; a
+        client may have switched it. A halted clock is run for the window; a
         clock that runs by itself is waited out.
 
         Raises:
-            SimulationRefusedError: If a debugger holds the firmware, another
+            SimulationRefusedError: If a debugger halts the firmware, another
                 client cleared the recording meanwhile, the clock refuses, or
                 the server has no PWM outputs or does not measure pins and an
                 expectation is about them.
@@ -226,7 +226,7 @@ class Expectations:
         return self._inspector.run_state()
 
     def _let_time_pass(self, clock_mode: ClockMode, seconds: float) -> None:
-        """Run a held clock for the span, or wait for one that runs by itself."""
+        """Run a halted clock for the span, or wait for one that runs by itself."""
         if clock_mode is ClockMode.HELD:
             self._inspector.run_for(round(seconds * MICROSECONDS_PER_SECOND))
         else:

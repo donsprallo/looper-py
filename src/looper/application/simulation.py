@@ -93,7 +93,7 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
 
     @property
     def clock_mode(self) -> ClockMode:
-        """How the clock goes now: held, paced or at full speed.
+        """How the clock goes now: halted, paced or at full speed.
 
         Read from the simulation each time, because any client may switch it.
         """
@@ -115,7 +115,7 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
         One reading of everything the server says about the run: the time,
         the clock mode, the recording epoch, the next event number -- a
         starting point for `exchanges(since=...)` -- and why the firmware is
-        held, when it is.
+        halted, when it is.
         """
         return self._inspector.run_state()
 
@@ -246,16 +246,16 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
         return Expectations(self._inspector)
 
     def advance(self, seconds: float) -> None:
-        """Run a held clock for a span of simulated time.
+        """Run a halted clock for a span of simulated time.
 
         Raises:
-            SimulationRefusedError: If the clock is not held; the message
+            SimulationRefusedError: If the clock is not halted; the message
                 says why and what to do.
         """
         self.advance_microseconds(round(seconds * MICROSECONDS_PER_SECOND))
 
     def advance_microseconds(self, microseconds: int) -> None:
-        """Run a held clock for a span given in whole simulated microseconds.
+        """Run a halted clock for a span given in whole simulated microseconds.
 
         The same as `advance`, for a span that is awkward in seconds: a bit
         period, a sampling interval, a timeout the firmware counts in
@@ -263,7 +263,7 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
         test that already knows the microseconds says them.
 
         Raises:
-            SimulationRefusedError: If the clock is not held; the message
+            SimulationRefusedError: If the clock is not halted; the message
                 says why and what to do.
         """
         self._inspector.run_for(microseconds)
@@ -271,7 +271,7 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
     def pace(self, ratio: float = 1.0) -> None:
         """Let the clock run by itself, at `ratio` times real time.
 
-        The counterpart to `advance`: that one moves a held clock by hand,
+        The counterpart to `advance`: that one moves a halted clock by hand,
         this one hands it back to the simulation and says how fast it
         should go. Ten minutes of simulated time at `ratio` ten cost one
         minute of waiting, and the firmware runs on its own meanwhile - so
@@ -337,7 +337,7 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
         """Every recorded exchange from event number `since` on, oldest first.
 
         Reads on until the stream has been read to its present end, so a
-        test that let time pass on a held clock walks exactly the traffic of
+        test that let time pass on a halted clock walks exactly the traffic of
         the recording. Each exchange carries its `event_seq`; keep the last
         one and ask again from one beyond it to go on where this left off.
 
@@ -603,9 +603,9 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
     def reset(self, cause: str = "pin") -> None:
         """Reset the firmware from outside: ``pin``, ``power-on`` or ``brown-out``.
 
-        A reset is not a restart: the firmware begins a new life, simulated
+        A reset is not a restart: the firmware begins a new boot, simulated
         time and the recording go on, and watches and triggers are set
-        again. A held clock resets at its next run.
+        again. A halted clock resets at its next run.
 
         Raises:
             ValueError: If the word is no cause of a reset at all.
@@ -615,24 +615,24 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
         self._inspector.reset_firmware(cause)
 
     def lives(self) -> tuple[Life, ...]:
-        """Every life of the firmware in this run, the one running now last."""
+        """Every boot of the firmware in this run, the one running now last."""
         return self._inspector.read_lives().lives
 
     def life(self, number: int) -> LifeDump:
-        """What a life that ended left behind: its heap book and its profile.
+        """What a boot that ended left behind: its heap book and its profile.
 
         Raises:
-            SimulationRefusedError: If there is no such life, it runs now, or
+            SimulationRefusedError: If there is no such boot, it runs now, or
                 it is no longer kept.
         """
         return self._inspector.read_life_dump(number)
 
     def interrupts(self) -> Interrupts:
-        """The firmware's interrupt sources with what they did in this life, and the lock."""
+        """The firmware's interrupt sources with what they did in this boot, and the lock."""
         return self._inspector.read_interrupts()
 
     def race(self, source: str) -> Race:
-        """The race mode on a source for a with block: raised at each point in turn (Pro).
+        """The race mode on a source for a with block: pended at each point in turn (Pro).
 
         Raises:
             KeyError: If there is no source of that name.
@@ -644,11 +644,11 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
         return self._inspector.read_dma()
 
     def raise_interrupt(self, source: str, after_us: int = 0) -> None:
-        """Make an interrupt source due, as its pin or timer would: now, or so long from now.
+        """Pend a source: set it pending, as NVIC_SetPendingIRQ does, now or so long from now.
 
         Args:
             source: Its name in contract.toml, such as EXTI0.
-            after_us: Simulated microseconds from now; 0 raises it at once.
+            after_us: Simulated microseconds from now; 0 pends it at once.
 
         Raises:
             KeyError: If there is no source of that name.
@@ -714,7 +714,7 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
         return self._inspector.read_images()
 
     def boot_chains(self) -> tuple[BootChain, ...]:
-        """The run's lives as boot chains: the stages each start of the board went through (Pro)."""
+        """The run's boots as boot chains: the stages each start of the board went through (Pro)."""
         return self._inspector.read_boot_chains()
 
     def power_cut(

@@ -25,7 +25,7 @@ GROUP_DOES = {
 
 
 def scenario_action_of(action: ScenarioAction) -> contract.ChainAction:
-    """A Switch signal or group, an Inject fault, a Raise interrupt or a Reset as the contract's."""
+    """A Switch signal or group, an Inject fault, a Pend interrupt or a Reset as the contract's."""
     match action:
         case SwitchSignal(node, channel_id, do, to, over_us):
             switch = contract.SignalSwitchAction(

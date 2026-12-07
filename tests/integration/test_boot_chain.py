@@ -28,7 +28,7 @@ SLOT_A, ON_TRIAL = 0, 1
 
 @pytest.fixture
 def simulation(monkeypatch: pytest.MonkeyPatch) -> Iterator[looper.Simulation]:
-    """The boot chain firmware and its images, built, started on a held clock and attached to."""
+    """The boot chain firmware and its images, built, started on a halted clock and attached to."""
     if not DEFINITION.is_file():
         pytest.skip(f"no fixture at {DEFINITION}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:

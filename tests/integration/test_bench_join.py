@@ -30,7 +30,7 @@ STATUS = 0x120
 
 @pytest.fixture(scope="module")
 def pair() -> Iterator[tuple[looper.Simulation, looper.Simulation]]:
-    """The thermostat and the gateway, each started alone on a held clock."""
+    """The thermostat and the gateway, each started alone on a halted clock."""
     if not (THERMOSTAT.is_file() and GATEWAY.is_file()):
         pytest.skip(f"no thermostat and gateway fixtures in {FIXTURES}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:

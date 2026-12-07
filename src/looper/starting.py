@@ -165,7 +165,7 @@ def run_bench(
     """Build every device of a bench, start the bench, and attach to each device's server.
 
     Starts ``looper-srv run --bench bench_file``. Every device runs on a
-    held virtual clock with a server of its own; ``bench.member("gateway")``
+    halted virtual clock with a server of its own; ``bench.member("gateway")``
     is that device's `Simulation`. A bench is part of looper Pro.
 
     Args:

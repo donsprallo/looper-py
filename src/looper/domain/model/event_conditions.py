@@ -1,4 +1,4 @@
-"""Conditions on the firmware's life: an interrupt and a reset seen (free, also for triggers)."""
+"""Conditions on the firmware's boot: an interrupt and a reset seen (free, also for triggers)."""
 
 from __future__ import annotations
 
@@ -15,6 +15,6 @@ class Interrupt:
 
 @dataclass(frozen=True)
 class ResetSeen:
-    """A life begins after a reset of `cause` (the contract's numbers; 0 any cause)."""
+    """A boot begins after a reset of `cause` (the contract's numbers; 0 any cause)."""
 
     cause: int = 0

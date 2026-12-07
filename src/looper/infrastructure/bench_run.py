@@ -11,7 +11,7 @@ every other member's server listens (looper-srv ``docs/bench.md``)::
 
 Its standard input is held here, as `LooperCliRun` holds a server's: when it
 closes, the leader closes the input of every member's server, which ends
-them, and then the host's. A bench runs on held virtual clocks.
+them, and then the host's. A bench runs on halted virtual clocks.
 
 What the leader prints on its error stream goes on to the test's, and its
 last lines are kept: a bench it refused -- the free download, a bench file

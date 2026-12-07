@@ -138,11 +138,11 @@ class Inspector(
 
     @abstractmethod
     def run_for(self, microseconds: int) -> RunStatus:
-        """Let time pass on a held clock, and return once it has.
+        """Let time pass on a halted clock, and return once it has.
 
         Raises:
-            SimulationRefusedError: If the clock is not held, or a debugger
-                holds the firmware.
+            SimulationRefusedError: If the clock is not halted, or a debugger
+                halts the firmware.
         """
 
     @abstractmethod

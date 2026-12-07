@@ -23,8 +23,8 @@ ON_BENCH = BenchState(
     name="lab",
     title="BENCH · one clock · thermostat leads",
     devices=(
-        BenchDevice("thermostat", state_text="held", leader=True, this_device=True),
-        BenchDevice("gateway", state_text="held", index=1),
+        BenchDevice("thermostat", state_text="halted", leader=True, this_device=True),
+        BenchDevice("gateway", state_text="halted", index=1),
     ),
 )
 ALONE = BenchState(revision=1)

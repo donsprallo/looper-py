@@ -50,7 +50,7 @@ def sweep_power_cuts(
     The flash is laid down as it was before the first run each time, and
     the firmware reset with a power-on before the cut is armed. An armed
     cut outlives that reset (the bench's switch is not the firmware's), so
-    it comes in the life the scenario runs in.
+    it comes in the boot the scenario runs in.
 
     Args:
         simulation: The simulation to cut the power of.

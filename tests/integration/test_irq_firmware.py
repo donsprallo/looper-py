@@ -22,7 +22,7 @@ DEFINITION = FIXTURES / "irq_firmware" / "looper.toml"
 
 @pytest.fixture
 def simulation(monkeypatch: pytest.MonkeyPatch) -> Iterator[looper.Simulation]:
-    """The interrupt firmware, built, started on a held clock and attached to, without Pro."""
+    """The interrupt firmware, built, started on a halted clock and attached to, without Pro."""
     monkeypatch.setenv("LOOPER_DEV_EDITION", "free")
     monkeypatch.setenv("LOOPER_LICENSE", "no licence here")
     if not DEFINITION.is_file():

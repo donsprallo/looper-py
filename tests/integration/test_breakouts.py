@@ -73,7 +73,7 @@ def _free_number() -> int:
 
 @pytest.fixture(scope="module")
 def simulation() -> Iterator[looper.Simulation]:
-    """Blinky as it is, on a held clock: no breakout until a test opens one."""
+    """Blinky as it is, on a halted clock: no breakout until a test opens one."""
     _skip_without_a_simulation()
     with simulation_of(DEFINITION), _started(DEFINITION) as started:
         yield started

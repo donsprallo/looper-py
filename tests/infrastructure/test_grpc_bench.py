@@ -38,7 +38,7 @@ class BenchServicer(service.InspectorServicer):  # type: ignore[misc]
         devices = [
             contract.BenchDevice(name="thermostat", leader=True, this_device=True),
             contract.BenchDevice(
-                name="gateway", index=1, state_text="held", now_text="0.250 s", windows=1
+                name="gateway", index=1, state_text="halted", now_text="0.250 s", windows=1
             ),
         ]
         bus = contract.JoinedBus(bus_id=1, label="CAN1", join="CAN1", bitrate=500_000, frames=4)
