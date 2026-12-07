@@ -69,14 +69,14 @@ simulation, it sees them cleared as well. That is the honest arrangement --
 they are looking at one firmware -- and it is why tests usually get a
 simulation of their own (see [Starting and attaching](guides/reaching.md)).
 
-## 3. A held clock runs in step with your test
+## 3. A halted clock runs in step with your test
 
 A simulation's clock goes in one of three ways, and `simulation.clock_mode`
 tells you which one it is right now:
 
-`held` (`ClockMode.HELD`)
+`held` (`ClockMode.HELD`, the clock is halted)
 : The firmware runs only when a client lets time pass, exactly as long as it
-  was let, and is then held again. While it is held it still answers every
+  was let, and is then halted again. While it is halted it still answers every
   question -- it just does not move. A test sees the same thing on every run,
   on every machine, however loaded. `virtual=True` starts a simulation like
   this.
@@ -94,15 +94,15 @@ a looper-gui window, another test -- can switch it while it runs, so
 `clock_mode` asks the simulation each time you read it.
 
 ```{figure} images/lockstep.svg
-:alt: On a held clock, simulated time stands still while the test sets the scene and reads, and moves only while the test lets time pass.
+:alt: On a halted clock, simulated time stands still while the test sets the scene and reads, and moves only while the test lets time pass.
 
-On a held clock, simulated time moves only where the test lets it.
+On a halted clock, simulated time moves only where the test lets it.
 ```
 
-Use the held clock for tests. `simulation.advance(seconds)` runs a held clock
+Use the halted clock for tests. `simulation.advance(seconds)` runs a halted clock
 for a span of simulated time outside of an `evaluate`, for instance to let the
 firmware start up or a filter settle before you start checking. If the clock
-is not held, `advance` is refused: a clock that runs by itself is not
+is not halted, `advance` is refused: a clock that runs by itself is not
 something a test can steer. The refusal carries the server's words, such as
 `the clock runs in real time and cannot be advanced`.
 
@@ -111,7 +111,7 @@ run by itself at ten times real time, `simulation.run_at_max()` as fast as
 the computer allows, and `simulation.hold()` takes it back so that `advance`
 works again. Reach for them when something outside the simulation has to keep
 talking to the firmware while time passes -- a device scan over a modelled
-bus, a protocol client of your own -- because on a held clock the firmware
+bus, a protocol client of your own -- because on a halted clock the firmware
 runs only while you are advancing it, and answers nothing in between. A long
 measurement is the other case: ten minutes of simulated time at ten times
 real time cost one minute of waiting.
@@ -125,17 +125,17 @@ that counts on the pace reads those afterwards -- and reads its span from
 ```
 
 ```{note}
-Every pass of the firmware's main loop costs a little simulated time and a
+Every loop of the firmware (one run of its main loop) costs a little simulated time and a
 firmware that calls a delay costs that delay. On the default time model,
-`fixed`, a pass costs the application's own pass time -- 250 microseconds
+`fixed`, a loop costs the application's own loop time -- 250 microseconds
 unless it says otherwise -- so one second of simulated time is about four
-thousand passes of a polling loop. On your computer that takes a few
+thousand loops of a polling loop. On your computer that takes a few
 milliseconds. The `adaptive` model, below, steps by a microsecond where
 something happens.
 ```
 
-How far the clock moves after a pass is the *time model*'s to say. `fixed`,
-the default, moves by the same step every pass; `adaptive` lets a reading of
+How far the clock moves after a loop is the *time model*'s to say. `fixed`,
+the default, moves by the same step every loop; `adaptive` lets a reading of
 the microsecond clock cost time and skips idle stretches in growing steps,
 never past the next event. looper.toml chooses in `[time]`; a test can choose
 another at the start or later, without a build:
@@ -171,7 +171,7 @@ writes down what you expect. Nothing is read until `evaluate`:
 
 1. **Clear** the recordings and the measurements, so the window starts empty.
    The clear starts a new recording for every client of the simulation.
-2. **Let time pass**: run the clock if it is held, or wait if it runs by
+2. **Let time pass**: run the clock if it is halted, or wait if it runs by
    itself. The mode is read at the start of every window.
 3. **Observe**: read the clock and the call counts together, then every
    recorded sample and exchange of the window, then the heap and the stack.
@@ -190,7 +190,7 @@ of two things happened:
 `looper.SimulationRefusedError`
 : The request was refused, and the message says why: an output pin driven,
   a signal applied to an output channel, a bus that takes no messages, time
-  advanced on a clock that is not held, a name the firmware does not have. Your test
+  advanced on a clock that is not halted, a name the firmware does not have. Your test
   asked for something the firmware does not allow -- fix the test.
 
 `looper.SimulationUnreachableError`

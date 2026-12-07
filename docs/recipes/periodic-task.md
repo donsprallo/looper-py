@@ -5,7 +5,7 @@ display refresh at 50 Hz. Does it?
 
 **Why it is worth a test.** A rate breaks quietly: a blocking call added to
 the main loop, a timer prescaler changed, a task that now runs every other
-pass. On a held clock a rate can be checked exactly, independent of how
+pass. On a halted clock a rate can be checked exactly, independent of how
 fast the computer is.
 
 ## How
@@ -71,7 +71,7 @@ computer.
 FAIL  adapter_blinky_measure: expected 1000 Hz +/- 1%, saw 500 Hz
 ```
 
-The task runs at half its rate -- every other pass, or with a period twice as
+The task runs at half its rate -- every other loop, or with a period twice as
 long as intended.
 
 ```text

@@ -15,7 +15,7 @@ a watchdog is exact. See
 The firmware's hardware layer needs the roles for what it uses -- a reset, a
 watchdog, retained memory, flash -- and `looper.toml` the sections `[retained]`
 and `[flash]` where it keeps something. The example is `examples/reset_firmware`
-of looper-docs: a 100 ms watchdog, kicked every pass, a boot counter in the
+of looper-docs: a 100 ms watchdog, kicked every loop, a boot counter in the
 retained memory and a checked configuration in the flash partition `config`.
 `STOP_KICKING` (pin 3) stops the kicking.
 
@@ -105,4 +105,4 @@ def test_a_broken_configuration_is_found_and_made_again(simulation):
   firmware itself.
 
 The complete guide, including a firmware that hangs and the flash expectations,
-is [Resets, lives and the memories](../guides/resets-and-memories.md).
+is [Resets, boots and the memories](../guides/resets-and-memories.md).

@@ -15,13 +15,13 @@
 <line x1="784.7058823529411" y1="146" x2="784.7058823529411" y2="154" stroke="#5f6879" stroke-width="1"/>
 <text x="784.7058823529411" y="170" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="10.5" fill="#5f6879" font-weight="normal" text-anchor="middle">150 ms</text>
 <rect x="70" y="114" width="562.8088235294117" height="28" rx="5" fill="#d6f2e6" stroke="#108b63" stroke-width="1"/>
-<text x="80" y="133" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1f2a" font-weight="bold" text-anchor="start">life 1</text>
+<text x="80" y="133" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1f2a" font-weight="bold" text-anchor="start">boot #1</text>
 <rect x="638.8088235294117" y="114" width="241.1911764705883" height="28" rx="5" fill="#d6f2e6" stroke="#108b63" stroke-width="1"/>
-<text x="647.8088235294117" y="133" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1f2a" font-weight="bold" text-anchor="start">life 2</text>
+<text x="647.8088235294117" y="133" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12.5" fill="#1b1f2a" font-weight="bold" text-anchor="start">boot #2</text>
 <line x1="634.8088235294117" y1="98" x2="634.8088235294117" y2="158" stroke="#c93b3b" stroke-width="1.5"/>
 <line x1="636.8088235294117" y1="98" x2="636.8088235294117" y2="158" stroke="#c93b3b" stroke-width="1.5"/>
 <text x="635.8088235294117" y="92" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" fill="#c93b3b" font-weight="bold" text-anchor="middle">reset, cause watchdog</text>
 <text x="70" y="214" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12.5" fill="#1b1f2a" font-weight="normal" text-anchor="start" xml:space="preserve">check.reset(cause="watchdog").happened_once()</text>
 <text x="70" y="234" font-family="Consolas, Menlo, DejaVu Sans Mono, monospace" font-size="12" fill="#108b63" font-weight="normal" text-anchor="start" xml:space="preserve">ok    watchdog reset: expected once, saw watchdog at 0.118750 s</text>
-<text x="70" y="262" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5f6879" font-weight="normal" text-anchor="start">A reset before the window or after it is not counted; the lives of the run are simulation.lives().</text>
+<text x="70" y="262" font-family="Segoe UI, Helvetica Neue, Helvetica, Arial, sans-serif" font-size="11.5" fill="#5f6879" font-weight="normal" text-anchor="start">A reset before the window or after it is not counted; the boots of the run are simulation.lives().</text>
 </svg>

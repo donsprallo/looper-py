@@ -79,7 +79,7 @@ for after in looper.sweep_power_cuts(
 
 `looper.sweep_power_cuts` lays the flash down as it was, resets the board with a
 power-on, arms the cut and runs the update, once for each point. The armed cut
-outlives that power-on and comes in the life it begins, so the sweep needs no
+outlives that power-on and comes in the boot it begins, so the sweep needs no
 `advance` of its own. `off_for_us` is the time the board stays without power:
 without it the bench still holds the update button when the board comes back, and
 slot A copies itself again. See [Power cuts in turn](../guides/bootloader.md#power-cuts-in-turn).
@@ -92,5 +92,5 @@ takes 64 bytes of header and its payload, so a cut inside the first
 `64 + payload_size` bytes of a copy leaves the target partition broken (or without
 a header, when it falls in the first word), and a cut
 after them leaves a whole image that was never put on trial. An armed cut
-outlives every reset and every jump, and comes in the next life with the bytes it
+outlives every reset and every jump, and comes in the next boot with the bytes it
 still waited for.

@@ -159,7 +159,7 @@ def system_overview():
 
 
 def lockstep():
-    svg = Svg(940, 380, "A held clock moves only for the span a test lets pass")
+    svg = Svg(940, 380, "A halted clock moves only for the span a test lets pass")
     left, right, top, bottom = 90, 900, 50, 280
     svg.line(left, bottom, right, bottom, stroke=MUTED)
     svg.line(left, bottom, left, top, stroke=MUTED)
@@ -199,7 +199,7 @@ def lockstep():
         svg.text(left - 9, y + 4, f"{seconds:g} s", size=11, fill=MUTED, anchor="end", mono=True)
     svg.rect(120, 66, 300, 52, fill=SURFACE, stroke=BORDER, rx=8)
     svg.line(134, 84, 160, 84, stroke=ACCENT, width=3)
-    svg.text(168, 88, "held: the clock stands still", size=12)
+    svg.text(168, 88, "halted: the clock stands still", size=12)
     svg.line(134, 104, 160, 104, stroke=GOOD, width=3)
     svg.text(168, 108, "runs: exactly the time let pass", size=12)
     svg.save("lockstep.svg")
@@ -210,7 +210,7 @@ def evaluate_steps():
     steps = [
         ("declare", "check.channel(...)", "check.call(...)", BLUE_SOFT, ACCENT),
         ("clear", "recordings and counts", "for every client", AMBER_SOFT, WARN),
-        ("let time pass", "run a held clock", "or wait if it runs alone", GREEN_SOFT, GOOD),
+        ("let time pass", "run a halted clock", "or wait if it runs alone", GREEN_SOFT, GOOD),
         ("observe", "clock + counts, then", "samples, exchanges, memory", VIOLET_SOFT, VIOLET),
         ("check", "every expectation", "-> ExpectationReport", BLUE_SOFT, ACCENT),
     ]
@@ -366,7 +366,7 @@ def report_anatomy():
 
 
 def trigger_hold():
-    svg = Svg(940, 270, "A SINGLE trigger fires, and holds the simulation post_us later")
+    svg = Svg(940, 270, "A SINGLE trigger fires, and halts the simulation post_us later")
     left, right, axis = 60, 880, 140
     svg.text(left, 34, "advance(2.0) after arming a SINGLE trigger with post_us=1_000", size=12.5,
              weight="bold")
@@ -381,13 +381,13 @@ def trigger_hold():
     svg.text(fire_x, axis - 70, "fires at last_fired_at_us", size=12, fill=GOOD, anchor="middle",
              weight="bold")
     svg.line(hold_x, axis + 16, hold_x, axis + 62, stroke=WARN, width=2)
-    svg.text(hold_x, axis + 80, "held: state HELD, advance returns here", size=12, fill=WARN,
+    svg.text(hold_x, axis + 80, "halted: state HELD, advance returns here", size=12, fill=WARN,
              anchor="middle", weight="bold")
     svg.text(hold_x, axis + 98, "= last_fired_at_us + post_us = hold_at_us", size=11.5, fill=MUTED,
              anchor="middle", mono=True)
     svg.line(fire_x + 3, axis + 40, hold_x - 3, axis + 40, stroke=WARN, arrow=True)
     svg.text((fire_x + hold_x) / 2 - 90, axis + 44, "post_us", size=12, fill=WARN, anchor="middle")
-    svg.text(left, 250, "Every client sees the hold -- a looper-gui window on the same simulation "
+    svg.text(left, 250, "Every client sees the halt -- a looper-gui window on the same simulation "
              "stops at the same instant.", size=12, fill=MUTED)
     svg.save("trigger-hold.svg")
 
@@ -408,15 +408,15 @@ def reset_window():
         svg.line(at(tick), axis - 4, at(tick), axis + 4, stroke=MUTED, width=1)
         svg.text(at(tick), axis + 20, f"{tick} ms", size=10.5, fill=MUTED, anchor="middle")
     svg.rect(left, axis - 36, at(118.75) - left - 3, 28, fill=GREEN_SOFT, stroke=GOOD, rx=5)
-    svg.text(left + 10, axis - 17, "life 1", size=12.5, weight="bold")
+    svg.text(left + 10, axis - 17, "boot #1", size=12.5, weight="bold")
     svg.rect(at(118.75) + 3, axis - 36, right - at(118.75) - 3, 28, fill=GREEN_SOFT, stroke=GOOD, rx=5)
-    svg.text(at(118.75) + 12, axis - 17, "life 2", size=12.5, weight="bold")
+    svg.text(at(118.75) + 12, axis - 17, "boot #2", size=12.5, weight="bold")
     svg.line(at(118.75) - 1, axis - 52, at(118.75) - 1, axis + 8, stroke=BAD, width=1.5)
     svg.line(at(118.75) + 1, axis - 52, at(118.75) + 1, axis + 8, stroke=BAD, width=1.5)
     svg.text(at(118.75), axis - 58, "reset, cause watchdog", size=11.5, fill=BAD, anchor="middle", weight="bold")
     svg.text(left, 214, 'check.reset(cause="watchdog").happened_once()', size=12.5, mono=True)
     svg.text(left, 234, "ok    watchdog reset: expected once, saw watchdog at 0.118750 s", size=12, mono=True, fill=GOOD)
-    svg.text(left, 262, "A reset before the window or after it is not counted; the lives of the run are "
+    svg.text(left, 262, "A reset before the window or after it is not counted; the boots of the run are "
              "simulation.lives().", size=11.5, fill=MUTED)
     svg.save("reset-window.svg")
 

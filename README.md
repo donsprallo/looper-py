@@ -64,7 +64,7 @@ which remains as a deprecated alias).
 | On `simulation` | |
 | --- | --- |
 | `firmware_name`, `definition_path` | what the server said about it |
-| `clock_mode`, `simulated_seconds`, `advance(seconds)`, `advance_microseconds(us)` | how the clock goes (held, paced or max), where it is, and running a held one for a span |
+| `clock_mode`, `simulated_seconds`, `advance(seconds)`, `advance_microseconds(us)` | how the clock goes (halted, paced or max), where it is, and running a halted one for a span |
 | `pins()`, `toggle_pin(pin_id)` | the pins, and driving an input |
 | `pwms()`, `pwm(name)` | the PWM outputs of `contract.toml` with their state now: `.duty`, `.frequency_hz`, `.enabled`, `.text` |
 | `board()`, `board_state()` | the device as a block diagram -- MCU, ports with what drives and reads them, buses with their taps, devices, notes, `revision` -- and its live state: levels, values, exchanges per tap and per bus |
@@ -92,7 +92,7 @@ which remains as a deprecated alias).
 | `check.firmware_is_alive()` | the firmware still reaches the adapter |
 
 `evaluate(for_seconds)` clears the recordings and measurements, lets the
-window pass -- a held clock is run for it, a clock that runs by itself is
+window pass -- a halted clock is run for it, a clock that runs by itself is
 waited out -- reads everything back once and checks every expectation against
 it. The clearing reaches every client of the simulation, a window included:
 there is one simulation, and a clear starts a new recording for all of them.
@@ -101,7 +101,7 @@ For property tests, `looper.strategies` draws bus messages field by field for
 [Hypothesis](https://hypothesis.readthedocs.io) and shrinks a failure to the
 smallest message. It needs the extra `looper-py[hypothesis]`.
 
-A refusal -- a pin the firmware drives, a clock that is not held asked to
+A refusal -- a pin the firmware drives, a clock that is not halted asked to
 advance -- raises `looper.SimulationRefusedError` with the server's own words;
 a simulation that stopped answering raises `looper.SimulationUnreachableError`.
 The library speaks version 3 of the inspector contract.

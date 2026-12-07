@@ -5,7 +5,7 @@ by a *time model*. Does the test mean what it says on every model, or only on
 the one it was written on?
 
 **Why it is worth a test.** A rate that the firmware keeps with a timer is a
-statement about the firmware. A count of passes, or the instant a polling loop
+statement about the firmware. A count of loops, or the instant a polling loop
 notices an edge, is a statement about the time model as well. Running a test on
 `fixed` and on `adaptive` tells the two apart: what holds on both is about the
 firmware.
@@ -55,11 +55,11 @@ ok    adapter_blinky_gpio_set: expected 2 Hz +/- 10%, saw 2 Hz
 
 ## Example: what a model *does* change
 
-A call made in the loop is counted in passes, and how many passes there are in
+A call made in the loop is counted in loops, and how many loops there are in
 a second of simulated time is what the time model decides. Blinky's
 `adapter_blinky_measure` is called from its loop: in a run on the example it was
 called at 3400 Hz on `fixed` with a step of 500 µs and at 3382 Hz on `adaptive`,
-which takes a pass right at each event and fewer idle ones. A test that expects an exact number there belongs to one model
+which takes a loop right at each event and fewer idle ones. A test that expects an exact number there belongs to one model
 and should say so:
 
 ```python

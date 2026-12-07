@@ -1,8 +1,8 @@
-# Resets, lives and the memories
+# Resets, boots and the memories
 
 A device is reset by its own code, by its watchdog, by a pin and at power-on,
 and what it does afterwards is worth a test. This guide is the reference of
-what looper-py offers for it: pulling the reset, reading the **lives** of the
+what looper-py offers for it: pulling the reset, reading the **boots** of the
 firmware, reaching the **retained memory** and the **flash**, and the
 expectations on resets and on the flash. For a walk through with a small
 firmware, see {learn}`Test a reset and a watchdog <guides/test-a-reset.html>`; for
@@ -20,10 +20,10 @@ A **reset** begins the *firmware* again, at the simulated time at which it
 ended; the clock, the recording and your connection go on. A **restart** starts
 the simulation over at 0 s. After a reset the retained memory and the flash are
 as the firmware left them, and its RAM is new. The span between two resets is a
-**life**.
+**boot**.
 
 ```{figure} ../images/reset-window.svg
-:alt: Two rows. The top row, the window of evaluate for 0.15 s, a bar from 20 ms to 170 ms. The bottom row, the firmware time from 0 to 170 ms: life 1 until 118.75 ms, a double red line, and life 2. Under the line the expectation reset(cause="watchdog").happened_once() reads watchdog at 0.118750 s.
+:alt: Two rows. The top row, the window of evaluate for 0.15 s, a bar from 20 ms to 170 ms. The bottom row, the firmware time from 0 to 170 ms: the first boot until 118.75 ms, a double red line, and the second boot. Under the line the expectation reset(cause="watchdog").happened_once() reads watchdog at 0.118750 s.
 
 An expectation looks at the resets inside its window.
 ```
@@ -49,37 +49,37 @@ like every key there; the cause as a word -- in texts, in `Life.cause`, in
 `simulation.reset("power-on")` -- is written with a hyphen.
 
 It takes effect at the next point of the simulation, as every change does: on a
-**held** clock the firmware is reset when the test next lets time pass.
+**halted** clock the firmware is reset when the test next lets time pass.
 
 ```python
 simulation.reset()
-simulation.advance(0.01)         # now the firmware has begun its next life
+simulation.advance(0.01)         # now the firmware has begun its next boot
 ```
 
-After a reset the jobs the simulation sends on a bus go on in the next life,
+After a reset the jobs the simulation sends on a bus go on in the next boot,
 with the first round that begins at or after the reset (the rest of a round
 already started is not sent, and the counters start over). A value set on the
-signal graph stays. The debugger is detached. If the next life does not start,
-the simulation is held with *The next life did not start: ...*.
+signal graph stays. The debugger is detached. If the next boot does not start,
+the simulation is halted with *The next boot did not start: ...*.
 
-A firmware that **hangs** with no watchdog to reset it holds the simulation; the
+A firmware that **hangs** with no watchdog to reset it halts the simulation; the
 reason names the way out. `simulation.reset()` (the pin) or
-`simulation.reset("power-on")` ends the hang at once and the next life begins.
+`simulation.reset("power-on")` ends the hang at once and the next boot begins.
 
-## The lives
+## The boots
 
 `simulation.lives()` returns every `Life` of the run, the one that runs now last:
 
 | Field | Meaning |
 | --- | --- |
-| `number` | 1 for the first life |
+| `number` | 1 for the first boot |
 | `started_at_us`, `ended_at_us` | simulated microseconds; `ended_at_us` is 0 while it runs |
-| `cause` | why it ended: `power-on` (also after a power cut), `software`, `watchdog`, `pin` or `brown-out`; empty while it runs, and empty for a life a jump ended |
+| `cause` | why it ended: `power-on` (also after a power cut), `software`, `watchdog`, `pin` or `brown-out`; empty while it runs, and empty for a boot a jump ended |
 | `ended_by` | how it ended: `reset`, `jump` or `power cut`; empty while it runs |
 | `text` | the line the window shows for it |
 | `has_dump` | whether what it left behind can be read |
-| `is_running` | whether it is the life that runs now |
-| `image`, `partition`, `entered_by` | with several images (Pro): the image the life ran and the partition it started from, and how it began: `reset`, `jump` or `power-on`; see [The bootloader from a test](bootloader.md#which-image-each-life-ran) |
+| `is_running` | whether it is the boot that runs now |
+| `image`, `partition`, `entered_by` | with several images (Pro): the image the boot ran and the partition it started from, and how it began: `reset`, `jump` or `power-on`; see [The bootloader from a test](bootloader.md#which-image-each-boot-ran) |
 
 ```python
 first, second = simulation.lives()
@@ -96,12 +96,12 @@ dump = simulation.life(1)
 print(dump.memory.heap.allocations, dump.memory.heap.live_bytes)
 ```
 
-It raises `SimulationRefusedError` for the life that runs now (its dump is taken
-when it ends), for a life that does not exist and for one the server no longer
-keeps: the dumps of the first life and the 64 most recent are kept. A firmware
+It raises `SimulationRefusedError` for the boot that runs now (its dump is taken
+when it ends), for a boot that does not exist and for one the server no longer
+keeps: the dumps of the first boot and the 64 most recent are kept. A firmware
 that **hung** and was reset by its watchdog leaves a dump with a `note` instead
 of readings: *The firmware hung and was reset by its watchdog: nothing of this
-life could be read.*
+boot could be read.*
 
 ## The retained memory
 
@@ -118,7 +118,7 @@ retained.write(8, (5).to_bytes(4, "little"))
 ```
 
 A write is a change like any other: it takes effect at the next point, so let a
-held clock run a little before you read it back. A write outside the memory, or
+halted clock run a little before you read it back. A write outside the memory, or
 with none, raises `SimulationRefusedError`.
 
 The retained memory begins at zero with every run; a reset keeps it. A
@@ -208,8 +208,8 @@ FAIL  the resets: expected no reset loop, saw Reset loop: 10 resets within 1 s (
 
 `no_loop()` asks the server's finding at the end of the window, so it also
 fails for a loop that began before the window and is still going. A reset loop
-is **found and told, not held**: the run goes on, so a test watches it
-happen. A project that wants the run held at a loop sets `hold_on_loop = true`
+is **found and told, not halted**: the run goes on, so a test watches it
+happen. A project that wants the run halted at a loop sets `hold_on_loop = true`
 in the `[reset]` section of its `looper.toml`. See {learn}`A reset loop <manual/resets.html#a-reset-loop>`.
 
 The resets are also in the event stream: `simulation.read_events(since)`
@@ -250,13 +250,13 @@ violations = [one for one in marks if one.kind == "violation"]
   also a restart, begins with zero retained memory and an erased flash, unless
   `persist = true` keeps `build/flash.bin`.
 - It does not take the signals you applied, the watches or the triggers: they
-  are set again in the next life.
-- It does not stop the jobs on a bus: they go on in the next life, but their
+  are set again in the next boot.
+- It does not stop the jobs on a bus: they go on in the next boot, but their
   counters start over, and the rest of a round already started is not sent. The
-  number of times a trigger fired is not summed over the lives.
+  number of times a trigger fired is not summed over the boots.
 
-A jump from one image into the next is not a reset: it ends a life and begins
-another without a reset flag. The power cut, which begins its next life as a
+A jump from one image into the next is not a reset: it ends a boot and begins
+another without a reset flag. The power cut, which begins its next boot as a
 power-on, is in [The bootloader from a test](bootloader.md#cutting-the-power).
 
 A hang is noticed after about 2 s of real time in which simulated time stood

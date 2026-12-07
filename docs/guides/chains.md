@@ -79,7 +79,7 @@ looper.BusTimeout(bus_id, address, duration_us=100_000, after_first_message=Fals
 looper.Clock(period_us=100_000, phase_us=0)       # at the phase, then every period
 looper.Start(first_life_only=False)               # at 0 s and after every reset
 looper.Interrupt(source_id, on_entry=False)       # pending; with on_entry: the handler entered
-looper.ResetSeen(cause=0)                         # a life begins after this reset cause; 0 any
+looper.ResetSeen(cause=0)                         # a boot begins after this reset cause; 0 any
 ```
 
 `Crossing` is `FROM_FIRMWARE`, `TO_FIRMWARE` or `EITHER`. `cause` is the
@@ -107,7 +107,7 @@ Actions:
 | `.reply(key, looper.BusReply(bus_id, address, payload, answer_after_us=0, fields=(), length=0), after=...)` | looper Pro. Answers the message a `BusReceived` fired on |
 | `.set_pin(key, looper.SetPin(pin_id, looper.PinDo.PRESS, press_us=50_000), after=...)` | `PinDo.HIGH`, `LOW` or `PRESS` (the pressing level for `press_us`) |
 | `.mark(key, text, after=...)` | a marker on Logic's ruler |
-| `.hold(key, after_us=0, after=...)` | holds the simulation |
+| `.hold(key, after_us=0, after=...)` | halts the simulation |
 | `.switch_signal(key, looper.SwitchSignal(node=, channel_id=, do=, to=, over_us=), after=...)` | start, stop, step or ramp a generator, set a value, hold an input |
 | `.inject_fault(key, looper.Fault(kind, ...), after=...)` | looper Pro |
 | `.raise_interrupt(key, source_id, after=...)` | makes a source pending |
@@ -307,10 +307,10 @@ Interrupts and resets:
 ```
 
 A chain goes over a reset **with its state** (clock, delay, counter, a running
-Sequence, a fault); `Start` fires in every life. See
+Sequence, a fault); `Start` fires in every boot. See
 {learn}`Chains and resets <manual/chains.html#chains-and-resets>`. A chain that resets
 the firmware at every start is found as a [reset loop](resets-and-memories.md),
-which is reported and does not hold the run unless the project says
+which is reported and does not halt the run unless the project says
 `hold_on_loop = true`.
 
 ## Export as a test (Pro)

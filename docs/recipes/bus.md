@@ -98,5 +98,5 @@ whether they were exchanges, and a lost sample must not make a bus check pass.
 FAIL  CAN2: expected at least 10 exchanges, saw 3, and 12 events the recording could not keep
 ```
 
-On a held clock nothing is lost, so this only happens on a clock that runs by
+On a halted clock nothing is lost, so this only happens on a clock that runs by
 itself.

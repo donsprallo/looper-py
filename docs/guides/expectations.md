@@ -36,7 +36,7 @@ lists them in one table, with the exact wording of their outcomes.
 - Before it starts, the recordings and the measurements are cleared -- for
   every client of the simulation, which starts a new recording for all of
   them. A check sees only its own window.
-- On a held clock the window is run for exactly `for_seconds`. On a clock
+- On a halted clock the window is run for exactly `for_seconds`. On a clock
   that runs by itself (paced or max) it is waited out on the host, and the
   window ends where the simulated clock stands afterwards. The mode is read
   at the start of every window, because any client may have switched it. The
@@ -49,8 +49,8 @@ lists them in one table, with the exact wording of their outcomes.
   keep, and the outcome of a channel or bus check says so in its note, for
   example `and 12 events the recording could not keep`. It does not say
   whether they were samples or exchanges, so a bus check does not count
-  them in the bus's favour. On a held clock nothing is lost.
-- If a debugger holds the firmware, or another client clears the recording
+  them in the bus's favour. On a halted clock nothing is lost.
+- If a debugger halts the firmware, or another client clears the recording
   during the window, `evaluate` raises `SimulationRefusedError`. See
   [Troubleshooting](../troubleshooting.md).
 
@@ -170,7 +170,7 @@ A window starts with the state every output stands in: clearing the
 recording changes nothing on the target, so a duty the firmware set before
 the window -- even at its start -- counts from the window's first
 microsecond, in `duty_between`, `frequency` and `reaches_duty` alike. Only a
-new life of the firmware starts an output as the contract does, off.
+new boot of the firmware starts an output as the contract does, off.
 
 ## Pulses on a pin
 

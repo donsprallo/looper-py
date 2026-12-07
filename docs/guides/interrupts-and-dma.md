@@ -42,7 +42,7 @@ shows.
 
 | `InterruptSource` | Meaning |
 | --- | --- |
-| `source_id`, `name` | the number a raise names, and the name in `contract.toml` |
+| `source_id`, `name` | the number a pend names, and the name in `contract.toml` |
 | `kind_text` | what makes it due: `timer, every 1 ms`, `pin BOARD_PIN_BUTTON, rising edge` |
 | `handler` | the firmware's function that handles it; empty without one |
 | `priority`, `enabled`, `pending` | the line's priority (smaller is more urgent), and whether it is enabled and waiting now |
@@ -50,13 +50,13 @@ shows.
 | `latency_max_us`, `latency_mean_us` | due to start, in simulated time |
 | `duration_max_us`, `duration_mean_us` | how long the ISR ran, in simulated time |
 | `period_us` | a timer's period; 0 otherwise |
-| `is_raisable` | whether a test may raise it: every source but the end of a transfer |
+| `is_raisable` | whether a test may pend it: every source but the end of a transfer |
 | `state_text` | `idle`, `pending`, `running` or `disabled` |
 
 | `InterruptLock` | Meaning |
 | --- | --- |
 | `disabled_now` | whether interrupts are masked now |
-| `sections` | how often they were masked and unmasked in this life |
+| `sections` | how often they were masked and unmasked in this boot |
 | `longest_us`, `total_us` | the longest section, and all of them together |
 
 `Interrupts.installed` says whether the firmware called an interrupt role yet –
@@ -78,24 +78,24 @@ simulation.raise_interrupt("EXTI0", after_us=3000)   # 3 ms from now
 
 It makes the source due as its pin or timer would. `KeyError` for a name that is
 no source; `SimulationRefusedError` for a source that is the end of a DMA
-transfer (`is_raisable` is false). On a held clock the change takes effect at the
+transfer (`is_raisable` is false). On a halted clock the change takes effect at the
 next run, like any change; `after_us` counts from then. It is free.
 
-**How far a held run advances.**
+**How far a halted run advances.**
 
-A held simulation stops only where the firmware returns to its loop, at the end of
-a pass. So an `advance`, a `run_for_us` or a `run_until_us` ends at the **first
-pass boundary at or after its target**. A wait *between* two passes is cut exactly
-at the target; a wait *inside* a pass – a `HAL_Delay`, a `__WFI()` that waits for
+A halted simulation stops only where the firmware returns to its loop, at the end of
+a loop. So an `advance`, a `run_for_us` or a `run_until_us` ends at the **first
+loop boundary at or after its target**. A wait *between* two loops is cut exactly
+at the target; a wait *inside* a loop – a `HAL_Delay`, a `__WFI()` that waits for
 the next tick, a timeout inside a HAL call – always runs to its end. A firmware
-that waits for a 1 ms tick in every pass therefore moves in steps of 1 ms, also
+that waits for a 1 ms tick in every loop therefore moves in steps of 1 ms, also
 for `advance(0.0001)`.
 
 A change with `after_us`, such as `raise_interrupt("EXTI0", after_us=500)`, is
 still applied **exactly at its time**, also in the middle of such a wait, and the
 ISR runs then. Only the state you read *after* the advance is the state at the
-pass boundary. Read when an interrupt ran from the events (`read_events`, Logic), not
-from the counts after an `advance`, and expect "not yet" only before a pass
+loop boundary. Read when an interrupt ran from the events (`read_events`, Logic), not
+from the counts after an `advance`, and expect "not yet" only before a loop
 boundary that lies before the time.
 
 
@@ -144,25 +144,25 @@ with simulation.race("TIM2") as race:
 assert coverage.complete
 ```
 
-The race mode raises the source at the next interruption point of each pass,
-at a different point each pass, so that over a few passes every point has had
+The race mode pends the source at the next interruption point of each loop,
+at a different point each loop, so that over a few loops every point has had
 its turn – deterministically, in one run. It **provokes** the failure; **your
 assertions** find it. `race()` raises `KeyError` for a name that is no source,
 and `looper.ProFeatureLockedError` when the block is entered without the licence.
 The race mode counts the points the firmware reaches while it runs: a place that
-is only reached when the chosen source has not come in that pass yet (a
+is only reached when the chosen source has not come in that loop yet (a
 `while (ticks == seen) __WFI();` while racing the timer) is not seen.
 Leaving the block – also by an exception – switches the mode off, and a reset
 switches it off too.
 
 | `RaceCoverage` | Meaning |
 | --- | --- |
-| `on`, `source` | whether it raises a source, and which (empty while off) |
-| `points_seen`, `points_covered` | the distinct points seen outside ISRs since it began, and those it raised at |
-| `cycles` | how often it went round every point of a pass |
+| `on`, `source` | whether it pends a source, and which (empty while off) |
+| `points_seen`, `points_covered` | the distinct points seen outside ISRs since it began, and those it pended at |
+| `cycles` | how often it went round every point of a loop |
 | `text` | the server's sentence, `3 of 3 points, 26 cycles` |
-| `uncovered` | the functions that hold points it has not raised at yet |
-| `complete` | `on`, at least one point seen, every point seen was raised at, and one full cycle at least |
+| `uncovered` | the functions that hold points it has not pended at yet |
+| `complete` | `on`, at least one point seen, every point seen was pended at, and one full cycle at least |
 
 ## Expectations (Pro)
 
@@ -196,7 +196,7 @@ assert report, report.summary
 Units are `"us"`, `"ms"` and `"s"`. A source or a channel that does not exist
 fails with `no such interrupt source` and `no such DMA channel`; it does not pass.
 `handled_at_least`, `never_lost` and `latency_below` count the events of the
-window, and **leave out** what the race mode raised on purpose.
+window, and **leave out** what the race mode pended on purpose.
 
 A failed outcome says what was seen in the words of the finding:
 

@@ -137,7 +137,7 @@ the outcome says so.
 | `check.interrupts().locked_at_most(amount=0, unit="us")` | interrupts were never masked longer than `amount`; without one, than `[interrupts] max_disabled` | `saw within the limit`, or the longest section |
 
 A source that does not exist fails with `no such interrupt source`. What the race
-mode raised is left out of the counts. Without a licence for the run findings
+mode pended is left out of the counts. Without a licence for the run findings
 `evaluate()` raises `looper.ProFeatureLockedError`.
 
 ## DMA -- `check.dma(channel)` (Pro)
@@ -170,7 +170,7 @@ Without the instrument it fails with `saw the build is not woven for profiling`.
 ## The window -- `check.evaluate(for_seconds=1.0)`
 
 1. Clears the recordings and measurements, for every client.
-2. Lets `for_seconds` pass: a held clock is run for exactly that long, a clock
+2. Lets `for_seconds` pass: a halted clock is run for exactly that long, a clock
    that runs by itself is waited out. The mode is read for every window.
 3. Reads the clock and the call counts together, then the window's samples
    and exchanges, then the heap and the stack.

@@ -56,8 +56,8 @@ that already knows the microseconds -- a bit period, a sampling interval, a
 timeout the firmware counts in microseconds -- says them with
 `advance_microseconds` instead.
 
-On a held clock nothing happens between your calls -- the firmware is
-held. `advance` is refused when the clock is not held (`paced` or `max`):
+On a halted clock nothing happens between your calls -- the firmware is
+halted. `advance` is refused when the clock is not halted (`paced` or `max`):
 the server says so in its own words, `SimulationRefusedError: the clock runs
 in real time and cannot be advanced`. Let it run where it matters: after start-up, after changing an input,
 before a check that should not see a transient. `evaluate` lets its own
@@ -70,7 +70,7 @@ allows, and `simulation.hold()` stops it so that `advance` works again.
 `simulation.run_state()` says how a paced clock is doing: `pace_ratio`,
 `behind_us` (what it owes) and `slipped_us` (what it gave up after a stall, so
 that a measurement can tell whether the pace held). How far the clock moves
-between two passes of the firmware's loop is the *time model*'s to say; see
+between two loops of the firmware is the *time model*'s to say; see
 [How it works](../concepts.md) and the recipe
 [Time models](../recipes/time-models.md).
 

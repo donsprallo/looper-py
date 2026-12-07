@@ -21,7 +21,7 @@ with looper.run("path/to/looper.toml", virtual=True) as simulation:
 | Argument | Default | Meaning |
 | --- | --- | --- |
 | `definition` | `looper.toml` in the working directory | the build definition of the simulation |
-| `virtual` | `False` | start with a held clock, in step with the test -- what tests want |
+| `virtual` | `False` | start with a halted clock, in step with the test -- what tests want |
 | `build` | `True` | build first; `False` starts what was built last |
 | `server` | `$LOOPER_SRV`, then `looper-srv` | the command that runs the server, as text or as a list |
 | `time_model` | what `[time]` in looper.toml chooses | the time model to run on, such as `"adaptive"` (see [How it works](../concepts.md)) |

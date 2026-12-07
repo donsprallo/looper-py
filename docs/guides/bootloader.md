@@ -13,7 +13,7 @@ with two copies of itself, an application in one of two slots. What goes wrong
 goes wrong *between* them – a header that does not hold, an update that is cut
 off in the middle, an application that never confirms itself. This guide is the
 reference of what looper-py offers for it: **writing an image** into a partition,
-reading **which image each life ran** and the **boot chains**, **cutting the
+reading **which image each boot ran** and the **boot chains**, **cutting the
 power**, reading and burning the **OTP**, the expectations on a boot chain and on
 a partition's header, and the systematic power cut.
 
@@ -96,9 +96,9 @@ An image header begins with the four ASCII characters `LIMG`; the `LOOP` of earl
 server; your test only compares. Both the layout and the sentences are in
 {learn}`the manual <manual/bootloader.html#the-image-header>`.
 
-## Which image each life ran
+## Which image each boot ran
 
-The lives of the firmware carry the image and the partition:
+The boots of the firmware carry the image and the partition:
 
 ```python
 for life in simulation.lives():
@@ -108,19 +108,19 @@ for life in simulation.lives():
 # 3 app@2.0     app_a     jump
 ```
 
-`entered_by` says how a life began: `reset`, `jump` or `power-on`, and
+`entered_by` says how a boot began: `reset`, `jump` or `power-on`, and
 `ended_by` how it ended: `reset`, `jump` or `power cut` (empty while it runs).
-`Life.cause` is the cause of the reset that ended it, `power-on` for a life a
-power cut ended, and **empty for a life a jump ended** – a jump is no reset, and
+`Life.cause` is the cause of the reset that ended it, `power-on` for a boot a
+power cut ended, and **empty for a boot a jump ended** – a jump is no reset, and
 has no cause; `ended_by` says it. A **jump is
-not a reset**: it ends the life of one image and begins the next with the clock,
+not a reset**: it ends the boot of one image and begins the next with the clock,
 the retained memory and the flash as they were, and it counts for no reset
 expectation. Without images `image` and `partition` are empty.
 
 ### The boot chains
 
-The lives between two resets are one **boot chain**: every life a reset or the
-power began, and the lives the jumps began after it.
+The boots between two resets are one **boot chain**: every boot a reset or the
+power began, and the boots the jumps began after it.
 
 ```python
 for chain in simulation.boot_chains():
@@ -128,7 +128,7 @@ for chain in simulation.boot_chains():
 # stage0 → stage1_a 1.0 → app_a 2.0 | power-on | ('stage0', 'stage1_a', 'app_a')
 ```
 
-A `BootChain` has `steps` (a `BootStep` for each life: `life`, `image`,
+A `BootChain` has `steps` (a `BootStep` for each boot: `life`, `image`,
 `partition`, `at_us`, `text`), `started_by` – the cause of the reset that began
 it, as the server says the word: `power-on`, `pin`, `software`, `watchdog` – and its `text`. `partitions` is
 the partitions it went through, in the words `went` takes. The chains are the
@@ -147,7 +147,7 @@ simulation.disarm_power_cut()                # take an armed cut back
 | --- | --- |
 | `after_bytes` | the power goes after the firmware has programmed or erased so many more bytes, counted from now; `None` (the default) cuts it **now** |
 | `during` | which of the firmware's flash calls count: `flash.write` (the default), `flash.erase` or `any`; anything else raises `ValueError` before it is sent |
-| `off_for_us` | how long the board stays without power; the next life begins when it comes back |
+| `off_for_us` | how long the board stays without power; the next boot begins when it comes back |
 | `seed` | which bits of the word in flight changed |
 
 Only the **firmware's own flash calls count**: a write from your test is the
@@ -165,13 +165,13 @@ the words after it untouched, and that word keeps a part of the change: of the
 bits that were to change, exactly those change for which
 `splitmix64(seed ^ offset of the word ^ bit) & 1` holds, the offset counted from
 the flash's beginning. Same seed, same firmware, same inputs: the same bytes. The
-life that the cut ends reads `power cut` as its end in `Life.text`, and the
-next life is entered by `power-on` after `off_for_us`; the retained memory is
+boot that the cut ends reads `power cut` as its end in `Life.text`, and the
+next boot is entered by `power-on` after `off_for_us`; the retained memory is
 cleared as for any power-on, unless the project says it has a battery.
 
 **An armed cut outlives every reset and every jump.** It is the bench's switch,
 not the firmware's, so a reset from outside, the watchdog's, the firmware's own
-and a jump leave it armed, and the server arms it again in the next life with the
+and a jump leave it armed, and the server arms it again in the next boot with the
 bytes it still waited for (this needs looper-rt 0.22.0, which the looper-rt
 checkout beside looper-srv brings). After a hang, which says nothing of its own, the
 cut keeps the count it had. Only the cut itself and `disarm_power_cut()` end it.
@@ -187,8 +187,8 @@ print(simulation.run_state().power_cut_text)
 `RunState.power_cut_text` is what is armed, in the server's words, and empty when
 nothing is; the window's header shows it as `PWR armed`.
 
-A power cut is no cause of its own. The life it ends ends with `power cut`
-(`Life.ended_by`), and the life after it begins with the cause `power-on`.
+A power cut is no cause of its own. The boot it ends ends with `power cut`
+(`Life.ended_by`), and the boot after it begins with the cause `power-on`.
 
 ### Power cuts in turn
 
@@ -213,9 +213,9 @@ that your test checks the outcome before the next point. It is a generator, so
 the check is yours: an assert with the point in its message, or the outcomes
 collected in a dict.
 
-The cut is armed right after the power-on is asked for, and it comes in the life
+The cut is armed right after the power-on is asked for, and it comes in the boot
 that power-on begins, because an armed cut outlives a reset. The sweep needs no
-`advance` of its own, and a cut comes at **every** point, also on a held clock.
+`advance` of its own, and a cut comes at **every** point, also on a halted clock.
 
 `off_for_us` is the time the board stays without power after each cut; the default
 is 0. A scenario that presses a button and lets go of it later needs it: with no
@@ -296,7 +296,7 @@ print(simulation.run_state().hold_reason)
 ```
 
 A jump into garbage is a crash on a board, and so the board stands still here:
-the run is **held** with the reason *The firmware jumped to 0x0800C000 (app_b),
+the run is **halted** with the reason *The firmware jumped to 0x0800C000 (app_b),
 where the flash holds no image it can start: valid header, but no built image has
 identity 0001…0f.* A running watchdog resets the board at its deadline instead.
 `advance` raises `SimulationRefusedError` with the sentence, and so does any call
@@ -315,14 +315,14 @@ simulation.advance(0.05)         # the board starts, and app_b runs
 
 A write by the rules goes only onto whole, erased words (`write_image` erases its
 partition first, so it always does); on anything else it raises
-`SimulationRefusedError` – *The firmware is held: write it raw, or reset the
+`SimulationRefusedError` – *The firmware is halted: write it raw, or reset the
 firmware first.* A raw write is allowed, a read-only partition takes none, and
-**burning the OTP is refused** with the sentence of the hold. A write made while
+**burning the OTP is refused** with the sentence of the halt. A write made while
 the board stands records no flash mark.
 
 A **reset from outside**
-ends the hold: `simulation.reset()` starts the board from its boot partition
-again. If stage 1 jumps into the same image again, the hold comes again; the boot
+ends the halt: `simulation.reset()` starts the board from its boot partition
+again. If stage 1 jumps into the same image again, the halt comes again; the boot
 state's own rollback – three tries – is what then leaves it.
 
 ## Without a licence

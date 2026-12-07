@@ -70,11 +70,11 @@ A test behaves as if an old firmware were running, with `build=False`
 
 `looper.SimulationRefusedError: the clock runs in real time and cannot be advanced`
 : `advance` on a clock that runs by itself (paced or max). Start the
-  simulation with `virtual=True`, or ask whoever switched it to hold it.
+  simulation with `virtual=True`, or ask whoever switched it to halt it.
 
-`looper.SimulationRefusedError: hold the simulation first: only a held simulation runs for a time, ...`
+`looper.SimulationRefusedError: halt the simulation first: only a halted simulation runs for a time, to a time or a loop`
 : The same refusal, worded by the server in another case. The clock has to be
-  held before it can be run for a span.
+  halted before it can be run for a span.
 
 `looper.SimulationRefusedError: the recording was cleared during the window`
 : Another client -- a window, another test -- cleared the recordings while
@@ -82,7 +82,7 @@ A test behaves as if an old firmware were running, with `build=False`
   from clearing a simulation a test is using.
 
 `advance` returns early, the simulated time is less than you asked for
-: A SINGLE trigger fired and holds the simulation at its hold point. Read
+: A SINGLE trigger fired and halts the simulation at its halt point. Read
   `simulation.simulated_seconds`, and disarm the trigger. If you did not arm
   one, another client did: `simulation.triggers.live()` lists them. See
   [Triggers](guides/triggers.md).
@@ -128,8 +128,8 @@ A range check that fails only on its first or last values
 
 Results differ between runs
 : The simulation runs on the computer's clock (`clock_mode` is `paced`).
-  Start it with `virtual=True`; on a held clock every run sees the same
-  thing. If it was started held and still differs, another client may have
+  Start it with `virtual=True`; on a halted clock every run sees the same
+  thing. If it was started halted and still differs, another client may have
   switched the mode: read `simulation.clock_mode`.
 
 A test passes alone and fails in the suite

@@ -13,9 +13,9 @@ condition became true -- and gives you its exact time to measure from.
 2. `advance` past where it should fire.
 3. Read the trigger, and disarm it in a `finally`.
 
-## Example: the LED changes, and the simulation holds just after
+## Example: the LED changes, and the simulation halts just after
 
-A SINGLE trigger fires once and holds the simulation `post_us` later. The
+A SINGLE trigger fires once and halts the simulation `post_us` later. The
 clock stands there, so a window attached to the same simulation shows the
 instant too.
 
@@ -38,12 +38,12 @@ def test_a_single_trigger_holds_the_run_just_after_the_led_changes(simulation):
     assert held_at_us == fired.last_fired_at_us + 1_000
 ```
 
-`advance(2.0)` returns early, at the hold point, so the simulated time is
+`advance(2.0)` returns early, at the halt point, so the simulated time is
 read afterwards rather than assumed.
 
 ## Example: counting rising edges
 
-A NORMAL trigger never holds, so the whole span runs and `fires` is the count:
+A NORMAL trigger never halts, so the whole span runs and `fires` is the count:
 
 ```python
 def test_the_led_rises_at_least_twice_in_two_seconds(simulation):

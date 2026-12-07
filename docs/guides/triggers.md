@@ -27,7 +27,7 @@ TriggerState.HELD 1 <the simulated microsecond the LED changed at>
 
 1. **Arm.** `simulation.triggers.arm(condition, ...)` returns a `Trigger`
    holding the number the simulation gave it.
-2. **Let time pass.** `simulation.advance(seconds)` on a held clock. The
+2. **Let time pass.** `simulation.advance(seconds)` on a halted clock. The
    simulation watches while the firmware runs.
 3. **Read.** `simulation.triggers.current(trigger)` gives the trigger as the
    simulation holds it *now*: `fires`, `last_fired_at_us`, `state`. What
@@ -42,22 +42,22 @@ unit as in the event stream. `advance` takes seconds.
 `mode` says what a trigger does when it fires.
 
 `TriggerMode.SINGLE` (the default)
-: Fires once, then **holds the simulation** `post_us` later -- for every
+: Fires once, then **halts the simulation** `post_us` later -- for every
   client. A looper-gui window attached to the same simulation stops at the
-  same instant. With `post_us=0` the hold is at the fire itself.
+  same instant. With `post_us=0` the halt is at the fire itself.
 
 `TriggerMode.NORMAL`
-: Counts every fire and never holds. The simulation runs on; you read
+: Counts every fire and never halts. The simulation runs on; you read
   `fires` at the end.
 
 ```{figure} ../images/trigger-hold.svg
-:alt: A timeline. The simulation runs until the trigger fires, goes on for post_us, and is then held; advance returns at that hold point, before the two seconds it was asked for.
+:alt: A timeline. The simulation runs until the trigger fires, goes on for post_us, and is then halted; advance returns at that halt point, before the two seconds it was asked for.
 
-A SINGLE trigger fires, goes on for `post_us`, and holds the simulation.
-`advance` returns at the hold point, early.
+A SINGLE trigger fires, goes on for `post_us`, and halts the simulation.
+`advance` returns at the halt point, early.
 ```
 
-On a held clock, `advance` returns early at the hold point. So after a
+On a halted clock, `advance` returns early at the halt point. So after a
 SINGLE trigger fired, ask the simulation where it is rather than assuming the
 whole span passed:
 
@@ -66,16 +66,16 @@ held_at_us = round(simulation.simulated_seconds * 1_000_000)
 assert held_at_us == fired.last_fired_at_us + 1_000       # fire time + post_us
 ```
 
-The hold stops that one run, not the simulation for good: the next
+The halt stops that one run, not the simulation for good: the next
 `advance` runs its whole span. The trigger stays `HELD` and does not fire
 again until it is disarmed and armed anew.
 
 `trigger.state` tells where a trigger stands: `ARMED` while it watches,
-`FIRED` and `HELD` once a SINGLE trigger has fired and the simulation holds
+`FIRED` and `HELD` once a SINGLE trigger has fired and the simulation halts
 at `hold_at_us`, `DISARMED` after it was stopped, and `REFUSED` if the
 simulation turned it down. A NORMAL trigger stays `ARMED` however often it
 fires; its `fires` count is what changes. `has_fired` is true from the first
-fire, and `is_live` while the trigger still watches or holds.
+fire, and `is_live` while the trigger still watches or has halted the simulation.
 
 ## Conditions
 
@@ -101,10 +101,10 @@ counter = simulation.watch_variable(variable.variable_id).channel_id
 | `looper.Clock(period_us, phase_us)` | at the phase, then every period |
 | `looper.Start(first_life_only)` | at 0 s and after every reset |
 | `looper.Interrupt(source_id, on_entry)` | a source becomes pending, or its handler is entered |
-| `looper.ResetSeen(cause)` | a life begins after a reset of that cause |
+| `looper.ResetSeen(cause)` | a boot begins after a reset of that cause |
 
 The last six are the conditions of [chains](chains.md) too -- a trigger is a
-chain of one condition and, for a SINGLE trigger, a hold -- so what they
+chain of one condition and, for a SINGLE trigger, a halt -- so what they
 mean is told there.
 
 A few examples:
@@ -134,10 +134,10 @@ looper.Value(counter, on_change=True)
 - **Width.** `GT` and `GE` fire **the moment the length is exceeded**, in the
   middle of the pulse. `EQ`, `NE`, `LT` and `LE` can only be decided when the
   pulse ends, so they fire at the **closing edge**.
-- **Pattern** fires when the pattern becomes true, not on every pass it stays
+- **Pattern** fires when the pattern becomes true, not on every loop it stays
   true.
 - **Value** is compared where the simulation reads the watch, **at most once
-  per pass**. A variable that goes to 3 and back between two reads is not
+  per loop**. A variable that goes to 3 and back between two reads is not
   seen. `mask=0` means all bits.
 
 ## Label, before and after
@@ -146,14 +146,14 @@ looper.Value(counter, on_change=True)
 describes the condition itself as well, in `trigger.description` (for
 example `BUTTON falls`). `pre_us` and `post_us` are for a window: how much
 before a fire it shows, and how much after. `post_us` is also, for a SINGLE
-trigger, how long the simulation goes on before it holds.
+trigger, how long the simulation goes on before it halts.
 
 ## Clean up after yourself
 
 Triggers are **shared** between all clients and **outlive the connection**.
 What a test arms stays armed when the test ends. On a simulation of your own
 that does not matter; on one a window is also looking at, a left-over SINGLE
-trigger would hold the window's simulation. So disarm in a `finally`:
+trigger would halt the window's simulation. So disarm in a `finally`:
 
 ```python
 try:

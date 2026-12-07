@@ -24,7 +24,7 @@ looper.Profile, looper.ProfileEntry               # where the time went
 looper.Findings, looper.Finding, looper.Dependency  # what the architecture analysis found (Pro)
 looper.SignalGraph, looper.SignalNodeKind         # a graph of signals and models
 looper.BusReceived, looper.Sequence, looper.Fault, looper.ChainRun  # chains: conditions, logic, actions
-looper.Life, looper.LifeDump, looper.Lives        # the firmware's lives
+looper.Life, looper.LifeDump, looper.Lives        # the firmware's boots
 looper.ResetMark, looper.FlashMark                # resets and flash operations in the stream
 looper.Retained, looper.Flash, looper.FlashPartition  # what survives a reset
 looper.NodeOutput, looper.SignalModel, looper.ModelParameter
@@ -175,11 +175,11 @@ findings](../guides/profile-and-findings.md) explains how they are used.
 .. autoclass:: looper.Dependency
 ```
 
-## Resets, lives and memories
+## Resets, boots and memories
 
 `simulation.reset()` resets the firmware, `simulation.lives()` and
-`simulation.life(n)` read its lives, `simulation.retained()` and
-`simulation.flash()` reach what survives a reset; the guide [Resets, lives and the
+`simulation.life(n)` read its boots, `simulation.retained()` and
+`simulation.flash()` reach what survives a reset; the guide [Resets, boots and the
 memories](../guides/resets-and-memories.md) explains how they are used.
 
 ```{eval-rst}
@@ -294,14 +294,14 @@ members = { thermostat = "CAN1", gateway = "CAN1" }
 ```python
 with looper.run_bench("bench.toml") as bench:
     gateway = bench.member("gateway")          # a Simulation, through its own server
-    bench.advance(0.25)                        # the whole bench, on held clocks
+    bench.advance(0.25)                        # the whole bench, on halted clocks
     status = gateway.bus_records("CAN1", sender="thermostat")
     assert status[0].acknowledged_by_text == "acknowledged by gateway"
-    bench.hold()                               # returns once every device is held
+    bench.hold()                               # returns once every device is halted
     print(bench.state().device("gateway").state_text)
 ```
 
-Every device runs on a held virtual clock. Run control from any device acts on
+Every device runs on a halted virtual clock. Run control from any device acts on
 the whole bench; `bench.advance`, `bench.hold` and `bench.pace` go through the
 leader, and `hold` and `pace` wait until every device followed.
 `bench.state()` is the bench as the leader's server sees it: its devices --
@@ -309,7 +309,7 @@ each with its state, its time, where its server listens (`address`) and how
 many windows are attached to that server (`windows`; decide by it, not by
 `where_text`) -- the joined buses, and the other devices' resets as `marks`.
 A reset on a bench is done when `reset` returns: `lives()` already lists the
-next life. The mark comes from the other server within a fraction of a
+next boot. The mark comes from the other server within a fraction of a
 second, so a test reads it a moment later. Join and leave are told in
 `revision_text`.
 
@@ -396,9 +396,9 @@ out: any free one, socketcand 29536), the pty's link or the COM port's name;
 `overflow` is `hold` (nothing is lost) or `drop` (COM and pty only). The
 breakout it returns says where the host reaches it -- `number`, `where_text`
 `127.0.0.1:27000`, `instruction_text` -- and `notice_text` what was done. It
-opens at the next boundary of the run: what the host sends enters at a pass
+opens at the next boundary of the run: what the host sends enters at a loop
 boundary, what the firmware sends leaves at its end, both in simulated time,
-so a held clock is advanced for anything to move.
+so a halted clock is advanced for anything to move.
 
 `breakout_kinds(bus)` is what a bus can be broken out as here, each kind
 available or not and why, with the COM ports of the computer.
