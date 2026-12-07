@@ -260,6 +260,10 @@ message TimeModelState {
   // "One pass = 250 µs of simulated time." / "A pass is 1 µs to 500 µs, by what the firmware does."
   string pass_text = 8;
   string toml_text = 9;           // the [time] table that keeps exactly this choice
+  // Computing costs simulated time under this model (cycles); false under
+  // fixed and adaptive, where only waits, locks and other ISRs take time
+  // (W3, CAPABILITY_CYCLES).
+  bool computing_takes_time = 10;
 }
 
 // A time model to restart with.
@@ -343,8 +347,14 @@ enum ProFeature {
   // A breakout to a real COM port of this PC -- a USB-UART to a real device,
   // not an end of a virtual pair (CAPABILITY_BREAKOUTS). Every other kind of
   // breakout is free. The free download refuses it with "A real COM port is
-  // part of looper Pro - this is the free download."
+  // part of looper Pro - this is the free download." It covers a SocketCAN
+  // interface of a real adapter too ("can0", BREAKOUT_KIND_SOCKETCAN); a
+  // virtual one ("vcan0") is free (plans/link/stage-2.md, L2-8).
   PRO_FEATURE_BREAKOUT_REAL_PORT = 7;
+  // The schematic's findings (ObserveSchematicFindings, `looper-srv audit
+  // --schematic`); its name in ProPartView is "schematic". Reading and
+  // showing the schematic stays free (plans/device/stage-2.md, K4).
+  PRO_FEATURE_SCHEMATIC = 8;
 }
 
 message LicenseView {
@@ -443,6 +453,82 @@ enum Capability {
   // a HOST node on the Device page and RunState's breakout texts. In every
   // simulation. Free, except a real COM port (PRO_FEATURE_BREAKOUT_REAL_PORT).
   CAPABILITY_BREAKOUTS = 35;
+
+  // ---- Contract wave 2026-12 (looper-gui/plans/contract-wave-2026-12.md) ----
+  // Defined from the skeleton W0 on; a server names one in
+  // Description.capabilities only from the step that serves it.
+  // FormatWatch, VariableChoice.format, WatchView.format/formats/format_note;
+  // in a simulation and on a board (W2-A1, looper-srv#10).
+  CAPABILITY_WATCH_FORMAT = 36;
+  // ObserveFootprint, VariableView.target_address (W2-A2, looper-srv#12).
+  CAPABILITY_FOOTPRINT = 37;
+  // DebugControl.halt/run_to/add_watchpoint/remove_watchpoint/
+  // change_breakpoint, a breakpoint's condition and ignore count,
+  // RunState.halt (W2-B2, looper-srv#13).
+  CAPABILITY_DEBUG_HALT = 38;
+  // call_site on PinChange, Exchange and Call, ResolveCallSites,
+  // EventFilter.call_lines; needs a looper-rt that stamps call sites
+  // (W2-C1, looper-srv#15).
+  CAPABILITY_CALL_SITES = 39;
+  // ExchangeCondition and AnalogCondition armed as triggers; needs a
+  // looper-rt with the analog condition (W2-C2, looper-srv#16).
+  CAPABILITY_CONTENT_TRIGGERS = 40;
+  // RestartRequest.counting, RestartView.can_count (W2-B1, looper-srv#18).
+  CAPABILITY_COUNTING_RESTART = 41;
+  // looper-rt counts basic blocks: the time model cycles, durations in
+  // target time, CPU load per context (W3, looper-srv#14 step 2).
+  CAPABILITY_CYCLES = 42;
+  // 43-47: reserved for the contract wave 2026-12 (looper-gui/plans/contract-wave-2026-12.md)
+
+  // ---- Board debugging (looper-gui/plans/board-debugging.md, looper-srv#17) ----
+  // 48-55: reserved for plans/board-debugging.md (48-52) and plans/device/stage-2.md (53-55)
+  // WriteVariable on a board, WatchView.write_text (BD1).
+  CAPABILITY_BOARD_WRITES = 48;
+  // ObserveDebugger and ControlDebugger on a board: hardware breakpoints,
+  // watchpoints and steps through the probe, DebugView.breakpoint_slots (BD2).
+  CAPABILITY_BOARD_DEBUGGER = 49;
+  // TargetView.fault: a fault decoded while the core stands in a handler (BD3).
+  CAPABILITY_FAULT_ANALYSIS = 50;
+  // DescribeRegisters and ReadRegisters from the chip's SVD file; read only (BD4).
+  CAPABILITY_PERIPHERAL_REGISTERS = 51;
+  // ObserveRtt, WriteRtt and RttEvent in the stream (BD5).
+  CAPABILITY_RTT = 52;
+
+  // ---- Device page stage 2 (looper-gui/plans/device/stage-2.md) ----
+  // Parts of the signal graph on the Device page: ChainGroupRequest.part,
+  // BoardNode kind PART with origin GRAPH, PART_DRIVES and PART_READS (DS4).
+  CAPABILITY_BOARD_PARTS = 53;
+  // The runtime reports the lines of hand-wired chips and the owner of a
+  // pin: BoardNode.owner_key (DS3).
+  CAPABILITY_BOARD_WIRING = 54;
+  // [schematic] is read: part references, pin numbers, NET edges; the
+  // findings (ObserveSchematicFindings) are Pro, PRO_FEATURE_SCHEMATIC (K5).
+  CAPABILITY_SCHEMATIC = 55;
+
+  // ---- Bench and breakouts stage 2, signals stage 3 ----
+  // 56-63: bench and breakouts stage 2, signals stage 3 (looper-gui/plans/link/stage-2.md, plans/signals/stage-3.md)
+  // UART ports in DescribeJoinCandidates and JoinBus (JoinKind UART), a PEER
+  // at a UART rail (L2-2).
+  CAPABILITY_BENCH_UART = 56;
+  // Pin wires between devices with a declared delay (JoinKind PIN),
+  // BenchPinWire, the edge PIN_TO_PEER (L2-3).
+  CAPABILITY_BENCH_PINS = 57;
+  // ObserveBenchBoard (the Bench page), ChangeBench for a delay and removing (L2-5).
+  CAPABILITY_BENCH_PAGE = 58;
+  // ChangeBench with BENCH_MODE_LOOSE, BenchState.mode/quantum_us/mode_text,
+  // Exchange.late_us, PinChange.late_us (L2-6).
+  CAPABILITY_BENCH_LOOSE = 59;
+  // A breakout on a joined CAN bus; the HOST node "via ..." in every window
+  // of the bench (L2-9).
+  CAPABILITY_BENCH_BREAKOUTS = 60;
+  // 61: reserved for later steps of breakouts stage 2 (plans/link/stage-2.md)
+  // The runtime delays (unit_delay), shifts a generator's phase
+  // (linked_fields "phase"), samples on a chain's event (action sample) and
+  // takes a model's edges within its step (signals stage 3, S3-2).
+  CAPABILITY_SIGNAL_FEEDBACK = 62;
+  // Pin targets of the graph as open drain with a pull, firmware outputs in
+  // open-drain mode, PinView.open_drain/pull_text, wired-AND (S3-5).
+  CAPABILITY_OPEN_DRAIN = 63;
 }
 
 enum ServerMode {
@@ -556,6 +642,11 @@ message RunState {
   string breakout_clock_hover_text = 25;
   string breakout_traffic_text = 26;
   string breakout_traffic_hover_text = 27;
+  // Why the firmware stands, as one value for every way it can stand; unset
+  // while it runs. hold_reason stays filled for older clients. On a board
+  // from the core's halt reason (contract wave W2-B2, CAPABILITY_DEBUG_HALT;
+  // board debugging BD2).
+  HaltView halt = 28;
 }
 
 // The watchdog of the running life, as the runtime last noted it. Every
@@ -620,6 +711,10 @@ message EventFilter {
   repeated uint32 dma_ids = 8;          // for DMA events; empty: every channel
   repeated uint32 chain_ids = 9;        // for chain fires; empty: every chain
   repeated uint32 pwm_ids = 10;         // for PWM changes; empty: every PWM output
+  // Events whose call_site lies on one of these lines (CAPABILITY_CALL_SITES).
+  repeated CodeLine call_lines = 11;
+  // RTT events of these channels; empty: every channel (CAPABILITY_RTT).
+  repeated uint32 rtt_channels = 12;
 }
 
 enum EventKind {
@@ -643,6 +738,7 @@ enum EventKind {
   EVENT_KIND_PWM = 17;       // a PWM output changed its state (PwmChange)
   EVENT_KIND_GRAPH_SWITCH = 18; // a group or a block of the graph switched (GraphSwitchEvent)
   EVENT_KIND_BREAKOUT = 19;  // something at a breakout: input from the host, a client, a failure (BreakoutEvent)
+  EVENT_KIND_RTT = 20;       // bytes on an RTT channel of a board (RttEvent, CAPABILITY_RTT)
 }
 
 message EventBatch {
@@ -708,6 +804,8 @@ message Event {
     // Something at a breakout (CAPABILITY_BREAKOUTS): what the host sent
     // and when it entered, a client that came or went, a port that failed.
     BreakoutEvent breakout = 24;
+    // Bytes on an RTT channel of a board at a probe (CAPABILITY_RTT).
+    RttEvent rtt = 25;
   }
   // 13 is the simulation's record of a call between lifelines, which the
   // server keeps for ObserveSequence and does not serve as a body.
@@ -907,9 +1005,23 @@ message PinChange {
   // For CHAIN: the chain_id, as ChainNodeView.chain_id. For GRAPH: the
   // position of the pin target in SignalGraphRequest.pin_targets.
   uint32 source_id = 5;
+  // The firmware's call that caused it, as a link-time address; 0 unknown.
+  // ResolveCallSites names its line (CAPABILITY_CALL_SITES).
+  uint64 call_site = 6;
+  // 7-15: kept free for the parallel plans of the contract wave 2026-12.
+  // SOURCE_LINK: the device whose pin drove it (CAPABILITY_BENCH_PINS).
+  string sender_device = 16;
+  // The bench runs loose: how much later than its moment the edge reached
+  // this device (CAPABILITY_BENCH_LOOSE).
+  uint64 late_us = 17;
 }
 
-message Call { string function = 1; string peripheral = 2; }
+message Call {
+  string function = 1;
+  string peripheral = 2;
+  // The firmware's call, as a link-time address; 0 unknown (CAPABILITY_CALL_SITES).
+  uint64 call_site = 3;
+}
 
 message Exchange {
   // `Event.sim_us` is the end of the exchange, so that events stay ordered.
@@ -965,6 +1077,15 @@ message Exchange {
   // refused_text says: "The firmware had not read UART1's queue; 12 bytes
   // were dropped, as on a real UART."
   string host_text = 28;
+  // The firmware's call that sent it, as a link-time address; outbound from
+  // the firmware only, 0 otherwise (CAPABILITY_CALL_SITES).
+  uint64 call_site = 29;
+  // 30-39: kept free for the parallel plans of the contract wave 2026-12.
+  // The bench runs loose: how much later than its end it reached this
+  // device, and the sentence: "arrived 412 µs late: the bench runs loose
+  // (1 ms)." (CAPABILITY_BENCH_LOOSE).
+  uint64 late_us = 40;
+  string late_text = 41;
 }
 
 enum Direction { DIRECTION_UNSPECIFIED = 0; DIRECTION_OUTBOUND = 1; DIRECTION_INBOUND = 2; }
@@ -1216,8 +1337,27 @@ message ValueCondition {
   uint64 mask = 4;                // 0: all bits
   bool on_change = 5;             // app.state:change
 }
+// A channel crossing a level, looked at whenever the firmware sees a value:
+// when it reads an input, writes an output, or a client or chain sets it.
+// `level` is in the channel's unit; `hysteresis` is 0 or more; RISE fires
+// when it rises above `level`, FALL when it falls below it, ANY on both
+// (CAPABILITY_CONTENT_TRIGGERS).
 message AnalogCondition { uint32 channel_id = 1; double level = 2; double hysteresis = 3; EdgePolarity direction = 4; }
-message ExchangeCondition { uint32 bus_id = 1; string query = 2; }
+// An exchange whose content matches. The client takes the filter apart into
+// the fields; `query` is the filter as written, for the description only
+// (CAPABILITY_CONTENT_TRIGGERS for 3 to 10).
+message ExchangeCondition {
+  uint32 bus_id = 1;
+  string query = 2;
+  Direction direction = 3;     // UNSPECIFIED: either
+  optional uint32 address = 4;
+  uint32 address_mask = 5;     // 0: every bit
+  bool extended = 6;
+  bytes pattern = 7;
+  bytes pattern_mask = 8;      // empty: every bit
+  bool anywhere = 9;           // pattern anywhere in the payload, not only at its start
+  bool in_response = 10;       // match the response (an I2C read's data), not the payload
+}
 message SequenceCondition {
   TriggerCondition first = 1;
   TriggerCondition second = 2;
@@ -1308,6 +1448,10 @@ service Inspector {
   rpc ReadEvents(ReadEventsRequest) returns (EventBatch);
   // Discard what was recorded, for every client. Starts a new epoch.
   rpc ClearRecordings(ClearRequest) returns (Ack);
+  // The lines of call sites the stream carries (PinChange, Exchange and
+  // Call .call_site): an address in the stream, its text on request
+  // (CAPABILITY_CALL_SITES; contract wave W2-C1).
+  rpc ResolveCallSites(CallSiteRequest) returns (CallSiteList);
 
   // ---- Reading ----
   rpc ObserveSimulation(Empty) returns (SimulationView);
@@ -1332,6 +1476,10 @@ service Inspector {
   rpc FollowCallPaths(Following) returns (Empty);
   rpc ObserveFlame(Empty) returns (FlameView);
   rpc ObserveMemory(ImageScope) returns (MemoryView);
+  // The firmware's size on the target, from the cross ELF ([target] elf)
+  // and its map: regions, sections, files and symbols (CAPABILITY_FOOTPRINT;
+  // contract wave W2-A2).
+  rpc ObserveFootprint(ImageScope) returns (FootprintView);
   // The models the project offers the signal graph, read afresh, with why
   // any of them cannot be used.
   rpc ListModels(Empty) returns (ModelList);
@@ -1356,6 +1504,9 @@ service Inspector {
   rpc WatchVariable(VariableChoice) returns (WatchStarted);
   rpc RemoveWatch(WatchChoice) returns (Ack);        // watches: no `when`, always now
   rpc WriteVariable(VariableWrite) returns (Ack);
+  // Show a watch in another number format: display_value follows it
+  // (CAPABILITY_WATCH_FORMAT; contract wave W2-A1).
+  rpc FormatWatch(WatchFormatChoice) returns (WatchStarted);
   rpc SendBusMessage(BusMessageRequest) returns (BusMessageReply);
 
   // ---- Jobs: things the simulation does later, by its own clock ----
@@ -1497,6 +1648,9 @@ service Inspector {
   // The one-time-programmable memory; burning sets bits, nothing clears them.
   rpc ObserveOtp(Empty) returns (OtpView);
   rpc BurnOtp(OtpBurn) returns (Ack);
+  // A power-cut sweep as a pytest test, ready to paste (Pro,
+  // PRO_FEATURE_BOOTLOADER; contract wave W2-B1).
+  rpc DescribePowerCutSweep(PowerCutSweepRequest) returns (PowerCutSweepView);
 
   // ---- Interrupts (CAPABILITY_INTERRUPTS; free) ----
   // An ISR runs at the firmware's interruption points: an adapter call, a
@@ -1570,6 +1724,9 @@ service Inspector {
   // tap and per rail, a chip's last value, and the ports whose driver is
   // off. `revision` differing from the BoardView's: describe it again.
   rpc ObserveBoard(ImageScope) returns (BoardState);
+  // The schematic checked against the firmware's files ([schematic]); Pro,
+  // PRO_FEATURE_SCHEMATIC (plans/device/stage-2.md, K5).
+  rpc ObserveSchematicFindings(SchematicFindingFilter) returns (SchematicFindingList);
 
   // ---- A bench: devices on this PC with joined buses (CAPABILITY_BENCH; Pro) ----
   // Two or more simulations on this PC whose CAN buses are joined form a
@@ -1604,6 +1761,13 @@ service Inspector {
   // simulated time, the joined buses with their frames, the resets of the
   // other devices as marks, and a revision with what changed.
   rpc ObserveBench(Empty) returns (BenchState);
+  // Change the bench: its mode (loose or exact), a wire's delay, or remove
+  // a join or wire (CAPABILITY_BENCH_PAGE, CAPABILITY_BENCH_LOOSE;
+  // plans/link/stage-2.md, L2-5 and L2-6).
+  rpc ChangeBench(BenchChange) returns (BenchState);
+  // Every device of the bench as cards, its rails and wires: the Bench page
+  // (CAPABILITY_BENCH_PAGE; L2-5).
+  rpc ObserveBenchBoard(Empty) returns (BenchBoardView);
 
   // ---- Breakouts: a bus out to the host (CAPABILITY_BREAKOUTS) ----
   // A UART port or a CAN bus of the simulation opened on the computer the
@@ -1714,12 +1878,181 @@ service Inspector {
   // the probe is opened anew, the board attached, the licence read again.
   rpc FlashFirmware(FlashFirmwareRequest) returns (FlashFirmwareView);
   rpc ObserveTarget(Empty) returns (TargetView);
+  // The chip's peripheral registers from its SVD file ([target] svd); read
+  // only, never written (CAPABILITY_PERIPHERAL_REGISTERS;
+  // plans/board-debugging.md, BD4).
+  rpc DescribeRegisters(Empty) returns (RegisterMap);
+  rpc ReadRegisters(RegisterRead) returns (RegisterValues);
+  // The firmware's RTT control block and its channels; the bytes come in
+  // the stream as RttEvent (CAPABILITY_RTT; BD5).
+  rpc ObserveRtt(Empty) returns (RttView);
+  rpc WriteRtt(RttWrite) returns (Ack);
 
   // ---- Server ----
   // Trade a pairing code for a token. Only over TLS, on a server that
   // listens beyond this PC; a server on this PC alone refuses it with
   // FAILED_PRECONDITION and a sentence.
   rpc Pair(PairRequest) returns (PairView);
+}
+
+// ---- Fault analysis on a board (plans/board-debugging.md, BD3) ----
+
+enum FaultKind {
+  FAULT_KIND_NONE = 0;
+  FAULT_KIND_HARD = 1;
+  FAULT_KIND_MEM_MANAGE = 2;
+  FAULT_KIND_BUS = 3;
+  FAULT_KIND_USAGE = 4;
+  FAULT_KIND_SECURE = 5;      // ARMv8-M; decoded later, named now
+  FAULT_KIND_LOCKUP = 6;
+}
+
+message FaultView {
+  FaultKind kind = 1;
+  // "HardFault, escalated from a BusFault: precise data bus error"
+  string title_text = 2;
+  // The header's chip: "HardFault · PRECISERR"
+  string short_text = 3;
+  repeated FaultBit bits = 4;           // every bit set, in register order
+  FaultRegisters registers = 5;
+  CodePlace stacked_at = 6;             // the line of the stacked PC
+  // "0x08000412 main.c:88 (stacked PC)"; or why it is not certain:
+  // "The handler has run; the stacked frame is not certain."
+  string stacked_pc_text = 7;
+  string stacked_lr_text = 8;           // "0x080003c9 app.c:41 (stacked LR)"
+  uint64 fault_address = 9;             // MMFAR or BFAR when valid
+  // "0x20005040 · app.buffer + 64 (just past its end)"; empty when not valid
+  string fault_address_text = 10;
+  // What to look at next: "The bus error was imprecise: the stacked PC lies
+  // after the store that failed. Set DISDEFWBUF in ACTLR while debugging
+  // to make it precise."
+  string advice_text = 11;
+  bool imprecise = 12;
+  repeated DebugFrame frames = 13;      // unwound from the stacked frame
+  // "read when the core halted at HardFault_Handler (vector catch)"
+  string read_text = 14;
+  uint64 at_us = 15;
+}
+
+message FaultBit {
+  string register = 1;   // "CFSR.BFSR", "HFSR"
+  string name = 2;       // "PRECISERR"
+  string text = 3;       // "Precise data bus error: BFAR holds the address."
+}
+
+message FaultRegisters {
+  uint32 cfsr = 1;
+  uint32 hfsr = 2;
+  uint32 dfsr = 3;
+  uint32 mmfar = 4;
+  uint32 bfar = 5;
+  uint32 afsr = 6;
+  uint32 exc_return = 7;
+  repeated uint32 stacked = 8;          // r0, r1, r2, r3, r12, lr, pc, xpsr
+}
+
+// ---- Peripheral registers from the SVD file (plans/board-debugging.md, BD4) ----
+
+message RegisterMap {
+  string source_text = 1;        // "STM32L151.svd · 58 peripherals · 1 204 registers"
+  repeated PeripheralView peripherals = 2;
+  // Why there is none, with what to do: "Name the chip's SVD file in
+  // [target] svd; it comes with the chip's CMSIS pack."
+  string unavailable_text = 3;
+}
+
+message PeripheralView {
+  string name = 1;               // "GPIOA"
+  string group_name = 2;         // "GPIO"
+  uint64 base_address = 3;
+  string description = 4;
+  repeated RegisterView registers = 5;
+}
+
+message RegisterView {
+  uint32 register_id = 1;        // stable for this map
+  string name = 2;               // "IDR"
+  uint64 address = 3;
+  uint32 size_bits = 4;
+  string description = 5;
+  string access_text = 6;        // "read-only", "read-write", "write-only"
+  // Reading it changes the chip (SVD readAction): it is not read unless
+  // asked for by itself.
+  bool read_has_side_effect = 7;
+  string side_effect_text = 8;   // "Reading clears RXNE; it is read only when you ask."
+  repeated FieldView fields = 9;
+  uint64 reset_value = 10;
+}
+
+message FieldView {
+  string name = 1;
+  uint32 bit_offset = 2;
+  uint32 bit_width = 3;
+  string description = 4;
+  string access_text = 5;
+  repeated Enumerator values = 6;
+}
+
+message RegisterRead {
+  repeated uint32 register_ids = 1;
+  // Read registers with read_has_side_effect too; only a client's explicit
+  // "Read once" sets it.
+  bool with_side_effects = 2;
+}
+
+message RegisterValues {
+  repeated RegisterValue values = 1;
+  uint64 at_us = 2;
+  string note = 3;               // "read while the core runs: values may be a moment apart"
+}
+
+message RegisterValue {
+  uint32 register_id = 1;
+  uint64 raw = 2;
+  string display_value = 3;      // "0x0000_200C"
+  repeated FieldValue fields = 4;
+  bool read = 5;                 // false: not read (side effect, write-only)
+  string problem_text = 6;       // "the peripheral's clock is off: RCC.AHBENR.GPIOAEN is 0"
+}
+
+message FieldValue {
+  string name = 1;
+  uint64 value = 2;
+  string value_text = 3;         // "1 · output", "0x3"
+}
+
+// ---- RTT on a board (plans/board-debugging.md, BD5) ----
+
+message RttView {
+  // "RTT control block at 0x20000400 (_SEGGER_RTT): 2 up, 1 down channels";
+  // or why there is none: "blinky.elf has no _SEGGER_RTT and none was
+  // found in RAM."
+  string text = 1;
+  bool found = 2;
+  repeated RttChannelView channels = 3;
+}
+
+enum RttDirection { RTT_UP = 0; RTT_DOWN = 1; }   // up: firmware to host
+
+message RttChannelView {
+  uint32 channel = 1;
+  RttDirection direction = 2;
+  string name = 3;               // "Terminal"
+  uint32 size = 4;
+  string mode_text = 5;          // "skips when full", "blocks when full"
+  uint64 bytes = 6;              // since attaching
+  string text = 7;               // "RTT 0 · Terminal · 1.2 kB"
+}
+
+message RttWrite {
+  uint32 channel = 1;            // a down channel
+  bytes data = 2;
+}
+
+message RttEvent {
+  uint32 channel = 1;
+  RttDirection direction = 2;
+  bytes data = 3;
 }
 
 message FlashFirmwareRequest {
@@ -1766,6 +2099,9 @@ message TargetView {
   CodePlace halted_at = 8;      // while halted at a known line: the path as ListSources names it, and the line
   string elf_path = 9;          // the ELF FlashFirmware takes when it names none
   FlashProgress flash = 10;     // the flash being written, or the last one; unset before the first
+  // While the core stands in a fault handler or locked up: what happened,
+  // decoded. Unset while it runs or stands elsewhere (CAPABILITY_FAULT_ANALYSIS).
+  FaultView fault = 11;
 }
 
 // A reset from outside: PIN (the reset pin), POWER_ON or BROWN_OUT (the power goes and comes back; without [retained] battery the retained memory is lost). Absent: PIN. SOFTWARE and WATCHDOG are refused.
@@ -1991,6 +2327,12 @@ message PinView {
   // Who sets the pin, as a column "Set by" reads: "signal graph" while the
   // graph drives it; empty otherwise.
   string set_by_text = 13;
+  // 14-23: kept free for the parallel plans (plans/signals/stage-3.md).
+  bool open_drain = 24;          // CAPABILITY_OPEN_DRAIN
+  string pull_text = 25;         // "pull-up", "no pull · floating"
+  // Every driver that pulls it low now, or who let it go: "the firmware and
+  // the graph pull it low", "released · pulled up".
+  string drivers_text = 26;
 }
 
 message SimulationView {
@@ -2186,7 +2528,9 @@ message WaveformView {
   // own (signals concept, decision 9).
   repeated WaveformFieldView fields = 5;
   // The fields a link may replace (SignalNodeRequest.linked_fields), by
-  // WaveformFieldView.name, in field order. Phase never is one.
+  // WaveformFieldView.name, in field order. Phase is one from
+  // CAPABILITY_SIGNAL_FEEDBACK on, in degrees, replacing phase_degrees: for
+  // sine, square, triangle, sawtooth, pulse and rectified_sine.
   repeated string linkable_fields = 6;
   // Words a search finds it by besides its name: "pwm", "chirp", "csv".
   repeated string search_words = 7;
@@ -2265,7 +2609,9 @@ message SignalNodeRequest {
   // "multiply", "min" and "max" then take 2 to 8 inputs. "subtract" stays
   // two inputs, as a sum "+ -" is; "divide" takes two and "abs" one. With
   // CAPABILITY_SIGNAL_LIMITS also "limit" (`in`, then its linked limits, see
-  // LimitSettings) and "slew_rate" (one input, `in`).
+  // LimitSettings) and "slew_rate" (one input, `in`). With
+  // CAPABILITY_SIGNAL_FEEDBACK also "unit_delay" (one input, `in`, see
+  // UnitDelaySettings).
   string kind = 2;
   // What a generator produces.
   SignalView signal = 3;
@@ -2343,6 +2689,9 @@ message SignalNodeRequest {
   // A node of kind "slew_rate": how fast it may follow its input
   // (CAPABILITY_SIGNAL_LIMITS).
   SlewSettings slew = 22;
+  // A unit delay (kind "unit_delay", CAPABILITY_SIGNAL_FEEDBACK): one input,
+  // `in`; what it gave one step ago. The only node a loop may pass through.
+  UnitDelaySettings delay = 23;
 }
 
 // A limit: `inputs[0]` ("in") held between the low and the high limit,
@@ -2399,12 +2748,24 @@ message SignalLabelRequest {
 // everything else that changes at that microsecond.
 message SampleSettings {
   // "rising" (empty is rising), "falling" or "track" (follows its input
-  // while the trigger is high and holds it from the falling edge on); any
-  // other is refused with REFUSAL_INVALID.
+  // while the trigger is high and holds it from the falling edge on); with
+  // CAPABILITY_SIGNAL_FEEDBACK also "event": no trigger input, a chain's
+  // SampleAction samples it. Any other is refused with REFUSAL_INVALID.
   string mode = 1;
   // What it gives before its first sample; a trigger high when the graph is
   // installed is no edge. A number, else refused with REFUSAL_INVALID.
   double initial = 2;
+}
+
+// A unit delay (CAPABILITY_SIGNAL_FEEDBACK; plans/signals/stage-3.md, S3-2).
+message UnitDelaySettings {
+  uint64 step_us = 1;     // 0 is Auto: the smallest step of a model in its loop, else 100 µs
+  double initial = 2;     // what it gives before its first step
+}
+
+// Sample a Sample & Hold whose mode is "event" (CAPABILITY_SIGNAL_FEEDBACK; S3-4).
+message SampleAction {
+  string node_key = 1;    // the sample_hold node, by its key in the graph
 }
 
 // A comparator: one while its input is beyond the threshold, zero otherwise,
@@ -2483,6 +2844,11 @@ message ModelView {
   string group = 17;
   // Words a search finds it by besides its name, for example "dimmer".
   repeated string keywords = 18;
+  // Outputs that say when within a step they switched (CAPABILITY_SIGNAL_FEEDBACK).
+  repeated string edge_outputs = 19;
+  // "conducting switches within a step: what reads it gets its edge to 1 µs.
+  // The model reads its inputs at the start of each step."
+  string edges_text = 20;
 }
 
 message ModelNodeChoice {
@@ -2630,6 +2996,8 @@ message PinTargetView {
   // How a number is read as a level, with the pin's polarity: "High from
   // 0.5, low below. Active low in the firmware."
   string level_text = 11;
+  bool open_drain = 12;          // CAPABILITY_OPEN_DRAIN
+  string pull_text = 13;         // "pulled up by the board (graph)", "pulled up by the firmware"
 }
 
 // One node of the applied graph as its block shows it.
@@ -2662,6 +3030,12 @@ message SignalNodeView {
   // low limit 2 is above the high limit 1: it gives the low limit." Empty
   // while it does.
   string fault_text = 9;
+  // How exact the edges of what reads it are, as a sentence: "delays by one
+  // step of 20 µs (Triac's step)", "edges every 10 µs at best"
+  // (CAPABILITY_SIGNAL_FEEDBACK).
+  string resolution_text = 10;
+  // A sample and hold node on "event": "sampled by ZC sync · 12 times".
+  string sampled_by_text = 11;
 }
 
 // Change what one value node of the applied graph gives.
@@ -2735,6 +3109,16 @@ message SignalPinTargetRequest {
   // Which of the node's outputs drives the pin; only a model has more than
   // one.
   uint32 output = 3;
+  // Pull low below 0.5, let go from 0.5 up (CAPABILITY_OPEN_DRAIN).
+  bool open_drain = 4;
+  PinPull pull = 5;       // the board's pull, when the firmware names none
+}
+
+// A pin's pull when nobody drives it (CAPABILITY_OPEN_DRAIN).
+enum PinPull {
+  PIN_PULL_NONE = 0;      // floating when nobody pulls; it keeps its last level
+  PIN_PULL_UP = 1;
+  PIN_PULL_DOWN = 2;
 }
 
 // Which node drives which analog input.
@@ -2817,6 +3201,11 @@ message VariableView {
   // itself; the build's names are the default.
   bool is_enum = 18;
   repeated Enumerator enumerators = 19;
+  // The variable in the cross ELF ([target] elf); 0 and empty when it has
+  // none there (CAPABILITY_FOOTPRINT).
+  uint64 target_address = 20;
+  string display_target_address = 21;    // "0x20000124"
+  string target_region = 22;             // "RAM (.bss)"
 }
 
 // One value an enumeration names.
@@ -2842,6 +3231,9 @@ message VariableChoice {
   // int16 of hundredths of an ampere is scale 0.01. Unset for the number
   // itself. A bool takes none.
   Scaling scaling = 2;
+  // The format display_value follows from the start; NATURAL when unset
+  // (CAPABILITY_WATCH_FORMAT).
+  WatchFormat format = 3;
 }
 
 message WatchView {
@@ -2897,6 +3289,34 @@ message WatchView {
   string resting_text = 24;
   // The image it was set in; empty in a project of one image.
   string image = 25;
+  // The format display_value follows (CAPABILITY_WATCH_FORMAT). Hex, binary
+  // and char show the stored number (raw_value), not the scaled one.
+  WatchFormat format = 26;
+  // The formats this variable offers, NATURAL first: an integer or enum all
+  // five, CHAR only with 8 bits; a float or bool only NATURAL.
+  repeated WatchFormat formats = 27;
+  // "hex shows the stored number, before the scaling"; empty for NATURAL.
+  string format_note = 28;
+  // Why this watch cannot be written here, or what writing it does; empty
+  // when it is written plainly. On a board: "firmware_version lies in
+  // flash; looper writes RAM only.", "app.flags.ready is a bit field; on a
+  // running board it is written while the core stands. Halt first."
+  // (CAPABILITY_BOARD_WRITES).
+  string write_text = 29;
+}
+
+// How a watch's display_value is written (CAPABILITY_WATCH_FORMAT).
+enum WatchFormat {
+  WATCH_FORMAT_NATURAL = 0;   // as the type reads: scaled, an enum by its name
+  WATCH_FORMAT_DECIMAL = 1;   // the stored integer, whole, signed as its type
+  WATCH_FORMAT_HEX = 2;       // the stored integer, "0x" and its full width: 0x00F4
+  WATCH_FORMAT_BINARY = 3;    // the stored integer, "0b", grouped by 4: 0b0000_1111_0100
+  WATCH_FORMAT_CHAR = 4;      // an 8-bit integer as a C character literal: 'A', '\n', '\x7f'
+}
+
+message WatchFormatChoice {
+  uint32 channel_id = 1;
+  WatchFormat format = 2;
 }
 
 message WatchList {
@@ -2927,6 +3347,9 @@ message ComponentView {
   string name = 3;
   string model = 4;
   repeated uint32 properties = 5;
+  // The address as a number, to match an Exchange's address_value without
+  // comparing text; 0 from an older server (contract wave, looper-gui#24).
+  uint32 address_value = 6;
 }
 
 message ComponentList {
@@ -3193,6 +3616,73 @@ message MemoryView {
   // Since when heap and stack were counted: "since the last reset · life 3";
   // empty before the first reset.
   string counted_since_text = 5;
+}
+
+// ---- The firmware's size on the target, from the cross ELF (CAPABILITY_FOOTPRINT) ----
+
+message FootprintView {
+  bool available = 1;
+  string unavailable_text = 2;       // why not, with what to do
+  string elf_path = 3;
+  string elf_text = 4;               // "build/arm/blinky.elf · built 10:42"
+  string source_text = 5;            // "Regions from blinky.map" / "Regions from looper.toml [target.regions]"
+  repeated MemoryRegionView regions = 6;
+  repeated SectionView sections = 7;     // by address
+  repeated FootprintFile files = 8;      // most flash first
+  repeated FootprintSymbol symbols = 9;  // largest first, at most 500
+  string summary_text = 10;          // "Flash 23.4 kB of 64 kB (37 %) · RAM 5.1 kB of 20 kB (26 %)"
+  uint64 stack_worst_case_bytes = 11;    // from the .su files; 0 unknown
+  string stack_text = 12;            // "Stack worst case 1.2 kB (main → isr/TIM2); 13.7 kB of RAM left after it"
+}
+
+message MemoryRegionView {
+  string name = 1;                   // "FLASH", "RAM", "CCMRAM"
+  uint64 origin = 2;
+  uint64 length = 3;
+  uint64 used = 4;
+  string used_text = 5;              // "23.4 kB of 64 kB"
+  uint32 share_permille = 6;
+  uint32 budget_permille = 7;        // 0: no budget
+  BudgetState state = 8;
+  string state_text = 9;             // "within the budget of 90 %", "over the budget of 80 % by 1.2 kB"
+}
+
+enum BudgetState { BUDGET_NONE = 0; BUDGET_OK = 1; BUDGET_NEAR = 2; BUDGET_OVER = 3; BUDGET_FULL = 4; }
+
+message SectionView {
+  string name = 1;                   // ".text"
+  SectionKind kind = 2;
+  string region = 3;                 // where it runs
+  string load_region = 4;            // where it is stored; .data: FLASH
+  uint64 address = 5;
+  uint64 size = 6;
+  string size_text = 7;
+}
+
+enum SectionKind { SECTION_OTHER = 0; SECTION_TEXT = 1; SECTION_RODATA = 2; SECTION_DATA = 3; SECTION_BSS = 4; SECTION_STACK_HEAP = 5; }
+
+message FootprintFile {
+  string path = 1;                   // as the map or DWARF names it; "libc.a(memcpy.o)"
+  string display_path = 2;
+  uint64 flash_bytes = 3;            // text + rodata + data
+  uint64 ram_bytes = 4;              // data + bss
+  uint64 text = 5;
+  uint64 rodata = 6;
+  uint64 data = 7;
+  uint64 bss = 8;
+  string flash_text = 9;
+  string ram_text = 10;
+}
+
+message FootprintSymbol {
+  string name = 1;
+  string file = 2;
+  string section = 3;
+  SectionKind kind = 4;
+  uint64 address = 5;
+  uint64 size = 6;
+  string size_text = 7;
+  string region = 8;
 }
 
 message BusView {
@@ -3497,6 +3987,10 @@ message HotspotsView {
 message BreakpointPlace {
   string path = 1;
   uint32 line = 2;
+  // CAPABILITY_DEBUG_HALT from here on.
+  string condition = 3;       // a C expression gdb evaluates there: "count > 10"; empty: always
+  uint32 ignore_count = 4;    // halt from hit ignore_count + 1 on
+  bool disabled = 5;          // set, but not halting (restored from a project)
 }
 
 message DebugControl {
@@ -3509,7 +4003,67 @@ message DebugControl {
     Empty step_out = 6;
     BreakpointPlace add_breakpoint = 7;   // attaches first when need be
     uint32 remove_breakpoint = 8;         // by its number
+    // CAPABILITY_DEBUG_HALT from here on.
+    Empty halt = 9;                       // stop at the next line of the firmware's own code
+    BreakpointPlace run_to = 10;          // a one-shot breakpoint there, then resume
+    WatchpointRequest add_watchpoint = 11;
+    uint32 remove_watchpoint = 12;        // by its number
+    BreakpointChange change_breakpoint = 13;
   }
+}
+
+message BreakpointChange {
+  uint32 number = 1;
+  optional string condition = 2;
+  optional uint32 ignore_count = 3;
+  optional bool enabled = 4;
+}
+
+message WatchpointRequest {
+  uint32 variable_id = 1;     // of ListVariables
+  WatchpointAccess access = 2;
+  optional double equals = 3; // halt only when the stored number becomes this
+}
+
+enum WatchpointAccess { WATCHPOINT_WRITE = 0; WATCHPOINT_READ = 1; WATCHPOINT_ACCESS = 2; }
+
+message WatchpointView {
+  uint32 number = 1;
+  uint32 variable_id = 2;
+  string path = 3;
+  WatchpointAccess access = 4;
+  optional double equals = 5;
+  uint32 hits = 6;
+  bool enabled = 7;
+  string text = 8;            // "app.state written, == 3"
+}
+
+// Why the firmware stands (RunState.halt, DebugView.halt).
+message HaltView {
+  HaltKind kind = 1;
+  string text = 2;            // "Breakpoint 2 at app.c:73 (hit 5)"
+  string short_text = 3;      // header chip: "BP 2", "WP app.state", "TRIG 1", "UNTIL 5 s"
+  CodePlace place = 4;        // where the firmware stands, when it stands at a line
+  uint32 breakpoint_number = 5;
+  uint32 watchpoint_number = 6;
+  uint32 trigger_id = 7;
+  uint64 at_us = 8;
+}
+
+enum HaltKind {
+  HALT_NONE = 0;          // running
+  HALT_REQUEST = 1;       // a client halted (ControlRun.hold, DebugControl.halt)
+  HALT_BREAKPOINT = 2;
+  HALT_WATCHPOINT = 3;
+  HALT_STEP = 4;          // a line step ended
+  HALT_LOOP_STEP = 5;     // RunControl.step_pass ended
+  HALT_RUN_TO = 6;
+  HALT_TRIGGER = 7;       // a SINGLE trigger fired
+  HALT_TIME_LIMIT = 8;    // run_for / run_until reached
+  HALT_IMAGE_BREAK = 9;
+  HALT_FAULT = 10;
+  HALT_HANG = 11;
+  HALT_BENCH = 12;        // another device of the bench stands
 }
 
 message DebugFrame {
@@ -3526,6 +4080,12 @@ message BreakpointView {
   uint32 line = 3;            // where the debugger put it
   bool resolved = 4;          // false: no code at that line
   uint32 hits = 5;
+  // CAPABILITY_DEBUG_HALT from here on.
+  string condition = 6;
+  uint32 ignore_count = 7;
+  bool enabled = 8;
+  string hits_text = 9;       // "5 hits · halts from the 11th"
+  string problem_text = 10;   // gdb refused the condition: "No symbol \"cnt\" in current context."
 }
 
 message DebugVariable {
@@ -3544,6 +4104,17 @@ message DebugView {
   repeated DebugFrame frames = 7;          // innermost first
   repeated DebugVariable variables = 8;    // of the frame it stands in
   string note = 9;            // why not available, or what was refused
+  // CAPABILITY_DEBUG_HALT from here on.
+  repeated WatchpointView watchpoints = 10;
+  uint32 watchpoint_slots = 11;      // what the host offers, 4 on x86-64; on a board its DWT comparators
+  string slots_text = 12;            // "2 of 4 hardware watchpoints set"
+  HaltView halt = 13;
+  // A board: the code comparators of its breakpoint unit (FPB), one kept
+  // for stepping; and the sentence the Breakpoints tab heads with:
+  // "3 of 5 hardware breakpoints set (1 kept for stepping)"
+  // (CAPABILITY_BOARD_DEBUGGER).
+  uint32 breakpoint_slots = 14;
+  string breakpoint_slots_text = 15;
 }
 
 // ---- Restart ----
@@ -3555,6 +4126,9 @@ message RestartRequest {
   // chooses (read again by a rebuild). A choice the server refuses leaves
   // the simulation running and says why in RestartView.refused_text.
   TimeModelChoice time_model = 2;
+  // Build counting lines, or not; absent: as the running build. A choice
+  // other than the running build always rebuilds (CAPABILITY_COUNTING_RESTART).
+  optional bool counting = 3;
 }
 
 message BuildDiagnostic {
@@ -3594,6 +4168,27 @@ message RestartView {
   string refused_parameter = 10;  // the parameter it is about; empty for the choice as a whole
   // While BUILDING with a model change pending: "Then restarts with time model bus_load."
   string pending_time_model_text = 11;
+  // CAPABILITY_COUNTING_RESTART from here on.
+  bool counting = 12;              // the running build counts lines
+  bool can_count = 13;
+  string count_unavailable = 14;   // "The counting build is not offered for CMake projects yet."
+  string pending_build_text = 15;  // while BUILDING: "Builds with line counts, then restarts."
+}
+
+// A power-cut sweep over the flash (DescribePowerCutSweep; Pro).
+message PowerCutSweepRequest {
+  uint64 every_bytes = 1;
+  FlashActivity during = 2;
+  uint64 off_for_us = 3;
+  uint64 total_bytes = 4;          // 0: the size of the flash the sweep covers, as the server chooses
+}
+
+message PowerCutSweepView {
+  string python_text = 1;          // a pytest test, ready to paste
+  uint64 total_bytes = 2;
+  uint32 points = 3;
+  string points_text = 4;          // "16 points, one every 4 kB of the 64 kB flash"
+  string note = 5;
 }
 
 // ---- Architecture ----
@@ -3778,6 +4373,22 @@ message CodePlace {
   string kind = 3;
   string what = 4;
 }
+
+// ---- From an event to its source line (CAPABILITY_CALL_SITES) ----
+
+message CodeLine { string path = 1; uint32 line = 2; }
+
+message CallSiteRequest { repeated uint64 call_sites = 1; string image = 100; }
+
+message CallSite {
+  uint64 call_site = 1;
+  string path = 2;
+  uint32 line = 3;
+  string function = 4;
+  string place_text = 5;     // "app.c:73 in led_toggle()"
+}
+
+message CallSiteList { repeated CallSite sites = 1; }
 
 message ArchitectureFinding {
   string key = 1;              // kind and subject, stable across edits
@@ -4647,6 +5258,17 @@ message InterruptSourceView {
   string state_text = 20;      // "idle", "pending", "running", "disabled"
   uint64 latency_mean_us = 21;
   uint64 duration_mean_us = 22;
+  // Step 1 (looper-srv#14): rate, period and host time, measured.
+  double rate_hz = 23;           // entries per second of simulated time, this life
+  string rate_text = 24;         // "1.00 kHz", "–" before the second entry
+  uint64 period_min_us = 25;     // between two entries, measured
+  uint64 period_max_us = 26;
+  string period_text = 27;       // "998 µs … 1.002 ms"
+  uint64 host_max_ns = 28;
+  string host_column_text = 29;  // "0.8 µs host" -- the word "host" always in it
+  // Step 2: the CPU load under the time model cycles (CAPABILITY_CYCLES).
+  uint32 load_permille = 30;
+  string load_text = 31;         // "3.2 % CPU"
 }
 
 // The global lock (PRIMASK) in this life.
@@ -4671,6 +5293,20 @@ message InterruptReport {
   string points_text = 3;      // "Interruption points: adapter calls, waits, the end of a pass"
   string note = 4;             // the time model, or why nothing is there
   bool installed = 5;          // the firmware called an interrupt role, so the counts are live
+  // The time model cycles (CAPABILITY_CYCLES); empty without it.
+  repeated ContextLoadView loads = 6;  // main, every ISR, every task; most load first
+  string load_window_text = 7;    // "over the last 1 s of simulated time"
+  bool target_time = 8;           // durations are target time (cycles); else waits only
+}
+
+// The CPU load of one context under the time model cycles; "idle" is the
+// time skipped by passes without effect.
+message ContextLoadView {
+  string context = 1;             // "main", "isr/TIM2", "task/blink", "idle"
+  string name = 2;
+  uint32 load_permille = 3;
+  string load_text = 4;
+  uint64 cycles = 5;
 }
 
 // ---- DMA (free; the guard is Pro) ----------------------------------------------
@@ -4808,6 +5444,9 @@ message ChainGroupRequest {
   string group_key = 1;
   string name = 2;           // unique among groups; the chain's name in Logic
   bool enabled = 3;
+  // This group is a physical part on the device (CAPABILITY_BOARD_PARTS).
+  bool part = 4;
+  string part_starter = 5;   // the starter it came from: "potentiometer"; empty when made by hand
 }
 
 // What an event block does. One of the settings, by its category.
@@ -4929,6 +5568,8 @@ message ChainAction {
     // Switch a group of the graph on or off at the event's microsecond
     // (CAPABILITY_GRAPH_GROUPS). Free.
     GroupSwitchAction group = 10;
+    // Sample a Sample & Hold whose mode is "event" (CAPABILITY_SIGNAL_FEEDBACK).
+    SampleAction sample = 11;
   }
 }
 
@@ -5184,6 +5825,8 @@ message ChainGroupView {
   // What its being off does: "4 blocks off · SPEED gives its fallback 0 rpm ·
   // 1 block left out in group Control"; empty while it is on.
   string off_text = 13;
+  bool part = 14;              // a physical part on the device (CAPABILITY_BOARD_PARTS)
+  string part_text = 15;       // "Pot · Potentiometer · unplugged"
 }
 
 message SequenceStateView {
@@ -5403,6 +6046,8 @@ message StarterView {
   // Why not, with its name first: "Mains with zero-cross needs an input
   // pin; this firmware has none the graph can drive."; empty when it is.
   string unavailable_text = 9;
+  bool part = 10;              // inserted as a part: one group with the flag (CAPABILITY_BOARD_PARTS)
+  string part_title = 11;      // "Potentiometer"
 }
 
 // What a starter needs to be inserted: pins and inputs to choose, models.
@@ -5713,6 +6358,34 @@ message BoardView {
   // "The firmware registers no pins, channels or buses yet. They appear
   // once the board code registers them."; empty once it does.
   string empty_text = 7;
+  // ---- Device page stage 2 (plans/device/stage-2.md) ----
+  string schematic_text = 8;     // "board.kicad_sch · rev B"; empty without [schematic] (K6)
+  repeated string images = 9;    // every image, for the chooser; empty for one (DS2)
+  repeated UnusedComponentView unused_components = 10;   // DS2
+  BoardSource source = 11;       // DS1
+  // "From the files: buses, pins and channels are known once the board
+  // code registers them in a simulation."; empty in a simulation (DS1).
+  string source_text = 12;
+}
+
+// Where the board's nodes come from (plans/device/stage-2.md, DS1).
+enum BoardSource {
+  BOARD_SOURCE_RUNTIME = 0;    // files and the runtime's inventory (a simulation)
+  BOARD_SOURCE_FILES = 1;      // the files only: looper.toml, component.toml, contract.toml
+}
+
+// What a part is made of (plans/device/stage-2.md, "one word part").
+enum PartOrigin {
+  PART_ORIGIN_NONE = 0;
+  PART_ORIGIN_GRAPH = 1;       // a group of the signal graph flagged as a part
+  PART_ORIGIN_SCHEMATIC = 2;   // an IC only the schematic has (S10)
+}
+
+// A component no device uses (DS2).
+message UnusedComponentView {
+  string component = 1;      // "flash"
+  string text = 2;           // "flash (spi_flash) is used by no device."
+  string toml_text = 3;      // a [[devices]] entry to copy, with its bus and inputs left to fill
 }
 
 message BoardNote {
@@ -5755,6 +6428,11 @@ message BoardNode {
     // (the traffic and its notes) BoardNodeState.frames_text; fault is set
     // while it cannot open.
     HOST = 10;
+    // A physical part: a group of the graph flagged as a part (part_origin
+    // GRAPH; key "part:<group_key>", title the group's name, subtitle
+    // "Potentiometer · model"), or an IC only the schematic has (SCHEMATIC)
+    // (CAPABILITY_BOARD_PARTS, CAPABILITY_SCHEMATIC).
+    PART = 11;
   }
   Kind kind = 2;
   // What it lies on: "mcu" for its pins, channels, buses, sources and DMA
@@ -5829,6 +6507,20 @@ message BoardNode {
   // node. An empty CAN rail's join_hint_text then also offers the breakout:
   // "Join CAN1 with another device, or break it out to the host."
   string breakout_text = 28;
+  // ---- Device page stage 2 (plans/device/stage-2.md) ----
+  string part_ref = 29;          // "U3" (K6)
+  string part_text = 30;         // "U3 · W25Q32"; empty without a schematic (K6)
+  string pin_number = 31;        // a port of the MCU: "14" (K6)
+  PartOrigin part_origin = 32;   // DS4, K6
+  string group_key = 33;         // PART of origin GRAPH: the group (DS4)
+  repeated string images = 34;   // the images that compile this device (DS2)
+  CodePlace definition_place = 35;   // where looper.toml or contract.toml declares it (DS2)
+  // A pin a chip registered (an expander's): the key of that chip's node;
+  // empty for the MCU's own. parent_key stays "mcu" for older windows
+  // (CAPABILITY_BOARD_WIRING, DS3).
+  string owner_key = 36;
+  bool outside_image = 37;       // not in the scope's image: drawn dimmed (DS2)
+  string outside_image_text = 38;    // "not in image boot" (DS2)
 }
 
 // A block or probe of the applied signal graph.
@@ -5866,6 +6558,15 @@ message BoardEdge {
     SOURCE_ON_PIN = 8;
     // PWM output → pin.
     PWM_ON_PIN = 9;
+    // part → input port, through its Input pin / Input block (CAPABILITY_BOARD_PARTS).
+    PART_DRIVES = 10;
+    // output port → part, through its Pin / Channel block (CAPABILITY_BOARD_PARTS).
+    PART_READS = 11;
+    // an IC of the schematic to an MCU pin, by its net (CAPABILITY_SCHEMATIC).
+    NET = 12;
+    // 13-19: kept free for plans/device/stage-2.md.
+    // from a pin to the PEER stub of a wire on the bench (CAPABILITY_BENCH_PINS).
+    PIN_TO_PEER = 20;
   }
   Kind kind = 3;
   string text = 4;
@@ -5873,6 +6574,37 @@ message BoardEdge {
   bool dashed = 5;
   // "store · spi_flash on SPI1, chip select 1"
   string hover_text = 6;
+  string net_name = 7;           // NET: "I2C1_SDA" (CAPABILITY_SCHEMATIC)
+}
+
+// ---- The schematic's findings (PRO_FEATURE_SCHEMATIC; plans/device/stage-2.md, K5) ----
+
+message SchematicFindingFilter {
+  bool hints = 1;                // include S10's hints
+}
+
+message SchematicFindingList {
+  // "board.kicad_sch · KiCad 9.0 · rev B · 42 parts, 118 nets"
+  string header_text = 1;
+  // "Pins from the files and the running board code"
+  string pins_source_text = 2;
+  repeated SchematicFinding findings = 3;
+  // Without [schematic]: "Name the board's schematic in looper.toml
+  // [schematic] project to check it against the firmware."
+  string empty_text = 4;
+  uint64 revision = 5;           // the BoardView revision it was made against
+}
+
+message SchematicFinding {
+  string key = 1;                // check and subject, stable: "S3:store:CS"
+  string check = 2;              // "S3"
+  string text = 3;               // "store: CS lies at PA3 in the schematic, looper.toml says PA4."
+  string part_ref = 4;
+  string pin_name = 5;
+  string net_name = 6;
+  string node_key = 7;           // the BoardNode it is about; empty for none
+  CodePlace definition_place = 8;
+  bool is_hint = 9;              // S10
 }
 
 // The board's live state, computed from what srv records. Only nodes and
@@ -5943,6 +6675,27 @@ message BoardEdgeState {
 message JoinCandidatesRequest {
   // This device's bus to join, by its runtime bus_id.
   uint32 bus_id = 1;
+  // ---- Bench stage 2 (plans/link/stage-2.md) ----
+  JoinKind kind = 2;               // CAN when unset; the kind of bus_id decides, a mismatch is refused
+  uint32 uart_port = 3;            // UART: this device's port on bus_id
+  uint32 pin_id = 4;               // PIN: this device's pin
+  uint64 delay_us = 5;             // PIN: the delay the dialog shows; speed_text follows it
+}
+
+// What a join joins (plans/link/stage-2.md).
+enum JoinKind {
+  JOIN_KIND_CAN = 0;     // stage 1: a CAN bus shared by every member of the join
+  JOIN_KIND_UART = 1;    // one UART port of two devices, TX to RX both ways (CAPABILITY_BENCH_UART)
+  JOIN_KIND_PIN = 2;     // one output pin to one input pin, after a declared delay (CAPABILITY_BENCH_PINS)
+}
+
+// A pin of a peer a wire could end at (CAPABILITY_BENCH_PINS).
+message JoinPinChoice {
+  uint32 pin_id = 1;
+  string label = 2;          // "IGN"
+  bool is_input = 3;
+  bool preselected = 4;      // the same label, else the first input
+  string reason_text = 5;    // why not: "an output: a wire ends at an input", "driven by the signal graph"
 }
 
 // What the Join dialog shows: the server decides, the window shows.
@@ -5952,6 +6705,7 @@ message JoinCandidates {
   // Every other server on this PC the registry lists, simulations first,
   // joinable or not.
   repeated JoinCandidate candidates = 2;
+  string speed_text = 3;             // what the delay costs, before the click; empty when nothing (L2-3)
 }
 
 message JoinCandidate {
@@ -5970,6 +6724,8 @@ message JoinCandidate {
   // What joining does, before the click: "The two devices share one clock
   // from then on: holding one holds both. thermostat leads the bench."
   string joining_text = 8;
+  string bench_name = 9;   // the bench it is on; empty when alone. joinable stays the server's word (L2-4)
+  repeated JoinPinChoice pins = 10;  // PIN: the peer's pins that fit, inputs for an output and outputs for an input (L2-3)
 }
 
 message JoinBusChoice {
@@ -5983,12 +6739,105 @@ message JoinBusChoice {
   // runs at 250 kbit/s, thermostat's at 500 kbit/s. Neither will understand
   // the other."
   string mismatch_text = 6;
+  uint32 uart_port = 7;            // UART: the peer's port (L2-2)
+  string format_text = 8;          // "UART1 · 115200 baud"; bitrate (4) carries the baud for UART
 }
 
 message JoinRequest {
   uint32 bus_id = 1;              // this device's bus
   string peer_instance_id = 2;    // a JoinCandidate's instance_id
   uint32 peer_bus_id = 3;         // one of its JoinBusChoice
+  // ---- Bench stage 2 (plans/link/stage-2.md) ----
+  JoinKind kind = 4;
+  uint32 uart_port = 5;
+  uint32 peer_uart_port = 6;
+  uint32 pin_id = 7;
+  uint32 peer_pin_id = 8;
+  uint64 delay_us = 9;
+}
+
+// How the bench keeps its devices in step (CAPABILITY_BENCH_LOOSE).
+enum BenchMode {
+  BENCH_MODE_EXACT = 0;
+  BENCH_MODE_LOOSE = 1;
+}
+
+// A change of the bench (ChangeBench).
+message BenchChange {
+  BenchMode mode = 1;            // L2-6
+  uint64 loose_quantum_us = 2;   // L2-6
+  string join = 3;               // a join or wire, by name
+  uint64 delay_us = 4;           // a wire's new delay
+  bool remove = 5;               // remove the join or wire `join`; the bench restarts
+}
+
+// A pin wire between two devices of the bench (CAPABILITY_BENCH_PINS).
+message BenchPinWire {
+  string join = 1;               // its name in the bench file
+  string from_device = 2;
+  uint32 from_pin_id = 3;
+  string from_pin = 4;           // "HEAT"
+  string to_device = 5;
+  uint32 to_pin_id = 6;
+  string to_pin = 7;             // "IGN"
+  uint64 delay_us = 8;
+  string delay_text = 9;         // "+50 µs"
+  bool outgoing = 10;            // from this device
+  string level_text = 11;        // "high"
+  uint64 edges = 12;
+  string text = 13;              // "HEAT → gateway · IGN · +50 µs"
+  string hover_text = 14;        // "thermostat's HEAT drives gateway's IGN 50 µs later · 212 edges · last 4 ms ago"
+}
+
+// The Bench page (CAPABILITY_BENCH_PAGE).
+message BenchBoardView {
+  uint64 revision = 1;           // moves when a card, a rail or a wire changes
+  string title = 2;              // "BENCH · 3 devices · one clock · paced ×1"
+  string now_text = 3;           // "4.214 s"
+  repeated BenchCard cards = 4;  // the leader first, then in bench order
+  repeated BenchRail rails = 5;
+  repeated BenchPinWire wires = 6;
+  string empty_text = 7;         // "This device is on no bench. Join a bus from the Device page to start one."
+}
+
+message BenchCard {
+  string device = 1;
+  string mcu = 2;
+  uint32 index = 3;
+  bool this_device = 4;
+  bool leader = 5;
+  string where_text = 6;         // "this window", "own window", "this PC"
+  uint32 windows = 7;
+  string state_text = 8;         // as BenchDevice.state_text
+  bool fault = 9;
+  string cost_text = 10;         // "waits 38 %" -- quiet, at the card
+  string hover_text = 11;
+  repeated BenchCardPort ports = 12;  // only ports that are joined or wired, and the device's pins its card shows
+}
+
+message BenchCardPort {
+  string key = 1;                // the node key of that device's BoardView: "pin:12", "bus:3"
+  string label = 2;              // "HEAT", "CAN1", "UART2"
+  bool is_input = 3;
+  string level_text = 4;         // "high"; empty for a bus
+  bool joined = 5;
+}
+
+message BenchRail {
+  string join = 1;
+  JoinKind kind = 2;
+  string title = 3;              // "CAN1 · 500 kbit/s", "CONSOLE · UART2 ⇄ UART1 · 115200"
+  repeated BenchTap taps = 4;
+  string traffic_text = 5;       // "1 240 frames · last 18 → 19 · 4 ms ago"
+  string hover_text = 6;
+}
+
+message BenchTap {
+  string device = 1;
+  string port_key = 2;           // its BenchCardPort.key
+  string text = 3;               // "928 frames"
+  bool host = 4;                 // a breakout's tap (L2-9): "⇱ socketcand :29536 via thermostat"
+  string hover_text = 5;
 }
 
 enum BenchPhase {
@@ -6031,6 +6880,16 @@ message BenchState {
   repeated BenchMark marks = 13;
   // The bench file the devices run from.
   string file_path = 14;
+  // ---- Bench stage 2 (plans/link/stage-2.md) ----
+  BenchMode mode = 15;           // CAPABILITY_BENCH_LOOSE
+  uint64 quantum_us = 16;        // the quantum in force: exact the shortest lookahead, loose the declared one
+  // "exact · in step every 92 µs (shortest frame on CAN1)",
+  // "loose · every 1 ms · frames and edges up to 1 ms late"
+  string mode_text = 17;
+  // "×4.2 real time · 3 devices · barriers every 310 µs on average"; empty
+  // while the bench is held or has run less than a second (L2-1).
+  string speed_text = 18;
+  repeated BenchPinWire wires = 19;  // CAPABILITY_BENCH_PINS
 }
 
 message BenchDevice {
@@ -6060,6 +6919,8 @@ message BenchDevice {
   // "own window ↗" while above 0, "Open a window on it" at 0. For this device
   // the windows attached to this server, the asking one among them.
   uint32 windows = 13;
+  // "needs 0.4 s of real time per simulated second"; empty while unknown (L2-1).
+  string cost_text = 14;
 }
 
 message JoinedBus {
@@ -6073,6 +6934,12 @@ message JoinedBus {
   uint64 frames = 6;
   // "CAN1 ⇄ gateway · CAN1 · 500 kbit/s · 1 240 frames"
   string text = 7;
+  // ---- Bench stage 2 (plans/link/stage-2.md) ----
+  JoinKind kind = 8;             // CAPABILITY_BENCH_UART
+  uint32 uart_port = 9;
+  uint64 late_frames = 10;       // CAPABILITY_BENCH_LOOSE
+  string late_text = 11;         // "84 frames late, at most 912 µs"
+  string host_text = 12;         // "⇱ socketcand :29536 via thermostat · 1 client" (CAPABILITY_BENCH_BREAKOUTS)
 }
 
 // Another device's reset, at its simulated time.
@@ -6104,6 +6971,15 @@ enum BreakoutKind {
   // A transport the board code gave (looper_tcp_uart, ...): listed with
   // origin BOARD_CODE, never opened or closed by a client.
   BREAKOUT_KIND_TRANSPORT = 5;
+  // Linux: an existing SocketCAN interface, port = "vcan0"; a real adapter
+  // ("can0") is Pro, PRO_FEATURE_BREAKOUT_REAL_PORT (plans/link/stage-2.md, L2-8).
+  BREAKOUT_KIND_SOCKETCAN = 6;
+}
+
+// What a breakout speaks on the host side (plans/link/stage-2.md, L2-7).
+enum BreakoutProtocol {
+  BREAKOUT_PROTOCOL_RAW = 0;     // UART bytes as they are; socketcand and SocketCAN speak their own
+  BREAKOUT_PROTOCOL_SLCAN = 1;   // CAN as Lawicel ASCII over a COM pair, a pty or TCP
 }
 
 // What happens when the host sends faster than the firmware reads.
@@ -6187,11 +7063,13 @@ message BreakoutKindOption {
   // TCP and socketcand: the number a port 0 asks for ("Any free" for TCP,
   // 29536 for socketcand), as a text; empty for the others.
   string number_text = 10;
+  repeated BreakoutProtocol protocols = 11;   // L2-7
+  BreakoutProtocol preselected_protocol = 12;
 }
 
 // A COM port of this computer, or a pty looper made.
 message HostPort {
-  BreakoutKind kind = 1;          // COM or PTY
+  BreakoutKind kind = 1;          // COM, PTY or SOCKETCAN (an interface, L2-8)
   string name = 2;                // "COM5", "/dev/pts/4"
   // The other end of its pair, "COM6"; empty for a real port and a pty.
   string partner = 3;
@@ -6218,6 +7096,7 @@ message BreakoutRequest {
   string link = 7;                // pty: the link, empty for the default
   BreakoutOverflow overflow = 8;
   When when = 9;
+  BreakoutProtocol protocol = 10;     // CAN over com/pty/tcp needs SLCAN; UART only RAW (L2-7)
 }
 
 message CloseBreakoutRequest {
@@ -6315,6 +7194,9 @@ message BreakoutView {
   string link = 31;
   // Simulated time it opened at; 0 while it never opened.
   uint64 opened_at_us = 32;
+  BreakoutProtocol protocol = 33;     // L2-7
+  bool listen_only = 34;              // the tool opened the channel listen-only (L2-7)
+  string hosting_device = 35;         // the device whose server holds it; empty off a bench (L2-9)
 }
 
 // Something at a breakout, at the simulated time of the boundary that saw
@@ -6337,6 +7219,8 @@ message BreakoutEvent {
     DROPPED_IN = 7;
     // count units the host did not take since the last such event.
     NOT_TAKEN_OUT = 8;
+    // A tool set a bitrate or listen-only; text says it (L2-7).
+    LINE_SETTINGS = 9;
   }
   Kind kind = 2;
   uint32 bus_id = 3;

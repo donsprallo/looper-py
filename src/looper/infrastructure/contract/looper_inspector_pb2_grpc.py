@@ -64,6 +64,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ClearRequest.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
                 _registered_method=True)
+        self.ResolveCallSites = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ResolveCallSites',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CallSiteRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CallSiteList.FromString,
+                _registered_method=True)
         self.ObserveSimulation = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/ObserveSimulation',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
@@ -134,6 +139,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.MemoryView.FromString,
                 _registered_method=True)
+        self.ObserveFootprint = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveFootprint',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FootprintView.FromString,
+                _registered_method=True)
         self.ListModels = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/ListModels',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
@@ -188,6 +198,11 @@ class InspectorStub:
                 '/looper.inspector.v3.Inspector/WriteVariable',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.VariableWrite.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
+                _registered_method=True)
+        self.FormatWatch = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/FormatWatch',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.WatchFormatChoice.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.WatchStarted.FromString,
                 _registered_method=True)
         self.SendBusMessage = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/SendBusMessage',
@@ -424,6 +439,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.OtpBurn.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
                 _registered_method=True)
+        self.DescribePowerCutSweep = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/DescribePowerCutSweep',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PowerCutSweepRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PowerCutSweepView.FromString,
+                _registered_method=True)
         self.ObserveInterrupts = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/ObserveInterrupts',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
@@ -489,6 +509,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BoardState.FromString,
                 _registered_method=True)
+        self.ObserveSchematicFindings = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveSchematicFindings',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingFilter.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingList.FromString,
+                _registered_method=True)
         self.DescribeJoinCandidates = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/DescribeJoinCandidates',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.JoinCandidatesRequest.SerializeToString,
@@ -508,6 +533,16 @@ class InspectorStub:
                 '/looper.inspector.v3.Inspector/ObserveBench',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchState.FromString,
+                _registered_method=True)
+        self.ChangeBench = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ChangeBench',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchChange.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchState.FromString,
+                _registered_method=True)
+        self.ObserveBenchBoard = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveBenchBoard',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchBoardView.FromString,
                 _registered_method=True)
         self.DescribeBreakoutKinds = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/DescribeBreakoutKinds',
@@ -639,6 +674,26 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.TargetView.FromString,
                 _registered_method=True)
+        self.DescribeRegisters = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/DescribeRegisters',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterMap.FromString,
+                _registered_method=True)
+        self.ReadRegisters = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ReadRegisters',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterRead.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterValues.FromString,
+                _registered_method=True)
+        self.ObserveRtt = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveRtt',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RttView.FromString,
+                _registered_method=True)
+        self.WriteRtt = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/WriteRtt',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RttWrite.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
+                _registered_method=True)
         self.Pair = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/Pair',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PairRequest.SerializeToString,
@@ -687,6 +742,15 @@ class InspectorServicer:
 
     def ClearRecordings(self, request, context):
         """Discard what was recorded, for every client. Starts a new epoch.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ResolveCallSites(self, request, context):
+        """The lines of call sites the stream carries (PinChange, Exchange and
+        Call .call_site): an address in the stream, its text on request
+        (CAPABILITY_CALL_SITES; contract wave W2-C1).
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -785,6 +849,15 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ObserveFootprint(self, request, context):
+        """The firmware's size on the target, from the cross ELF ([target] elf)
+        and its map: regions, sections, files and symbols (CAPABILITY_FOOTPRINT;
+        contract wave W2-A2).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def ListModels(self, request, context):
         """The models the project offers the signal graph, read afresh, with why
         any of them cannot be used.
@@ -860,6 +933,14 @@ class InspectorServicer:
 
     def WriteVariable(self, request, context):
         """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def FormatWatch(self, request, context):
+        """Show a watch in another number format: display_value follows it
+        (CAPABILITY_WATCH_FORMAT; contract wave W2-A1).
+        """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -1232,6 +1313,14 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def DescribePowerCutSweep(self, request, context):
+        """A power-cut sweep as a pytest test, ready to paste (Pro,
+        PRO_FEATURE_BOOTLOADER; contract wave W2-B1).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def ObserveInterrupts(self, request, context):
         """---- Interrupts (CAPABILITY_INTERRUPTS; free) ----
         An ISR runs at the firmware's interruption points: an adapter call, a
@@ -1367,6 +1456,14 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ObserveSchematicFindings(self, request, context):
+        """The schematic checked against the firmware's files ([schematic]); Pro,
+        PRO_FEATURE_SCHEMATIC (plans/device/stage-2.md, K5).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def DescribeJoinCandidates(self, request, context):
         """---- A bench: devices on this PC with joined buses (CAPABILITY_BENCH; Pro) ----
         Two or more simulations on this PC whose CAN buses are joined form a
@@ -1415,6 +1512,23 @@ class InspectorServicer:
         """The bench as this server sees it: its devices with their state and
         simulated time, the joined buses with their frames, the resets of the
         other devices as marks, and a revision with what changed.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ChangeBench(self, request, context):
+        """Change the bench: its mode (loose or exact), a wire's delay, or remove
+        a join or wire (CAPABILITY_BENCH_PAGE, CAPABILITY_BENCH_LOOSE;
+        plans/link/stage-2.md, L2-5 and L2-6).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ObserveBenchBoard(self, request, context):
+        """Every device of the bench as cards, its rails and wires: the Bench page
+        (CAPABILITY_BENCH_PAGE; L2-5).
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -1657,6 +1771,35 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def DescribeRegisters(self, request, context):
+        """The chip's peripheral registers from its SVD file ([target] svd); read
+        only, never written (CAPABILITY_PERIPHERAL_REGISTERS;
+        plans/board-debugging.md, BD4).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ReadRegisters(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ObserveRtt(self, request, context):
+        """The firmware's RTT control block and its channels; the bytes come in
+        the stream as RttEvent (CAPABILITY_RTT; BD5).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def WriteRtt(self, request, context):
+        """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def Pair(self, request, context):
         """---- Server ----
         Trade a pairing code for a token. Only over TLS, on a server that
@@ -1699,6 +1842,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.ClearRecordings,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ClearRequest.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.SerializeToString,
+            ),
+            'ResolveCallSites': grpc.unary_unary_rpc_method_handler(
+                    servicer.ResolveCallSites,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CallSiteRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CallSiteList.SerializeToString,
             ),
             'ObserveSimulation': grpc.unary_unary_rpc_method_handler(
                     servicer.ObserveSimulation,
@@ -1770,6 +1918,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.MemoryView.SerializeToString,
             ),
+            'ObserveFootprint': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveFootprint,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FootprintView.SerializeToString,
+            ),
             'ListModels': grpc.unary_unary_rpc_method_handler(
                     servicer.ListModels,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
@@ -1824,6 +1977,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.WriteVariable,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.VariableWrite.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.SerializeToString,
+            ),
+            'FormatWatch': grpc.unary_unary_rpc_method_handler(
+                    servicer.FormatWatch,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.WatchFormatChoice.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.WatchStarted.SerializeToString,
             ),
             'SendBusMessage': grpc.unary_unary_rpc_method_handler(
                     servicer.SendBusMessage,
@@ -2060,6 +2218,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.OtpBurn.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.SerializeToString,
             ),
+            'DescribePowerCutSweep': grpc.unary_unary_rpc_method_handler(
+                    servicer.DescribePowerCutSweep,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PowerCutSweepRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PowerCutSweepView.SerializeToString,
+            ),
             'ObserveInterrupts': grpc.unary_unary_rpc_method_handler(
                     servicer.ObserveInterrupts,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.FromString,
@@ -2125,6 +2288,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BoardState.SerializeToString,
             ),
+            'ObserveSchematicFindings': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveSchematicFindings,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingFilter.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingList.SerializeToString,
+            ),
             'DescribeJoinCandidates': grpc.unary_unary_rpc_method_handler(
                     servicer.DescribeJoinCandidates,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.JoinCandidatesRequest.FromString,
@@ -2144,6 +2312,16 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.ObserveBench,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchState.SerializeToString,
+            ),
+            'ChangeBench': grpc.unary_unary_rpc_method_handler(
+                    servicer.ChangeBench,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchChange.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchState.SerializeToString,
+            ),
+            'ObserveBenchBoard': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveBenchBoard,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchBoardView.SerializeToString,
             ),
             'DescribeBreakoutKinds': grpc.unary_unary_rpc_method_handler(
                     servicer.DescribeBreakoutKinds,
@@ -2274,6 +2452,26 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.ObserveTarget,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.TargetView.SerializeToString,
+            ),
+            'DescribeRegisters': grpc.unary_unary_rpc_method_handler(
+                    servicer.DescribeRegisters,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterMap.SerializeToString,
+            ),
+            'ReadRegisters': grpc.unary_unary_rpc_method_handler(
+                    servicer.ReadRegisters,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterRead.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterValues.SerializeToString,
+            ),
+            'ObserveRtt': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveRtt,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RttView.SerializeToString,
+            ),
+            'WriteRtt': grpc.unary_unary_rpc_method_handler(
+                    servicer.WriteRtt,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RttWrite.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.SerializeToString,
             ),
             'Pair': grpc.unary_unary_rpc_method_handler(
                     servicer.Pair,
@@ -2443,6 +2641,33 @@ class Inspector:
             '/looper.inspector.v3.Inspector/ClearRecordings',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ClearRequest.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ResolveCallSites(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ResolveCallSites',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CallSiteRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CallSiteList.FromString,
             options,
             channel_credentials,
             insecure,
@@ -2832,6 +3057,33 @@ class Inspector:
             _registered_method=True)
 
     @staticmethod
+    def ObserveFootprint(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveFootprint',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FootprintView.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
     def ListModels(request,
             target,
             options=(),
@@ -3118,6 +3370,33 @@ class Inspector:
             '/looper.inspector.v3.Inspector/WriteVariable',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.VariableWrite.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def FormatWatch(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/FormatWatch',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.WatchFormatChoice.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.WatchStarted.FromString,
             options,
             channel_credentials,
             insecure,
@@ -4398,6 +4677,33 @@ class Inspector:
             _registered_method=True)
 
     @staticmethod
+    def DescribePowerCutSweep(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/DescribePowerCutSweep',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PowerCutSweepRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PowerCutSweepView.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
     def ObserveInterrupts(request,
             target,
             options=(),
@@ -4749,6 +5055,33 @@ class Inspector:
             _registered_method=True)
 
     @staticmethod
+    def ObserveSchematicFindings(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveSchematicFindings',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingFilter.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingList.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
     def DescribeJoinCandidates(request,
             target,
             options=(),
@@ -4846,6 +5179,60 @@ class Inspector:
             '/looper.inspector.v3.Inspector/ObserveBench',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchState.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ChangeBench(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ChangeBench',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchChange.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchState.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ObserveBenchBoard(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveBenchBoard',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BenchBoardView.FromString,
             options,
             channel_credentials,
             insecure,
@@ -5548,6 +5935,114 @@ class Inspector:
             '/looper.inspector.v3.Inspector/ObserveTarget',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.TargetView.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DescribeRegisters(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/DescribeRegisters',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterMap.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ReadRegisters(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ReadRegisters',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterRead.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterValues.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ObserveRtt(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveRtt',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RttView.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def WriteRtt(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/WriteRtt',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RttWrite.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
             options,
             channel_credentials,
             insecure,
