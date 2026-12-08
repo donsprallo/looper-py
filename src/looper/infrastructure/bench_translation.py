@@ -11,6 +11,7 @@ from looper.domain.model.bench import (
     JoinCandidate,
     JoinCandidates,
     JoinedBus,
+    JoinKind,
 )
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 
@@ -72,7 +73,14 @@ def joined_bus_of(bus: contract.JoinedBus) -> JoinedBus:
         bitrate=bus.bitrate,
         frames=bus.frames,
         text=bus.text,
+        kind=join_kind_of(bus.kind),
+        uart_port=bus.uart_port,
     )
+
+
+def join_kind_of(kind: int) -> JoinKind:
+    """``JOIN_KIND_UART`` as `JoinKind.UART`."""
+    return JoinKind(contract.JoinKind.Name(kind).removeprefix("JOIN_KIND_").lower())
 
 
 def join_candidates_of(listing: contract.JoinCandidates) -> JoinCandidates:
@@ -106,4 +114,6 @@ def choice_of(bus: contract.JoinBusChoice) -> JoinBusChoice:
         bitrate=bus.bitrate,
         preselected=bus.preselected,
         mismatch_text=bus.mismatch_text,
+        uart_port=bus.uart_port,
+        format_text=bus.format_text,
     )

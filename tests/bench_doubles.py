@@ -12,6 +12,7 @@ from looper.domain.model.bench import (
     JoinBusChoice,
     JoinCandidate,
     JoinCandidates,
+    JoinPorts,
 )
 
 FREE = "Bench is part of looper Pro - this is the free download."
@@ -46,6 +47,7 @@ class ScriptedBench:
         self.looks_until_done = 2
         self.bench_failure = ""
         self.joins: list[tuple[int, str, int]] = []
+        self.asked_ports: list[JoinPorts] = []
         self._target: BenchState | None = None
 
     def read_bench(self) -> BenchState:
@@ -56,13 +58,17 @@ class ScriptedBench:
                 self.bench, self._target = self._target, None
         return self.bench
 
-    def read_join_candidates(self, bus_id: int) -> JoinCandidates:
+    def read_join_candidates(self, bus_id: int, ports: JoinPorts) -> JoinCandidates:
         self._refuse_bench_if_asked()
+        self.asked_ports.append(ports)
         return JoinCandidates(title=f"Join bus {bus_id}", candidates=(GATEWAY,))
 
-    def join_bus(self, bus_id: int, peer_instance_id: str, peer_bus_id: int) -> BenchState:
+    def join_bus(
+        self, bus_id: int, peer_instance_id: str, peer_bus_id: int, ports: JoinPorts
+    ) -> BenchState:
         self._refuse_bench_if_asked()
         self.joins.append((bus_id, peer_instance_id, peer_bus_id))
+        self.asked_ports.append(ports)
         return self._under_way(BenchPhase.JOINING, ON_BENCH)
 
     def leave_bench(self) -> BenchState:

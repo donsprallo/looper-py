@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from looper.domain.model.bench import BenchState, JoinCandidates
+from looper.domain.model.bench import BenchState, JoinCandidates, JoinPorts
 
 
 class BenchInspector(ABC):
@@ -25,16 +25,22 @@ class BenchInspector(ABC):
         """
 
     @abstractmethod
-    def read_join_candidates(self, bus_id: int) -> JoinCandidates:
+    def read_join_candidates(self, bus_id: int, ports: JoinPorts) -> JoinCandidates:
         """The other servers on this PC this device's bus could be joined with.
+
+        `ports` says the bus's kind and, on a UART, this device's port.
 
         Raises:
             SimulationRefusedError: If the server answers no bench here.
         """
 
     @abstractmethod
-    def join_bus(self, bus_id: int, peer_instance_id: str, peer_bus_id: int) -> BenchState:
+    def join_bus(
+        self, bus_id: int, peer_instance_id: str, peer_bus_id: int, ports: JoinPorts
+    ) -> BenchState:
         """Join this device's bus with another server's; answers at once with phase JOINING.
+
+        `ports` says the bus's kind and, on a UART, both ports.
 
         Raises:
             SimulationRefusedError: If the join cannot be carried out; the

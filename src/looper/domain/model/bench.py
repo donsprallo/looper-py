@@ -1,4 +1,4 @@
-"""A bench: devices on this PC whose CAN buses are joined, on one clock (Pro).
+"""A bench: devices on this PC whose CAN buses and UART ports are joined, on one clock (Pro).
 
 Each device keeps its own server; the bench host runs them in lockstep and
 plays the bus between them. What a bench is, who leads it and what each
@@ -11,6 +11,32 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+
+
+class JoinKind(StrEnum):
+    """What a join joins: the kind of the bus it starts from decides."""
+
+    #: A CAN bus shared by every member of the join.
+    CAN = "can"
+    #: One UART port of two devices, TX to RX both ways.
+    UART = "uart"
+    #: One output pin to one input pin, after a declared delay.
+    PIN = "pin"
+
+
+@dataclass(frozen=True)
+class JoinPorts:
+    """What a join asks besides the buses: its kind, and on a UART the two ports.
+
+    Attributes:
+        kind: CAN or UART; the kind of this device's bus.
+        uart_port: This device's port on its UART.
+        peer_uart_port: The other device's port on its UART.
+    """
+
+    kind: JoinKind = JoinKind.CAN
+    uart_port: int = 0
+    peer_uart_port: int = 0
 
 
 class BenchPhase(StrEnum):
@@ -80,7 +106,10 @@ class JoinedBus:
         peers_text: The other ends, ``gateway · CAN1``.
         bitrate: Bits per second.
         frames: Every frame this device recorded on it, its own and the others'.
-        text: ``CAN1 ⇄ gateway · CAN1 · 500 kbit/s · 1 240 frames``.
+        text: ``CAN1 ⇄ gateway · CAN1 · 500 kbit/s · 1 240 frames``; a UART's
+            ``UART2 ⇄ gateway · UART1 · 115 200 baud · 3 messages``.
+        kind: Whether it is a CAN bus or a UART port joined with another's.
+        uart_port: A UART's port on this device's bus.
     """
 
     bus_id: int
@@ -90,6 +119,8 @@ class JoinedBus:
     bitrate: int = 0
     frames: int = 0
     text: str = ""
+    kind: JoinKind = JoinKind.CAN
+    uart_port: int = 0
 
 
 @dataclass(frozen=True)
@@ -193,6 +224,8 @@ class JoinBusChoice:
         bitrate: Bits per second; 0 while its firmware has set none.
         preselected: The one that fits: the same label, else the same bit rate.
         mismatch_text: A bit-rate mismatch in a sentence; it does not block.
+        uart_port: A UART's port on the other device.
+        format_text: A UART's ``UART1 · 115 200 baud``; empty for CAN.
     """
 
     bus_id: int
@@ -201,6 +234,8 @@ class JoinBusChoice:
     bitrate: int = 0
     preselected: bool = False
     mismatch_text: str = ""
+    uart_port: int = 0
+    format_text: str = ""
 
 
 @dataclass(frozen=True)

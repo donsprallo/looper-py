@@ -18,9 +18,11 @@ from looper import (
     Simulation,
     SimulationRefusedError,
 )
+from looper.domain.model.bench import JoinKind, JoinPorts
 
 CAN1 = Bus(bus_id=1, kind="can", name="CAN1", accepts_messages=True)
 CAN2 = Bus(bus_id=2, kind="can", name="CAN2", accepts_messages=True)
+UART2 = Bus(bus_id=3, kind="uart", name="UART2", accepts_messages=True)
 
 
 def a_frame(event_seq: int, address: int, bus_id: int = 1, sender: str = "") -> Exchange:
@@ -44,7 +46,7 @@ def a_frame(event_seq: int, address: int, bus_id: int = 1, sender: str = "") -> 
 
 def a_device() -> tuple[ScriptedInspector, Simulation]:
     inspector = ScriptedInspector()
-    inspector.buses = (CAN1, CAN2)
+    inspector.buses = (CAN1, CAN2, UART2)
     return inspector, Simulation(inspector)
 
 
@@ -126,6 +128,27 @@ def test_joining_takes_the_peer_s_bus_by_its_label() -> None:
     assert inspector.joins == [(2, "gw-1", 7)]
 
 
+def test_a_uart_is_joined_as_a_uart_with_its_port_and_the_peer_s() -> None:
+    inspector, simulation = a_device()
+
+    peer = simulation.join_candidates("UART2", uart_port=1).running("gateway")
+    simulation.join_bus("UART2", peer, uart_port=1)
+
+    assert inspector.asked_ports == [
+        JoinPorts(JoinKind.UART, 1),
+        JoinPorts(JoinKind.UART, 1, 0),
+    ]
+    assert inspector.joins == [(3, "gw-1", 5)]
+
+
+def test_a_can_bus_is_joined_as_can() -> None:
+    inspector, simulation = a_device()
+
+    simulation.join_bus("CAN1", simulation.join_candidates("CAN1").running("gateway"))
+
+    assert inspector.asked_ports == [JoinPorts(), JoinPorts()]
+
+
 def test_a_join_that_did_not_go_through_is_a_refusal_with_the_server_s_sentence() -> None:
     inspector, simulation = a_device()
     inspector.bench_failure = "gateway has no CAN bus CAN1."
@@ -183,6 +206,6 @@ def test_a_bus_the_firmware_lacks_is_a_refusal_that_names_those_it_has() -> None
 
 def test_the_other_device_of_a_join_is_waited_for_until_it_is_on_the_bench() -> None:
     inspector, simulation = a_device()
-    inspector.join_bus(1, "gw-1", 5)
+    inspector.join_bus(1, "gw-1", 5, JoinPorts())
 
     assert simulation.wait_for_bench().phase is BenchPhase.ON_BENCH

@@ -14,7 +14,7 @@ from functools import partial
 from typing import Any
 
 from looper.application.bench_port import BenchInspector
-from looper.domain.model.bench import BenchState, JoinCandidates
+from looper.domain.model.bench import BenchState, JoinCandidates, JoinKind, JoinPorts
 from looper.infrastructure import bench_translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
@@ -40,20 +40,34 @@ class GrpcBenchCalls(BenchInspector):
         observe = partial(self._stub.ObserveBench, timeout=READ_TIMEOUT_SECONDS)
         return bench_translation.bench_state_of(self._call(observe, EMPTY))
 
-    def read_join_candidates(self, bus_id: int) -> JoinCandidates:
+    def read_join_candidates(self, bus_id: int, ports: JoinPorts) -> JoinCandidates:
         """The other servers on this PC, joinable or not."""
-        request = contract.JoinCandidatesRequest(bus_id=bus_id)
+        request = contract.JoinCandidatesRequest(
+            bus_id=bus_id, kind=_kind_of(ports.kind), uart_port=ports.uart_port
+        )
         describe = partial(self._stub.DescribeJoinCandidates, timeout=READ_TIMEOUT_SECONDS)
         listing = self._call(describe, request)
         return bench_translation.join_candidates_of(listing)
 
-    def join_bus(self, bus_id: int, peer_instance_id: str, peer_bus_id: int) -> BenchState:
+    def join_bus(
+        self, bus_id: int, peer_instance_id: str, peer_bus_id: int, ports: JoinPorts
+    ) -> BenchState:
         """Ask for the join; the server answers before both restart."""
         request = contract.JoinRequest(
-            bus_id=bus_id, peer_instance_id=peer_instance_id, peer_bus_id=peer_bus_id
+            bus_id=bus_id,
+            peer_instance_id=peer_instance_id,
+            peer_bus_id=peer_bus_id,
+            kind=_kind_of(ports.kind),
+            uart_port=ports.uart_port,
+            peer_uart_port=ports.peer_uart_port,
         )
         return bench_translation.bench_state_of(self._call(self._stub.JoinBus, request))
 
     def leave_bench(self) -> BenchState:
         """Ask to leave; the server answers before the devices restart alone."""
         return bench_translation.bench_state_of(self._call(self._stub.LeaveBench, EMPTY))
+
+
+def _kind_of(kind: JoinKind) -> str:
+    """`JoinKind.UART` as ``JOIN_KIND_UART``, the name protobuf takes for the enum's value."""
+    return f"JOIN_KIND_{kind.name}"

@@ -6413,7 +6413,9 @@ message BoardNode {
     DMA = 7;
     PWM = 8;
     // Another device of the bench on a joined bus (CAPABILITY_BENCH), drawn
-    // as a dashed card at the end of the rail: key "peer:gateway",
+    // as a dashed card at the end of the rail: key "peer:gateway" (on a
+    // joined UART "peer:gateway@UART2", CAPABILITY_BENCH_UART: a device on
+    // two joins has a node on each; the name ends at '@'),
     // parent_key the bus's key, title "gateway · STM32G474", subtitle
     // "this PC", hover_text "gateway · STM32G474 on this PC · CAN1 at 500
     // kbit/s". Its tap is a BoardEdge ON_BUS with the text "⇄ gateway"; its
