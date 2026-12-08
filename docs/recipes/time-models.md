@@ -74,6 +74,27 @@ tolerance that holds on both, as above. Where it is about the resolution at whic
 the firmware sees time (a wait of a few microseconds, an edge noticed by polling),
 run it on `adaptive`, which has a microsecond, and say so in the test.
 
+## Example: the interrupt takes less than a tenth of the CPU
+
+`cycles` is the third built-in model, beside `fixed` and `adaptive`: under it
+computing takes target time, so a test can assert a load. It is free. The
+firmware is built with block counts, which makes the run roughly a third as
+fast, so keep such a test apart from the parametrized ones above:
+
+```python
+def test_the_tick_leaves_the_cpu_to_the_main_loop():
+    with looper.run("looper.toml", virtual=True, time_model="cycles",
+                    time_params={"core_clock_hz": 72_000_000}) as simulation:
+        simulation.advance(1.0)
+        load = simulation.interrupts().load("isr/TIM2")
+        assert load.load_permille < 100, load.load_text
+```
+
+The parameters are `core_clock_hz`, `block_cycles_milli` (4000 is 4 cycles a
+block) and `max_step_us`. `restart(time_model="cycles")` builds the counting
+variant first; a restart onto another model builds without counts. See
+{learn}`Time and time models <manual/time.html#cycles>`.
+
 ## A restart changes the model without a build
 
 A test that compares the two on one simulation restarts it:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from looper.domain.model.event_recording import EventRecording
 from looper.infrastructure import interrupt_translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
@@ -62,3 +64,34 @@ def test_a_source_carries_its_measured_rate_period_and_host_time() -> None:
 
     assert (source.period_us, source.rate_hz) == (1000, 1000.0)
     assert (source.period_min_us, source.period_max_us, source.host_max_ns) == (998, 1002, 830)
+
+
+def test_under_cycles_every_context_carries_its_load_and_each_source_its_share() -> None:
+    timer = contract.InterruptSourceView(
+        source_id=2, name="TIM2", load_permille=32, load_text="3.2 % CPU"
+    )
+    loads = [
+        contract.ContextLoadView(
+            context="idle", name="idle", load_permille=618, load_text="61.8 % idle"
+        ),
+        contract.ContextLoadView(context="isr/TIM2", name="TIM2", load_permille=32, cycles=32_000),
+    ]
+    report = contract.InterruptReport(
+        sources=[timer],
+        loads=loads,
+        target_time=True,
+        load_window_text="over the last 1 s of simulated time",
+    )
+
+    interrupts = interrupt_translation.interrupts_of(report)
+
+    assert interrupts.target_time
+    assert (interrupts.sources[0].load_permille, interrupts.sources[0].load_text) == (
+        32,
+        "3.2 % CPU",
+    )
+    assert interrupts.load("isr/TIM2").cycles == 32_000
+    assert [load.context for load in interrupts.loads] == ["idle", "isr/TIM2"]
+    assert interrupts.load_window_text == "over the last 1 s of simulated time"
+    with pytest.raises(KeyError):
+        interrupts.load("main")
