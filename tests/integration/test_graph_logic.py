@@ -20,7 +20,7 @@ from pathlib import Path
 import pytest
 
 import looper
-from server_under_test import FIXTURES, server_command
+from server_under_test import FIXTURES, run_alone
 
 DEFINITION = FIXTURES / "blinky" / "looper.toml"
 NEEDED = {"moving_generators", "signal_logic", "pin_delay"}
@@ -33,7 +33,7 @@ def simulation() -> Iterator[looper.Simulation]:
         pytest.skip(f"no fixture at {DEFINITION}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:
         pytest.skip("no C compiler on PATH")
-    with looper.run(DEFINITION, virtual=True, server=server_command()) as started:
+    with run_alone(DEFINITION, virtual=True) as started:
         missing = NEEDED - set(started.description.capabilities)
         if missing:
             pytest.skip(f"the server's runtime lacks {sorted(missing)}")
@@ -231,7 +231,17 @@ def test_the_gate_follows_the_zero_cross_after_its_delay(
 def test_the_starters_are_listed_and_available_on_blinky(simulation: looper.Simulation) -> None:
     starters = simulation.starters()
 
-    assert starters.names == ("mains_zero_cross", "frequency_sweep", "phase_angle_dimmer")
+    assert starters.names == (
+        "mains_zero_cross",
+        "frequency_sweep",
+        "phase_angle_dimmer",
+        # The part starters of looper-models (device page stage 2).
+        "potentiometer",
+        "hall_sensors",
+        "quadrature_encoder",
+        "zero_cross_detector",
+        "ntc",
+    )
     assert all(starter.is_available for starter in starters), starters
     dimmer = starters.named("phase_angle_dimmer")
     assert "Triac" in dimmer.needs.models
