@@ -26,6 +26,7 @@ from looper.application.interrupt_port import InterruptInspector
 from looper.application.life_port import LifeInspector
 from looper.application.pwm_port import PwmInspector
 from looper.application.restart_port import RestartInspector
+from looper.application.target_view_port import TargetViewInspector
 from looper.domain.model import (
     Bus,
     BusMessage,
@@ -80,6 +81,8 @@ class Inspector(
     BoardInspector,
     BenchInspector,
     BreakoutInspector,
+    # contract wave 2026-12: looper-srv#10, #12
+    TargetViewInspector,
     ABC,
 ):
     """Everything this library asks of a running simulation."""

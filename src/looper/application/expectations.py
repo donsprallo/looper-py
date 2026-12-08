@@ -36,6 +36,7 @@ from looper.application.subjects import (
     CallExpectation,
     ChannelExpectation,
     FlashExpectation,
+    FootprintExpectation,
     MemoryExpectation,
     ProfileExpectation,
     ResetExpectation,
@@ -77,6 +78,7 @@ class Expectations:
         self._reads_run_findings = False
         self._reads_dma = False
         self._reads_chains = False
+        self._reads_footprint = False
         self._recorded_sources: list[str] = []
         self._pulses = PulseWindow(inspector)
 
@@ -129,6 +131,11 @@ class Expectations:
     def reads_boot_chains(self) -> None:
         """Have the window read the boot chains at its end, which only some checks need."""
         self._reads_chains = True
+
+    def footprint(self) -> FootprintExpectation:
+        """Expect something of the firmware's size on the target, from the cross ELF."""
+        self._reads_footprint = True
+        return FootprintExpectation(self)
 
     def reads_headers(self) -> None:
         """Have the window read the partitions' headers at its end, which only some checks need."""
@@ -257,6 +264,7 @@ class Expectations:
             headers=self._inspector.read_headers() if self._reads_headers else {},
             boot_chains=self._inspector.read_boot_chains() if self._reads_chains else (),
             interrupt_marks=events.interrupt_marks,
+            footprint=self._inspector.read_footprint() if self._reads_footprint else None,
             **self._pulses.observed(start.now_us, end.now_us, events.pwm_changes),
             **self._judged(),
         )

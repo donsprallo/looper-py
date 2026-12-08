@@ -76,6 +76,8 @@ which remains as a deprecated alias).
 | `open_breakout(bus, as_=..., port=...)`, `breakouts()`, `breakout_kinds(bus)`, `change_breakout(...)`, `close_breakout(...)` | a UART port or a CAN bus opened on the host -- TCP for pyserial `socket://`, socketcand for python-can, a pty, a COM pair -- so that a program there talks to the firmware; what it sent is recorded as sent by `host` (`bus_records(bus, sender="host")`) |
 | `bench_state()`, `join_candidates(bus)`, `join_bus(bus, candidate)`, `wait_for_bench()`, `leave_bench()` | the bench this device is on, and joining another running simulation's bus or leaving (Pro) |
 | `clear_recordings()`, `clear_measurements()` | throwing away what was recorded and counted, between two phases of a test |
+| `watch_variable(variable_id, format="hex")`, `format_watch(channel_id, format)` | a global's value written as natural, decimal, hex, binary or a character; only `display_value` follows |
+| `footprint()` | the firmware's size on the target from the cross ELF: regions against their budgets, files, symbols |
 | `run_state()`, `timings()`, `memory()` | the run, the call counts and the heap and stack as they stand |
 | `expect()` | begin declaring what should be true |
 | `triggers.arm(looper.Edge(pin_id), ...)`, `triggers.current(trigger)`, `triggers.disarm_own()` | have the simulation watch for a pin edge, pattern, pulse width or value, and read when it fired |
@@ -88,6 +90,7 @@ which remains as a deprecated alias).
 | `check.pwm(name)` | `duty_between(low, high)`, `frequency(hertz, tol)`, `reaches_duty(duty, within_s)`, `stays_off()` |
 | `check.pin(name)` | `pulse_width_between(low, high, unit="us")`, `frequency_between(low_hz, high_hz)` |
 | `check.memory()` | `never_allocates()`, `peak_below(bytes)`, `nothing_leaked()` |
+| `check.footprint()` | `within_budget()`, `within_budget("RAM")` -- the cross build fits its budgets |
 | `check.stack()` | `no_deeper_than(frames)`, `stays_below(bytes)` |
 | `check.firmware_is_alive()` | the firmware still reaches the adapter |
 

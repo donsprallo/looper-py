@@ -18,6 +18,7 @@ from looper.domain.checks.call_checks import (
 )
 from looper.domain.checks.channel_checks import ChannelReaches, ChannelStaysBetween
 from looper.domain.checks.check import Check
+from looper.domain.checks.footprint_checks import FootprintWithinBudget
 from looper.domain.checks.memory_checks import (
     HeapStaysBelow,
     NeverAllocates,
@@ -38,6 +39,7 @@ __all__ = [
     "ChannelReaches",
     "ChannelStaysBetween",
     "Check",
+    "FootprintWithinBudget",
     "FirmwareIsAlive",
     "HeapStaysBelow",
     "HeaviestFunctionIs",

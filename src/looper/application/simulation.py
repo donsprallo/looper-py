@@ -55,12 +55,14 @@ from looper.domain.model import (
     TimeModel,
     Variable,
     Watch,
+    WatchFormat,
 )
 from looper.domain.model.chain_blocks import ChainBlockState
 from looper.domain.model.chain_runs import ChainExport, ChainRun
 from looper.domain.model.dbc import DbcFile
 from looper.domain.model.dma import DmaChannels
 from looper.domain.model.event_recording import EventRecording
+from looper.domain.model.footprint import Footprint
 from looper.domain.model.interrupts import Interrupts
 from looper.domain.model.pwm import PwmOutput, PwmOutputs
 
@@ -576,13 +578,38 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
         """
         return self._inspector.list_variables()
 
-    def watch_variable(self, variable_id: int) -> Watch:
-        """Begin sampling a variable from the catalogue.
+    def watch_variable(self, variable_id: int, *, format: WatchFormat = "natural") -> Watch:  # noqa: A002
+        """Begin sampling a variable from the catalogue, its value written in `format`.
+
+        `format` is ``natural`` (as its type reads), ``decimal``, ``hex``,
+        ``binary`` or ``char``; only `display_value` follows it, `value`
+        stays the number (looper-srv#10).
 
         Raises:
-            SimulationRefusedError: If the catalogue has no such variable.
+            SimulationRefusedError: If the catalogue has no such variable, or
+                its type cannot be shown in `format`.
         """
-        return self._inspector.watch_variable(variable_id)
+        watch = self._inspector.watch_variable(variable_id)
+        if format == "natural":
+            return watch
+        return self._inspector.format_watch(watch.channel_id, format)
+
+    def format_watch(self, channel_id: int, format: WatchFormat) -> Watch:  # noqa: A002 - the contract's word
+        """Write a watch's value in another format from now on; its samples stay numbers.
+
+        Raises:
+            SimulationRefusedError: If there is no such watch, or its type
+                cannot be shown so; the message says what to choose instead.
+        """
+        return self._inspector.format_watch(channel_id, format)
+
+    def footprint(self) -> Footprint:
+        """The firmware's size on the target, from the cross ELF ``[target] elf`` names.
+
+        One that is not `available` says why in `unavailable_text`, with the
+        key to set (looper-srv#12).
+        """
+        return self._inspector.read_footprint()
 
     def write_variable(self, channel_id: int, value: float) -> None:
         """Store a value in a watched variable.

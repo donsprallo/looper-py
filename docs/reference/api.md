@@ -9,7 +9,8 @@ looper.run, looper.connect                        # reaching a simulation
 looper.Simulation, looper.Expectations            # what you work with
 looper.Signal, looper.BusMessage                  # what you send
 looper.Pin, looper.Channel, looper.Bus            # what you read
-looper.Variable, looper.Watch                     # the firmware's variables
+looper.Variable, looper.Watch, looper.WatchFormat   # the firmware's variables
+looper.Footprint, looper.Region                   # the firmware's size on the target
 looper.ExpectationReport, looper.Outcome          # what comes back
 looper.ClockMode
 looper.Triggers, looper.Trigger                   # arming and reading triggers
@@ -64,7 +65,7 @@ looper.BenchProLockedError                        # a bench refused for want of 
 
 ```{eval-rst}
 .. autoclass:: looper.Expectations
-   :members: channel, bus, call, memory, stack, reset, flash, boot_chain, firmware_is_alive, add, evaluate
+   :members: channel, bus, call, memory, footprint, stack, reset, flash, boot_chain, firmware_is_alive, add, evaluate
 
 .. autoclass:: looper.application.subjects.ChannelExpectation
    :members:
@@ -73,6 +74,9 @@ looper.BenchProLockedError                        # a bench refused for want of 
    :members:
 
 .. autoclass:: looper.application.subjects.MemoryExpectation
+   :members:
+
+.. autoclass:: looper.application.subjects.FootprintExpectation
    :members:
 
 .. autoclass:: looper.application.subjects.StackExpectation
