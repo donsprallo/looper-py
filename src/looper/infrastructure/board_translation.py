@@ -11,6 +11,7 @@ from looper.domain.model.board import (
     BoardNodeKind,
     BoardNote,
 )
+from looper.domain.model.board_files import BoardSource, DefinitionPlace, UnusedComponent
 from looper.domain.model.board_state import BoardNodeState, BoardState, BoardTapState
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 
@@ -25,6 +26,13 @@ def board_of(view: contract.BoardView) -> Board:
         revision=view.revision,
         revision_text=view.revision_text,
         empty_text=view.empty_text,
+        source=_source_of(view.source),
+        source_text=view.source_text,
+        images=tuple(view.images),
+        unused_components=tuple(
+            UnusedComponent(one.component, one.text, one.toml_text)
+            for one in view.unused_components
+        ),
     )
 
 
@@ -59,7 +67,34 @@ def node_of(node: contract.BoardNode) -> BoardNode:
         joined_text=node.joined_text,
         join_hint_text=node.join_hint_text,
         breakout_text=node.breakout_text,
+        part_origin=_part_origin(node.part_origin),
+        group_key=node.group_key,
+        images=tuple(node.images),
+        definition_place=_place_of(node),
+        outside_image=node.outside_image,
+        outside_image_text=node.outside_image_text,
     )
+
+
+def _source_of(source: int) -> BoardSource:
+    """What the board was read from: a simulation, or the files alone."""
+    name: str = contract.BoardSource.Name(source)
+    return BoardSource(name.removeprefix("BOARD_SOURCE_").lower())
+
+
+def _part_origin(origin: int) -> str:
+    """``graph``, ``schematic``; empty for no part."""
+    if origin == contract.PART_ORIGIN_NONE:
+        return ""
+    name: str = contract.PartOrigin.Name(origin)
+    return name.removeprefix("PART_ORIGIN_").lower()
+
+
+def _place_of(node: contract.BoardNode) -> DefinitionPlace | None:
+    """Where a file declares the part; None where the server names no place."""
+    if not node.HasField("definition_place"):
+        return None
+    return DefinitionPlace(node.definition_place.path, node.definition_place.line)
 
 
 def graph_ref_of(reader: contract.BoardGraphRef) -> BoardGraphRef:

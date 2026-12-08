@@ -26,11 +26,12 @@ input that is an output -- is the simulation's to say.
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from looper.domain.model.chain_blocks import ChainGroup, EventBlock, EventLink
 from looper.domain.model.chain_building import ChainBuilding
+from looper.domain.model.part_paste import add_part
 from looper.domain.model.requests import Signal
 from looper.domain.model.signal_labels import LabelBuilding, SignalLabel
 from looper.domain.model.signal_limits import LimitBuilding, LimitSpec
@@ -53,6 +54,7 @@ from looper.domain.model.signal_parts import (
     SlewSettings,
     outputs_of,
 )
+from looper.domain.model.signal_starters import Starter
 
 __all__ = [
     "OPERATIONS",
@@ -191,6 +193,19 @@ class SignalGraph(OperationBuilding, LimitBuilding, LabelBuilding, ChainBuilding
         """
         target = SignalPinTarget(pin_id, node, output)
         return replace(self, pin_targets=(*self.pin_targets, target))
+
+    def add_part(self, starter: Starter, name: str, ports: Sequence[int]) -> SignalGraph:
+        """Add a part starter as the part `name`: its blocks in one group flagged as a part.
+
+        `ports` gives the pin or channel of each block that drives or reads
+        one, in the starter's order: ``add_part(pot, "Pot", [pot_channel])``.
+        The device page then draws the group as a part beside the MCU
+        (``board.parts``), and the port it drives names it.
+
+        Raises:
+            ValueError: If `starter` is no part starter or `ports` does not fit it.
+        """
+        return add_part(self, starter, name, ports)
 
     def probe(self, name: str, node: str, output: int = 0, sample_us: int = 0) -> SignalGraph:
         """Record one output of a node as a trace of its own, every `sample_us`.

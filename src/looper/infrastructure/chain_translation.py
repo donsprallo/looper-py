@@ -182,6 +182,8 @@ def group_states_of(listing: contract.ChainList) -> tuple[ChainGroupState, ...]:
             switched_by_text=group.switched_by_text,
             switched_at_us=group.switched_at_us,
             off_text=group.off_text,
+            part=group.part,
+            part_text=group.part_text,
         )
         for group in listing.groups
     )

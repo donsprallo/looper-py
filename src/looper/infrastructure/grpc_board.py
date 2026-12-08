@@ -18,7 +18,7 @@ from looper.infrastructure import board_translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 
-#: The board of the image that runs; the server does not take another one yet.
+#: The board's live state is the image's that runs.
 RUNNING_IMAGE = contract.ImageScope()
 
 
@@ -31,9 +31,10 @@ class GrpcBoardCalls(BoardInspector):
     def _call(method: Callable[[Any], Any], request: Any) -> Any:
         raise NotImplementedError
 
-    def read_board(self) -> Board:
-        """The board as the server describes it."""
-        return board_translation.board_of(self._call(self._stub.DescribeBoard, RUNNING_IMAGE))
+    def read_board(self, image: str = "") -> Board:
+        """The board as the server describes it, for `image` or every image."""
+        scope = contract.ImageScope(image=image)
+        return board_translation.board_of(self._call(self._stub.DescribeBoard, scope))
 
     def read_board_state(self) -> BoardState:
         """The board's live state."""

@@ -431,7 +431,8 @@ enum Capability {
   // update looper-rt.
   CAPABILITY_GRAPH_GROUPS = 31;
   // DescribeBoard and ObserveBoard: the device as a block diagram, with
-  // what drives and reads each port in the signal graph. In a simulation.
+  // what drives and reads each port in the signal graph. In a simulation;
+  // without one and at a probe from the files alone (BoardView.source).
   CAPABILITY_BOARD = 32;
   // The runtime limits signals: the kinds "limit" (SignalNodeRequest.limit,
   // each limit a number or linked) and "slew_rate" (SignalNodeRequest.slew);

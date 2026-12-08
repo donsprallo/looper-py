@@ -3,9 +3,9 @@
 A mixin of `Simulation`, so that both files stay readable. The picture is
 the server's -- it joins looper.toml, component.toml and contract.toml with
 what the board code registered, and says per port what in the signal graph
-drives and reads it -- so this only asks. Where the server shows no board,
-in a project's code without a simulation for one, its sentence is the
-refusal's message.
+drives and reads it -- so this only asks. In a project's code without a
+simulation and at a probe the server reads the device from the files alone
+(``board.source`` is ``files``).
 """
 
 from __future__ import annotations
@@ -20,8 +20,11 @@ class BoardReading:
 
     _inspector: Inspector
 
-    def board(self) -> Board:
-        """The device as a block diagram: the MCU, ports, buses with their taps, devices.
+    def board(self, image: str = "") -> Board:
+        """The device as a block diagram: the MCU, ports, buses with their taps, devices, parts.
+
+        ``image="boot"`` marks the devices that image does not compile
+        (``node.outside_image``); empty is every image.
 
         ``board.port("ZC").driven_by_text`` names what drives a pin in the
         applied signal graph; ``board.bus("SPI1").tap("AS8510").text`` is
@@ -32,7 +35,7 @@ class BoardReading:
             SimulationRefusedError: If the server shows no board here; the
                 message is the server's sentence.
         """
-        return self._inspector.read_board()
+        return self._inspector.read_board(image)
 
     def board_state(self) -> BoardState:
         """The board's live state now: pin levels and values, exchanges per tap and per bus.

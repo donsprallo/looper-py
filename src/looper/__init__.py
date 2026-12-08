@@ -181,6 +181,7 @@ from looper.domain.model.board import (
     BoardNote,
     BoardTap,
 )
+from looper.domain.model.board_files import BoardSource, DefinitionPlace, UnusedComponent
 from looper.domain.model.board_state import BoardNodeState, BoardState, BoardTapState
 from looper.domain.model.breakouts import (
     Breakout,
@@ -232,7 +233,10 @@ __all__ = [
     "BoardNode",
     "BoardNodeKind",
     "BoardNote",
+    "BoardSource",
     "BoardTap",
+    "DefinitionPlace",
+    "UnusedComponent",
     "BoardNodeState",
     "BoardState",
     "BoardTapState",

@@ -215,11 +215,21 @@ class EventLink:
 
 @dataclass(frozen=True)
 class ChainGroup:
-    """A named chain, and whether it runs."""
+    """A named chain, and whether it runs.
+
+    Attributes:
+        part: The group is a physical part on the device (a potentiometer, Hall
+            sensors): the server draws it beside the MCU and names it where a
+            port names one of its blocks.
+        part_starter: The starter it was inserted from, ``potentiometer``;
+            empty for one made by hand.
+    """
 
     key: str
     name: str
     enabled: bool = True
+    part: bool = False
+    part_starter: str = ""
 
 
 @dataclass(frozen=True)

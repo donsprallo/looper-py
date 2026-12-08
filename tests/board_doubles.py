@@ -53,7 +53,7 @@ class ScriptedBoard:
         self.board_state = STATE
         self.board_refusal = ""
 
-    def read_board(self) -> Board:
+    def read_board(self, image: str = "") -> Board:
         self._refuse_if_asked()
         return self.board
 
