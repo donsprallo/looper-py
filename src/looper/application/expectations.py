@@ -20,6 +20,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from looper.application.call_site_window import CallSiteWindow
 from looper.application.event_window import WindowReader
 from looper.application.interrupt_subjects import (
     DmaExpectation,
@@ -81,6 +82,7 @@ class Expectations:
         self._reads_footprint = False
         self._recorded_sources: list[str] = []
         self._pulses = PulseWindow(inspector)
+        self._call_sites = CallSiteWindow(inspector)
 
     def add(self, check: Check) -> Expectations:
         """Take one more expectation, and allow another to be chained."""
@@ -175,7 +177,11 @@ class Expectations:
         return PwmExpectation(self, name)
 
     def pin(self, name: str) -> PinExpectation:
-        """Expect something of the pulses on one pin, by the name the firmware registered."""
+        """Expect something of one pin, by the name the firmware registered.
+
+        Its pulses are measured, and the lines that set it named, only when
+        an expectation is about them.
+        """
         return PinExpectation(self, name)
 
     def reads_pwm(self, name: str) -> None:
@@ -185,6 +191,10 @@ class Expectations:
     def measures_pin(self, name: str) -> None:
         """Have the window measure a pin's pulses at its end."""
         self._pulses.wants_pin(name)
+
+    def names_lines_of(self, name: str) -> None:
+        """Have the window name the lines that set a pin, once it has passed."""
+        self._call_sites.wants_pin(name)
 
     def measures_delay(self, delay: PinDelay) -> None:
         """Have the window measure the delay from one pin's edges to another's at its end."""
@@ -224,6 +234,7 @@ class Expectations:
         if before.hold_reason:
             raise SimulationRefusedError(before.hold_reason)
         self._pulses.begin()
+        self._call_sites.begin()
         if self._recorded_sources:
             # At least in summary, so that nothing another client records is taken away.
             wanted = dict.fromkeys(self._recorded_sources, "summary")
@@ -266,6 +277,7 @@ class Expectations:
             interrupt_marks=events.interrupt_marks,
             footprint=self._inspector.read_footprint() if self._reads_footprint else None,
             **self._pulses.observed(start.now_us, end.now_us, events.pwm_changes),
+            **self._call_sites.observed(events.pin_changes),
             **self._judged(),
         )
 

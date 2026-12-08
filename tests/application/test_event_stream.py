@@ -5,12 +5,12 @@ from __future__ import annotations
 import pytest
 
 from doubles import PAGE_SIZE, ScriptedInspector
-from looper import ClockMode, Exchange, Simulation, SimulationRefusedError
+from looper import BusExchange, ClockMode, Simulation, SimulationRefusedError
 from looper.domain.model import RunStatus
 
 
-def _exchange(event_seq: int, payload: bytes = b"\x01") -> Exchange:
-    return Exchange(
+def _exchange(event_seq: int, payload: bytes = b"\x01") -> BusExchange:
+    return BusExchange(
         bus_id=1,
         sim_us=event_seq * 100,
         address=0x20,

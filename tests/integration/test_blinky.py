@@ -76,6 +76,32 @@ def test_pressing_the_button_makes_it_blink_faster(simulation: looper.Simulation
     assert report, f"button driven {pressed}\n{report.summary}"
 
 
+def test_the_led_is_set_from_its_line_in_app_c(simulation: looper.Simulation) -> None:
+    if "call_sites" not in simulation.description.capabilities:
+        pytest.skip("this looper-srv does not name call sites")
+    check = simulation.expect()
+    check.pin("LED_STATUS").set_from("app.c", 198)
+
+    report = check.evaluate(for_seconds=1.5)
+
+    assert report, report.summary
+    assert "app.c:198 in app_step()" in report.outcomes[0].observed
+
+
+def test_a_line_the_led_is_not_set_from_fails_and_names_the_one_it_is(
+    simulation: looper.Simulation,
+) -> None:
+    if "call_sites" not in simulation.description.capabilities:
+        pytest.skip("this looper-srv does not name call sites")
+    check = simulation.expect()
+    check.pin("LED_STATUS").set_from("app.c", 118)
+
+    report = check.evaluate(for_seconds=1.5)
+
+    assert not report
+    assert "app.c:198 in app_step()" in report.outcomes[0].observed
+
+
 def test_a_single_trigger_holds_the_run_just_after_the_led_changes(
     simulation: looper.Simulation,
 ) -> None:

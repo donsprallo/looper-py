@@ -1,4 +1,4 @@
-"""What a test can expect of a PWM output and of the pulses on a pin (free).
+"""What a test can expect of a PWM output, of the pulses on a pin and of its lines (free).
 
 Each subject has the window read what it is about: a PWM output's state at
 the window's start and the server's measurement of it, or the server's
@@ -11,6 +11,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from looper.application.interrupt_subjects import UNITS
+from looper.domain.checks.call_site_checks import SetFrom
 from looper.domain.checks.pin_checks import DelayBetween, PinFrequencyBetween, PulseWidthBetween
 from looper.domain.checks.pwm_checks import DutyBetween, PwmFrequency, ReachesDuty, StaysOff
 from looper.domain.model.pwm import PinDelay
@@ -57,21 +58,34 @@ class PwmExpectation:
 
 
 class PinExpectation:
-    """What is expected of the pulses on one pin, by the name the firmware registered."""
+    """What is expected of one pin, by the name the firmware registered."""
 
     def __init__(self, expectations: Expectations, name: str) -> None:
         self._expectations = expectations
         self._name = name
-        expectations.measures_pin(name)
 
     def pulse_width_between(self, low: float, high: float, unit: str = "us") -> Expectations:
         """Expect every whole high pulse to last within a range, in ``us``, ``ms`` or ``s``."""
         low_us, high_us = _microseconds(low, unit), _microseconds(high, unit)
+        self._expectations.measures_pin(self._name)
         return self._expectations.add(PulseWidthBetween(self._name, low_us, high_us))
 
     def frequency_between(self, low_hz: float, high_hz: float) -> Expectations:
         """Expect every whole period, rising edge to rising edge, within a frequency range."""
+        self._expectations.measures_pin(self._name)
         return self._expectations.add(PinFrequencyBetween(self._name, low_hz, high_hz))
+
+    def set_from(self, path: str, line: int) -> Expectations:
+        """Expect every change the firmware made to the pin to be set from one line of code.
+
+        ``expect.pin("LED").set_from("app.c", 73)``: `path` is the file's
+        name or the end of its path, compared at a directory edge. A window
+        in which the firmware did not change the pin fails it; a change a
+        client or a chain made is not the firmware's and is not looked at.
+        Needs a server that names call sites (capability ``call_sites``).
+        """
+        self._expectations.names_lines_of(self._name)
+        return self._expectations.add(SetFrom(self._name, path, line))
 
     def after(
         self,

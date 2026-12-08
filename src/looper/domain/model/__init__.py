@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from looper.domain.model.boot import BootChain, BootStep, Image, PartitionHeader
+from looper.domain.model.call_sites import CallSite, PinChange
 from looper.domain.model.chain_blocks import (
     BusReply,
     BusSend,
@@ -125,6 +126,8 @@ from looper.domain.model.triggers import (
 from looper.domain.model.variables import Variable, Watch, WatchFormat
 
 __all__ = [
+    "CallSite",
+    "PinChange",
     "ActiveTimeModel",
     "RestartStep",
     "TimeModel",

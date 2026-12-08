@@ -34,6 +34,7 @@ from looper.domain.model.chain_scenarios import (
     SwitchGroup,
     SwitchSignal,
 )
+from looper.domain.model.content_conditions import Analog, Exchange
 from looper.domain.model.event_conditions import Interrupt, ResetSeen
 from looper.domain.model.triggers import (
     BusReceived,
@@ -63,6 +64,8 @@ CONDITION_KINDS: dict[type, str] = {
     Start: "start",
     Interrupt: "interrupt",
     ResetSeen: "reset_seen",
+    Exchange: "bus_received",
+    Analog: "analog",
 }
 
 #: The logic blocks without settings, by the contract's name.

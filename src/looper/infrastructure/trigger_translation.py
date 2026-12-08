@@ -27,6 +27,7 @@ from looper.domain.model import (
     Value,
     Width,
 )
+from looper.domain.model.content_conditions import Analog, Exchange
 from looper.domain.model.event_conditions import Interrupt, ResetSeen
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 
@@ -126,6 +127,10 @@ def condition_of(condition: TriggerCondition) -> contract.TriggerCondition:
         case ResetSeen(cause):
             seen = contract.ResetCondition(cause=cause)  # type: ignore[arg-type]
             return contract.TriggerCondition(reset=seen)
+        case Exchange():
+            return contract.TriggerCondition(exchange=_exchange_of(condition))
+        case Analog():
+            return contract.TriggerCondition(analog=_analog_of(condition))
 
 
 def trigger_of(view: contract.TriggerView) -> Trigger:
@@ -160,6 +165,33 @@ def _width_of(width: Width) -> contract.WidthCondition:
         high=width.high,
         op=COMPARISONS[width.comparison],
         duration_us=width.duration_us,
+    )
+
+
+def _exchange_of(exchange: Exchange) -> contract.ExchangeCondition:
+    """The exchange condition; an address left out means every address."""
+    message = contract.ExchangeCondition(
+        bus_id=exchange.bus_id,
+        query=exchange.query,
+        direction=int(exchange.direction),  # type: ignore[arg-type]
+        address_mask=exchange.address_mask,
+        extended=exchange.extended,
+        pattern=exchange.pattern,
+        pattern_mask=exchange.pattern_mask,
+        anywhere=exchange.anywhere,
+        in_response=exchange.in_response,
+    )
+    if exchange.address is not None:
+        message.address = exchange.address
+    return message
+
+
+def _analog_of(analog: Analog) -> contract.AnalogCondition:
+    return contract.AnalogCondition(
+        channel_id=analog.channel_id,
+        level=analog.level,
+        hysteresis=analog.hysteresis,
+        direction=POLARITIES[analog.direction],
     )
 
 

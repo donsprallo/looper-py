@@ -13,6 +13,9 @@
             report = check.evaluate(for_seconds=1.0)
             assert report, report.summary
 
+`Exchange` is the trigger condition on a bus's content, as looper-srv's
+pytest export writes it; an exchange the stream recorded is a `BusExchange`.
+
 `run` starts `looper-srv run` for a build definition; `connect` attaches to
 one that is already serving. Everything goes through the inspector contract
 that `looper-srv run` serves, so the window and the test may look at one
@@ -47,6 +50,7 @@ from looper.domain.model import (
     BusReply,
     BusSend,
     BusTimeout,
+    CallSite,
     CallTiming,
     ChainBlockState,
     ChainGroup,
@@ -71,7 +75,6 @@ from looper.domain.model import (
     EventBlock,
     EventLink,
     EventPage,
-    Exchange,
     ExpectationReport,
     Fault,
     FaultKind,
@@ -108,6 +111,7 @@ from looper.domain.model import (
     PartitionHeader,
     Pattern,
     Pin,
+    PinChange,
     PinDelay,
     PinDo,
     PinLevel,
@@ -191,8 +195,10 @@ from looper.domain.model.breakouts import (
     HostPort,
     RunBreakouts,
 )
+from looper.domain.model.content_conditions import Analog, Exchange
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
+from looper.domain.model.readings import Exchange as BusExchange
 from looper.domain.model.servers import AnnouncedServer
 from looper.infrastructure.bench_run import BenchProLockedError
 from looper.infrastructure.looper_cli import LooperCliError, ServerStartError
@@ -291,6 +297,7 @@ __all__ = [
     "ServerStartError",
     "Bus",
     "BusMessage",
+    "CallSite",
     "CallTiming",
     "Channel",
     "ClockMode",
@@ -301,6 +308,8 @@ __all__ = [
     "EdgeWhile",
     "EventPage",
     "Exchange",
+    "Analog",
+    "BusExchange",
     "ExpectationReport",
     "Expectations",
     "Finding",
@@ -318,6 +327,7 @@ __all__ = [
     "PartitionHeader",
     "Pattern",
     "Pin",
+    "PinChange",
     "PinLevel",
     "Polarity",
     "Profile",

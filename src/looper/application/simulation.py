@@ -9,7 +9,7 @@ looking, because there is one simulation.
 from __future__ import annotations
 
 import os
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from types import TracebackType
 
 from looper.application import pulses
@@ -17,6 +17,7 @@ from looper.application.bench_membership import BenchMembership
 from looper.application.board_reading import BoardReading
 from looper.application.bootloader import Otp
 from looper.application.breakout_access import BreakoutAccess
+from looper.application.call_site_window import call_sites_by_address
 from looper.application.chain_runs import run_until_chain
 from looper.application.event_stream import EventStream
 from looper.application.expectations import MICROSECONDS_PER_SECOND, Expectations
@@ -57,6 +58,7 @@ from looper.domain.model import (
     Watch,
     WatchFormat,
 )
+from looper.domain.model.call_sites import CallSite
 from looper.domain.model.chain_blocks import ChainBlockState
 from looper.domain.model.chain_runs import ChainExport, ChainRun
 from looper.domain.model.dbc import DbcFile
@@ -448,6 +450,21 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
             SimulationRefusedError: If there is none; the message lists the names there are.
         """
         return _named(self.buses(), name, "bus")
+
+    def call_sites(self, call_sites: Iterable[int]) -> dict[int, CallSite]:
+        """The line of code behind each call site of the event stream, by its address.
+
+        A pin change, a call and an exchange carry the firmware's line that
+        caused them as `call_site`, a link-time address; this names it:
+        ``simulation.call_sites([change.call_site])[change.call_site].place_text``
+        is ``app.c:73 in led_toggle()``. 0, the call site nobody knows, and
+        an address the build cannot name are left out.
+
+        Raises:
+            SimulationRefusedError: If there is no simulation, or the server
+                does not name call sites.
+        """
+        return call_sites_by_address(self._inspector, call_sites)
 
     def pwms(self) -> PwmOutputs:
         """Every PWM output of contract.toml with its state now, in the contract's order.

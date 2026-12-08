@@ -713,6 +713,9 @@ simulation.advance(0.1)
 after_the_press = list(simulation.exchanges(since=seen))
 ```
 
+Where an exchange came from is `exchange.call_site`, and the same field is on
+a pin change; see [Which line did it](#which-line-did-it).
+
 `read_events(since)` is the same stream a page at a time, for a test that
 wants the samples too or wants to stop early: the page carries `samples`,
 `exchanges`, how many events were lost, and `next_event_seq`, where the next
@@ -724,6 +727,37 @@ A recording another client cleared while it was being read is refused:
 ```text
 looper.SimulationRefusedError: the recording was cleared while it was being read
 ```
+
+## Which line did it
+
+The recording says that the LED changed, not which line of the firmware changed
+it. A pin change, a call and an exchange carry a `call_site`, the address of the
+line that called the adapter, and the simulation names it:
+
+```python
+simulation.advance(0.1)
+page = simulation.read_events(0)
+
+for change in page.pin_changes:
+    site = simulation.call_sites([change.call_site]).get(change.call_site)
+    print(change.sim_us, change.high, site.place_text if site else "no line")
+```
+
+```text
+50000 True app.c:198 in app_step()
+```
+
+`call_sites` returns a `looper.CallSite` per address, with `path`, `line`,
+`function` and `place_text`, in the simulation's words. `0`, an address the build
+cannot name, and every change a client, a chain or the graph made (a pin you
+drove has no line) are left out. A `looper.PinChange` tells who set it:
+`change.source`, `change.by_firmware`. A simulation without the capability
+`call_sites`, one that is not running yet and a board refuse it with the
+simulation's sentence (*A board's pins are not recorded with the calls that set
+them.*).
+
+A test rarely walks the page; it expects the line, see
+[Pulses on a pin](expectations.md#which-line-set-a-pin).
 
 ## Between two phases
 

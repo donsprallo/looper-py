@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from looper.domain.model.breakouts import RunBreakouts
+from looper.domain.model.call_sites import PinChange
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.graph_switches import GraphSwitchMark
 from looper.domain.model.halt import Halt
@@ -108,6 +109,8 @@ class Exchange:
             breakout; its `sender_text` is then ``host``.
         host_text: For one from the host, the Exchange tab's sentence:
             ``From the host through 127.0.0.1:27000 · entered at 1.1000 s.``
+        call_site: The firmware's line that sent it, as a link-time address;
+            0 when nobody knows, and for every frame the firmware did not send.
     """
 
     bus_id: int
@@ -126,6 +129,7 @@ class Exchange:
     refused_text: str = ""
     from_host: bool = False
     host_text: str = ""
+    call_site: int = 0
 
     @property
     def was_refused(self) -> bool:
@@ -157,6 +161,7 @@ class EventPage:
         interrupt_marks: The interrupt events on the page.
         pwm_changes: The changes of the PWM outputs on the page.
         graph_switches: The groups and blocks of the graph switched on the page.
+        pin_changes: The pins that changed level on the page.
     """
 
     samples: tuple[Sample, ...] = ()
@@ -170,6 +175,7 @@ class EventPage:
     interrupt_marks: tuple[InterruptMark, ...] = ()
     pwm_changes: tuple[PwmChange, ...] = ()
     graph_switches: tuple[GraphSwitchMark, ...] = ()
+    pin_changes: tuple[PinChange, ...] = ()
 
 
 @dataclass(frozen=True)

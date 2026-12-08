@@ -12,8 +12,8 @@ from looper import (
     Bench,
     BenchPhase,
     Bus,
+    BusExchange,
     ClockMode,
-    Exchange,
     ProFeatureLockedError,
     Simulation,
     SimulationRefusedError,
@@ -23,9 +23,9 @@ CAN1 = Bus(bus_id=1, kind="can", name="CAN1", accepts_messages=True)
 CAN2 = Bus(bus_id=2, kind="can", name="CAN2", accepts_messages=True)
 
 
-def a_frame(event_seq: int, address: int, bus_id: int = 1, sender: str = "") -> Exchange:
+def a_frame(event_seq: int, address: int, bus_id: int = 1, sender: str = "") -> BusExchange:
     """A frame on a bus, sent by `sender` on the bench or by this device."""
-    return Exchange(
+    return BusExchange(
         bus_id=bus_id,
         sim_us=event_seq * 100,
         address=address,
