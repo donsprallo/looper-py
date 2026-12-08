@@ -123,7 +123,8 @@ class ScriptedInspector(
     def read_events(self, epoch: int, from_event_seq: int) -> EventPage:
         self.reads += 1
         self.asked.append(f"read events epoch {epoch} from {from_event_seq}")
-        events = sorted((*self.samples, *self.exchanges), key=lambda one: one.event_seq)
+        merged: tuple[Sample | Exchange, ...] = (*self.samples, *self.exchanges)
+        events = sorted(merged, key=lambda one: one.event_seq)
         if self.reads <= self.empty_pages:
             return self._page((), from_event_seq + 1)
         page = tuple(one for one in events if one.event_seq >= from_event_seq)[:PAGE_SIZE]

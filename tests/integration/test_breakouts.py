@@ -118,7 +118,7 @@ def test_python_can_talks_to_can1_through_socketcand(simulation: looper.Simulati
 def test_pyserial_talks_to_uart1_over_tcp(unattached: looper.Simulation) -> None:
     if importlib.util.find_spec("serial") is None:
         pytest.skip("pyserial is not installed")
-    import serial
+    import serial  # type: ignore[import-untyped]  # pyserial has no type stubs
 
     breakout = unattached.open_breakout("UART1", as_="tcp")
     port = serial.serial_for_url(f"socket://127.0.0.1:{breakout.number}", timeout=READ_SECONDS)

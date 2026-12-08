@@ -11,7 +11,7 @@ the same place and by the same name, so either waits for the other.
 from __future__ import annotations
 
 import hashlib
-import os
+import sys
 import tempfile
 import time
 from collections.abc import Iterator
@@ -58,7 +58,7 @@ def _acquire(handle: IO[bytes]) -> None:
 def _tried(handle: IO[bytes]) -> bool:
     """Take the lock if nobody holds it; whether it was taken."""
     try:
-        if os.name == "nt":
+        if sys.platform == "win32":
             import msvcrt
 
             handle.seek(0)
@@ -74,7 +74,7 @@ def _tried(handle: IO[bytes]) -> bool:
 
 def _release(handle: IO[bytes]) -> None:
     """Let the other suite in."""
-    if os.name == "nt":
+    if sys.platform == "win32":
         import msvcrt
 
         handle.seek(0)

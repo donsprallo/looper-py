@@ -7,7 +7,7 @@ values of the domain, and how a failure becomes one of the port's two.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any
 
@@ -356,7 +356,7 @@ def test_every_change_checks_its_acknowledgement(
     inspector: GrpcInspector, servicer: ScriptedServicer, change: str
 ) -> None:
     servicer.reply_ack = REFUSED_BY_THE_CLOCK
-    changes = {
+    changes: dict[str, Callable[[], object]] = {
         "signal": lambda: inspector.apply_signal(10, Signal()),
         "message": lambda: inspector.send_bus_message(BusMessage(2, 0x6FF, b"\x01")),
         "watch": lambda: inspector.watch_variable(7),

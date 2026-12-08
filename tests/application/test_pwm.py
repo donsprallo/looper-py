@@ -9,7 +9,7 @@ import pytest
 from doubles import ScriptedInspector
 from looper import Pin, Simulation, SimulationRefusedError
 from looper.application.expectations import Expectations
-from looper.domain.model.pwm import PinMeasurement, PwmChange, PwmMeasurement
+from looper.domain.model.pwm import PinMeasurement, PwmChange, PwmMeasurement, PwmOutputs
 
 MOTOR_MEASURED = PwmMeasurement(
     1,
@@ -107,7 +107,7 @@ def test_the_outputs_are_read_before_the_recording_is_cleared(
     read_before: list[str] = []
     reading = inspector.read_pwms
 
-    def read_pwms() -> object:
+    def read_pwms() -> PwmOutputs:
         read_before.append(inspector.asked[-1] if inspector.asked else "nothing")
         return reading()
 

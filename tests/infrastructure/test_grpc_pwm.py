@@ -39,7 +39,8 @@ class PwmServicer(service.InspectorServicer):  # type: ignore[misc]
 
     def Describe(self, request: Any, context: Any) -> contract.Description:
         return contract.Description(
-            capabilities=[contract.CAPABILITY_PWM, contract.CAPABILITY_PIN_MEASURE, 999]
+            # 999: a capability this copy of the contract does not know yet.
+            capabilities=[contract.CAPABILITY_PWM, contract.CAPABILITY_PIN_MEASURE, 999]  # type: ignore[list-item]
         )
 
     def ObservePwms(self, request: Any, context: Any) -> contract.PwmList:
