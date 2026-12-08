@@ -43,3 +43,22 @@ def test_the_recording_is_asked_by_name_with_the_contract_s_modes() -> None:
         ("SPI1_RX", contract.EVENT_RECORDING_DETAILED)
     ]
     assert (request.interrupt_ring, request.dma_ring, request.at_least) == (8, 0, True)
+
+
+def test_a_source_carries_its_measured_rate_period_and_host_time() -> None:
+    timer = contract.InterruptSourceView(
+        source_id=2,
+        name="TIM2",
+        handled=11,
+        period_us=1000,
+        rate_hz=1000.0,
+        period_min_us=998,
+        period_max_us=1002,
+        host_max_ns=830,
+    )
+    report = contract.InterruptReport(sources=[timer])
+
+    source = interrupt_translation.interrupts_of(report).sources[0]
+
+    assert (source.period_us, source.rate_hz) == (1000, 1000.0)
+    assert (source.period_min_us, source.period_max_us, source.host_max_ns) == (998, 1002, 830)

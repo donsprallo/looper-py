@@ -44,6 +44,10 @@ def _source(source: contract.InterruptSourceView) -> InterruptSource:
         duration_max_us=source.duration_max_us,
         duration_mean_us=source.duration_mean_us,
         period_us=source.period_us,
+        rate_hz=source.rate_hz,
+        period_min_us=source.period_min_us,
+        period_max_us=source.period_max_us,
+        host_max_ns=source.host_max_ns,
         is_raisable=source.is_raisable,
         state_text=source.state_text,
     )
