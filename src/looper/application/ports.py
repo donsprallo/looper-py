@@ -20,6 +20,7 @@ from looper.application.bench_port import BenchInspector
 from looper.application.board_port import BoardInspector
 from looper.application.boot_port import BootInspector
 from looper.application.breakout_port import BreakoutInspector
+from looper.application.call_site_port import CallSiteInspector
 from looper.application.chain_port import ChainInspector
 from looper.application.graph_port import GraphInspector
 from looper.application.interrupt_port import InterruptInspector
@@ -80,6 +81,7 @@ class Inspector(
     BoardInspector,
     BenchInspector,
     BreakoutInspector,
+    CallSiteInspector,
     ABC,
 ):
     """Everything this library asks of a running simulation."""

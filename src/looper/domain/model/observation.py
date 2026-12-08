@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from looper.domain.model.boot import BootChain, PartitionHeader
+from looper.domain.model.call_sites import CallSite, PinChange
 from looper.domain.model.dma import DmaChannels
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.interrupt_facts import InterruptMark, RunFindingReading
@@ -60,6 +61,11 @@ class Observation:
         pin_names: The pins the firmware registered, to name them when one is missing.
         pin_delays: The server's measurement of each delay between two pins
             an expectation is about.
+        pin_changes: The pin changes of the window; read only when an
+            expectation is about the lines that set a pin.
+        pin_ids: The pins the firmware registered, by name, read with the pin changes.
+        call_sites: The lines of the pin changes' call sites, by call site;
+            one the server could not name is missing.
     """
 
     samples: tuple[Sample, ...]
@@ -83,6 +89,9 @@ class Observation:
     pin_measurements: dict[str, PinMeasurement] = field(default_factory=dict)
     pin_names: tuple[str, ...] = ()
     pin_delays: dict[PinDelay, PinMeasurement] = field(default_factory=dict)
+    pin_changes: tuple[PinChange, ...] = ()
+    pin_ids: dict[str, int] = field(default_factory=dict)
+    call_sites: dict[int, CallSite] = field(default_factory=dict)
 
     @property
     def lost_events(self) -> int:

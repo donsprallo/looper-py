@@ -30,6 +30,7 @@ from looper.domain.model import (
 from looper.domain.model.event_loss import EventLoss, RingCount
 from looper.infrastructure import (
     breakout_translation,
+    call_site_translation,
     interrupt_translation,
     mark_translation,
     pwm_translation,
@@ -103,7 +104,7 @@ def run_status_of(message: contract.RunState) -> RunStatus:
 
 
 def event_page_of(message: contract.EventBatch) -> EventPage:
-    """One page of the event stream: its samples and exchanges, and where it stands."""
+    """One page of the event stream: its samples, pin changes and exchanges, and where it stands."""
     return EventPage(
         samples=tuple(_sample_of(one) for one in message.events if one.HasField("sample")),
         exchanges=tuple(_exchange_of(one) for one in message.events if one.HasField("exchange")),
@@ -124,6 +125,7 @@ def event_page_of(message: contract.EventBatch) -> EventPage:
             for one in message.events
             if one.HasField("graph_switch")
         ),
+        pin_changes=call_site_translation.pin_changes_of(message),
     )
 
 
@@ -286,6 +288,7 @@ def _exchange_of(event: contract.Event) -> Exchange:
         refused_text=exchange.refused_text,
         from_host=exchange.source == contract.SOURCE_HOST,
         host_text=exchange.host_text,
+        call_site=exchange.call_site,
     )
 
 

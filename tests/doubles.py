@@ -11,6 +11,7 @@ from dataclasses import replace
 from bench_doubles import ScriptedBench
 from board_doubles import ScriptedBoard
 from breakout_doubles import ScriptedBreakouts
+from call_site_doubles import ScriptedCallSites
 from chain_doubles import ScriptedChains
 from interrupt_doubles import ScriptedInterrupts
 from life_doubles import ScriptedLives
@@ -60,6 +61,7 @@ class ScriptedInspector(
     ScriptedBoard,
     ScriptedBench,
     ScriptedBreakouts,
+    ScriptedCallSites,
     Inspector,
 ):
     """Answers from fixed state and writes down every request."""
@@ -73,6 +75,7 @@ class ScriptedInspector(
         ScriptedBoard.__init__(self)
         ScriptedBench.__init__(self)
         ScriptedBreakouts.__init__(self)
+        ScriptedCallSites.__init__(self)
         self.description = Description(
             contract_version=3, firmware_name="blinky", capabilities=("pwm", "pin_measure")
         )
@@ -134,6 +137,7 @@ class ScriptedInspector(
             lost=EventLoss(in_the_ring=self.lost_events if self.reads == 1 else 0),
             epoch_changed=self.epoch_changes_while_reading,
             pwm_changes=self.pwm_changes if self.reads == 1 else (),
+            pin_changes=self.pin_changes if self.reads == 1 else (),
         )
 
     def read_timings(self) -> tuple[CallTiming, ...]:

@@ -60,6 +60,7 @@ from looper.infrastructure.grpc_bench import GrpcBenchCalls
 from looper.infrastructure.grpc_board import GrpcBoardCalls
 from looper.infrastructure.grpc_boot import GrpcBootCalls
 from looper.infrastructure.grpc_breakouts import GrpcBreakoutCalls
+from looper.infrastructure.grpc_call_sites import GrpcCallSiteCalls
 from looper.infrastructure.grpc_chains import GrpcChainCalls
 from looper.infrastructure.grpc_graph import GrpcGraphCalls
 from looper.infrastructure.grpc_interrupts import GrpcInterruptCalls
@@ -88,6 +89,7 @@ RUNNING_IMAGE = contract.ImageScope()
 #: a switch of the graph when a group or a block went on or off.
 EVENT_KINDS = [
     contract.EVENT_KIND_SAMPLE,
+    contract.EVENT_KIND_PIN,
     contract.EVENT_KIND_EXCHANGE,
     contract.EVENT_KIND_RESET,
     contract.EVENT_KIND_FLASH,
@@ -107,6 +109,7 @@ class GrpcInspector(
     GrpcBoardCalls,
     GrpcBenchCalls,
     GrpcBreakoutCalls,
+    GrpcCallSiteCalls,
     Inspector,
 ):
     """The inspector contract, spoken to a server at one address."""
@@ -132,7 +135,7 @@ class GrpcInspector(
         return translation.description_of(self._call(self._stub.Describe, describe_request()))
 
     def read_events(self, epoch: int, from_event_seq: int) -> EventPage:
-        """One page of samples and exchanges, from an event number on."""
+        """One page of samples, pin changes and exchanges, from an event number on."""
         request = contract.ReadEventsRequest(
             epoch=epoch,
             from_event_seq=from_event_seq,

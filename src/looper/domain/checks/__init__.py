@@ -16,6 +16,7 @@ from looper.domain.checks.call_checks import (
     CallWasAnswered,
     FirmwareIsAlive,
 )
+from looper.domain.checks.call_site_checks import SetFrom
 from looper.domain.checks.channel_checks import ChannelReaches, ChannelStaysBetween
 from looper.domain.checks.check import Check
 from looper.domain.checks.memory_checks import (
@@ -49,6 +50,7 @@ __all__ = [
     "NoResetLoop",
     "PartitionHolds",
     "ResetHappened",
+    "SetFrom",
     "NothingLeaked",
     "StackNoDeeperThan",
     "StackStaysBelow",

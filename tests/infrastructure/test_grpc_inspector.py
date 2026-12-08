@@ -259,6 +259,7 @@ def test_events_are_asked_for_by_epoch_position_and_kind(
 
     kinds = [
         contract.EVENT_KIND_SAMPLE,
+        contract.EVENT_KIND_PIN,
         contract.EVENT_KIND_EXCHANGE,
         contract.EVENT_KIND_RESET,
         contract.EVENT_KIND_FLASH,

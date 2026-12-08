@@ -17,6 +17,7 @@ from looper.application.ports import (
     SimulationUnreachableError,
 )
 from looper.domain.model import EventPage, Exchange, FlashMark, ResetMark, RunStatus, Sample
+from looper.domain.model.call_sites import PinChange
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.interrupt_facts import InterruptMark
 from looper.domain.model.pwm import PwmChange
@@ -40,10 +41,11 @@ class WindowEvents:
     flash_marks: tuple[FlashMark, ...] = ()
     interrupt_marks: tuple[InterruptMark, ...] = ()
     pwm_changes: tuple[PwmChange, ...] = ()
+    pin_changes: tuple[PinChange, ...] = ()
 
 
 class WindowReader:
-    """Collects the samples and exchanges of one window, page by page."""
+    """Collects the samples, exchanges and changes of one window, page by page."""
 
     def __init__(self, inspector: Inspector, start: RunStatus, end_us: int) -> None:
         self._inspector = inspector
@@ -56,6 +58,7 @@ class WindowReader:
         self._flash_marks: list[FlashMark] = []
         self._interrupt_marks: list[InterruptMark] = []
         self._pwm_changes: list[PwmChange] = []
+        self._pin_changes: list[PinChange] = []
         self._lost = EventLoss()
 
     def read(self) -> WindowEvents:
@@ -80,6 +83,7 @@ class WindowReader:
             tuple(self._flash_marks),
             tuple(self._interrupt_marks),
             tuple(self._pwm_changes),
+            tuple(self._pin_changes),
         )
 
     @staticmethod
@@ -114,6 +118,7 @@ class WindowReader:
             one for one in page.interrupt_marks if one.sim_us <= self._end_us
         )
         self._pwm_changes.extend(one for one in page.pwm_changes if one.sim_us <= self._end_us)
+        self._pin_changes.extend(one for one in page.pin_changes if one.sim_us <= self._end_us)
 
     def _has_events_beyond_the_window(self, page: EventPage) -> bool:
         """Whether the stream has gone past the window, so nothing more belongs to it."""
