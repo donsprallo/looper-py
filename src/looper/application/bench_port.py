@@ -28,7 +28,8 @@ class BenchInspector(ABC):
     def read_join_candidates(self, bus_id: int, ports: JoinPorts) -> JoinCandidates:
         """The other servers on this PC this device's bus could be joined with.
 
-        `ports` says the bus's kind and, on a UART, this device's port.
+        `ports` says the bus's kind and, on a UART, this device's port; for
+        a wire (kind PIN) this device's pin and the delay, `bus_id` then 0.
 
         Raises:
             SimulationRefusedError: If the server answers no bench here.
@@ -40,7 +41,8 @@ class BenchInspector(ABC):
     ) -> BenchState:
         """Join this device's bus with another server's; answers at once with phase JOINING.
 
-        `ports` says the bus's kind and, on a UART, both ports.
+        `ports` says the bus's kind and, on a UART, both ports; for a wire
+        (kind PIN) both pins and the delay, both bus ids then 0.
 
         Raises:
             SimulationRefusedError: If the join cannot be carried out; the

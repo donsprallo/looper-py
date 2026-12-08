@@ -175,6 +175,7 @@ from looper.domain.model.bench import (
     JoinedBus,
     JoinKind,
 )
+from looper.domain.model.bench_wires import BenchPinWire, JoinPinChoice
 from looper.domain.model.board import (
     Board,
     BoardBus,
@@ -229,6 +230,8 @@ __all__ = [
     "JoinCandidates",
     "JoinedBus",
     "JoinKind",
+    "BenchPinWire",
+    "JoinPinChoice",
     "run_bench",
     "Board",
     "BoardBus",

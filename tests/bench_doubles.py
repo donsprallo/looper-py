@@ -12,8 +12,10 @@ from looper.domain.model.bench import (
     JoinBusChoice,
     JoinCandidate,
     JoinCandidates,
+    JoinKind,
     JoinPorts,
 )
+from looper.domain.model.bench_wires import JoinPinChoice
 
 FREE = "Bench is part of looper Pro - this is the free download."
 
@@ -35,6 +37,17 @@ GATEWAY = JoinCandidate(
     joinable=True,
     buses=(JoinBusChoice(7, "CAN2"), JoinBusChoice(5, "CAN1", preselected=True)),
 )
+#: The gateway as a wire from an output sees it: IGN fits, its own output does not.
+GATEWAY_PINS = replace(
+    GATEWAY,
+    buses=(),
+    pins=(
+        JoinPinChoice(3, "LED", reason_text="an output: a wire ends at an input"),
+        JoinPinChoice(8, "IGN", is_input=True, preselected=True),
+        JoinPinChoice(9, "WAKE", is_input=True),
+    ),
+)
+SLOW_WIRE = "The bench steps every 9 µs while this wire is on: about 111× slower than without it."
 
 
 class ScriptedBench:
@@ -61,6 +74,8 @@ class ScriptedBench:
     def read_join_candidates(self, bus_id: int, ports: JoinPorts) -> JoinCandidates:
         self._refuse_bench_if_asked()
         self.asked_ports.append(ports)
+        if ports.kind is JoinKind.PIN:
+            return JoinCandidates("Wire a pin", (GATEWAY_PINS,), _speed_text(ports.delay_us))
         return JoinCandidates(title=f"Join bus {bus_id}", candidates=(GATEWAY,))
 
     def join_bus(
@@ -88,3 +103,8 @@ class ScriptedBench:
             raise ProFeatureLockedError(FREE)
         if self.bench_refusal:
             raise SimulationRefusedError(self.bench_refusal)
+
+
+def _speed_text(delay_us: int) -> str:
+    """The server's price of a short wire; empty from 20 µs on."""
+    return SLOW_WIRE if delay_us < 20 else ""

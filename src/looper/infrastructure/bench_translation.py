@@ -13,6 +13,7 @@ from looper.domain.model.bench import (
     JoinedBus,
     JoinKind,
 )
+from looper.domain.model.bench_wires import BenchPinWire, JoinPinChoice
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 
 
@@ -35,6 +36,7 @@ def bench_state_of(state: contract.BenchState) -> BenchState:
         file_path=state.file_path,
         speed_text=state.speed_text,
         traffic_text=state.traffic_text,
+        wires=tuple(wire_of(wire) for wire in state.wires),
     )
 
 
@@ -78,6 +80,26 @@ def joined_bus_of(bus: contract.JoinedBus) -> JoinedBus:
     )
 
 
+def wire_of(wire: contract.BenchPinWire) -> BenchPinWire:
+    """One pin wire of the bench at this device."""
+    return BenchPinWire(
+        join=wire.join,
+        from_device=wire.from_device,
+        from_pin_id=wire.from_pin_id,
+        from_pin=wire.from_pin,
+        to_device=wire.to_device,
+        to_pin_id=wire.to_pin_id,
+        to_pin=wire.to_pin,
+        delay_us=wire.delay_us,
+        delay_text=wire.delay_text,
+        outgoing=wire.outgoing,
+        level_text=wire.level_text,
+        edges=wire.edges,
+        text=wire.text,
+        hover_text=wire.hover_text,
+    )
+
+
 def join_kind_of(kind: int) -> JoinKind:
     """``JOIN_KIND_UART`` as `JoinKind.UART`."""
     return JoinKind(contract.JoinKind.Name(kind).removeprefix("JOIN_KIND_").lower())
@@ -88,6 +110,7 @@ def join_candidates_of(listing: contract.JoinCandidates) -> JoinCandidates:
     return JoinCandidates(
         title=listing.title,
         candidates=tuple(candidate_of(one) for one in listing.candidates),
+        speed_text=listing.speed_text,
     )
 
 
@@ -102,6 +125,18 @@ def candidate_of(candidate: contract.JoinCandidate) -> JoinCandidate:
         reason_text=candidate.reason_text,
         buses=tuple(choice_of(bus) for bus in candidate.buses),
         joining_text=candidate.joining_text,
+        pins=tuple(pin_choice_of(pin) for pin in candidate.pins),
+    )
+
+
+def pin_choice_of(pin: contract.JoinPinChoice) -> JoinPinChoice:
+    """One pin of the other server, for a wire."""
+    return JoinPinChoice(
+        pin_id=pin.pin_id,
+        label=pin.label,
+        is_input=pin.is_input,
+        preselected=pin.preselected,
+        reason_text=pin.reason_text,
     )
 
 

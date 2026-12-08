@@ -186,6 +186,7 @@ def pins_of(message: contract.SimulationView) -> tuple[Pin, ...]:
             pull_text=one.pull_text,
             drivers_text=one.drivers_text,
             floating=one.floating,
+            drive_text=one.drive_text,
         )
         for one in message.pins
     )

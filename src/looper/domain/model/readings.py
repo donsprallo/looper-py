@@ -305,6 +305,10 @@ class Pin:
             ``released · pulled up``.
         floating: Nobody pulls the line low and nothing pulls it: it keeps
             its last level.
+        drive_text: Why a test cannot drive it, in the server's words:
+            ``the firmware drives this output``; on a bench an input a wire
+            drives ``gateway's IGN follows thermostat's HEAT_REQ on the
+            bench``. Empty when it can be driven.
     """
 
     pin_id: int
@@ -317,6 +321,7 @@ class Pin:
     pull_text: str = ""
     drivers_text: str = ""
     floating: bool = False
+    drive_text: str = ""
 
 
 @dataclass(frozen=True)

@@ -49,6 +49,9 @@ class BoardEdgeKind(StrEnum):
     DMA_ON_BUS = "dma_on_bus"
     SOURCE_ON_PIN = "source_on_pin"
     PWM_ON_PIN = "pwm_on_pin"
+    #: A pin to the stub of the other device's pin a wire of the bench joins
+    #: it to, dashed: ``→ gateway · IGN · +50 µs`` (bench stage 2, L2-3).
+    PIN_TO_PEER = "pin_to_peer"
 
 
 #: The kinds a port is: what the firmware and the signal graph meet at.

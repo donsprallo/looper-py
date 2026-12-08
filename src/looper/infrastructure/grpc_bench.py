@@ -43,7 +43,11 @@ class GrpcBenchCalls(BenchInspector):
     def read_join_candidates(self, bus_id: int, ports: JoinPorts) -> JoinCandidates:
         """The other servers on this PC, joinable or not."""
         request = contract.JoinCandidatesRequest(
-            bus_id=bus_id, kind=_kind_of(ports.kind), uart_port=ports.uart_port
+            bus_id=bus_id,
+            kind=_kind_of(ports.kind),
+            uart_port=ports.uart_port,
+            pin_id=ports.pin_id,
+            delay_us=ports.delay_us,
         )
         describe = partial(self._stub.DescribeJoinCandidates, timeout=READ_TIMEOUT_SECONDS)
         listing = self._call(describe, request)
@@ -60,6 +64,9 @@ class GrpcBenchCalls(BenchInspector):
             kind=_kind_of(ports.kind),
             uart_port=ports.uart_port,
             peer_uart_port=ports.peer_uart_port,
+            pin_id=ports.pin_id,
+            peer_pin_id=ports.peer_pin_id,
+            delay_us=ports.delay_us,
         )
         return bench_translation.bench_state_of(self._call(self._stub.JoinBus, request))
 
