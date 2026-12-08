@@ -135,6 +135,8 @@ looper.BenchProLockedError                        # a bench refused for want of 
 
 .. autoclass:: looper.RunStatus
 
+.. autoclass:: looper.Halt
+
 .. autoclass:: looper.TimeModel
 
 .. autoclass:: looper.TimeModelParameter
@@ -322,6 +324,13 @@ until the recording reached the clock, so a reading right after `advance`
 sees the last frames too. On a bench a frame another device sent names it:
 `sender_device` (what `sender="gateway"` matches; `sender="peer"` takes any
 other device), `sender_text`, `acknowledged_by_text` and `refused_text`.
+`RunStatus.halt` says why the simulation stands, as a `looper.Halt`: `kind`
+as a lower-case word (`"breakpoint"`, `"time_limit"`, …), `text`, `short_text`,
+`place` as `(path, line)` or `None`, and `at_us`. It is `None` while the
+simulation runs, and from an older server. There is no breakpoint API in
+Python: debugging is interactive, in the window's Source page.
+`simulation.restart(..., counting=True)` rebuilds with line counts and restarts
+(`False` rebuilds without; `None`, the default, keeps the running build's way).
 `RunStatus` carries the bench's texts, `bench_text`, `peer_stop_text`,
 `bench_chip_text` and `bench_chip_hover_text`; the board a `PEER` node.
 

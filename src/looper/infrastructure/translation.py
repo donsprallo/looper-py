@@ -18,6 +18,7 @@ from looper.domain.model import (
     Description,
     EventPage,
     Exchange,
+    Halt,
     HeapUsage,
     MemoryUsage,
     Pin,
@@ -100,6 +101,22 @@ def run_status_of(message: contract.RunState) -> RunStatus:
         bench_chip_text=message.bench_chip_text,
         bench_chip_hover_text=message.bench_chip_hover_text,
         breakouts=breakout_translation.run_breakouts_of(message),
+        halt=halt_of(message),
+    )
+
+
+def halt_of(message: contract.RunState) -> Halt | None:
+    """Why the simulation stands, or None while it runs (looper-srv#13)."""
+    if not message.HasField("halt") or message.halt.kind == contract.HALT_NONE:
+        return None
+    halt = message.halt
+    place = (halt.place.path, halt.place.line) if halt.place.line else None
+    return Halt(
+        kind=contract.HaltKind.Name(halt.kind).removeprefix("HALT_").lower(),
+        text=halt.text,
+        short_text=halt.short_text,
+        place=place,
+        at_us=halt.at_us,
     )
 
 

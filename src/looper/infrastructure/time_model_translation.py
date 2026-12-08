@@ -75,16 +75,23 @@ def restart_request(
     time_model: str | None,
     time_params: Mapping[str, float],
     from_definition: bool,  # noqa: FBT001
+    *,
+    counting: bool | None = None,
 ) -> contract.RestartRequest:
-    """The request: no model keeps the one running, `from_definition` asks for looper.toml's."""
+    """The request: no model keeps the one running, `from_definition` asks for looper.toml's.
+
+    `counting` is set only when asked: absent, the server keeps the running build's way.
+    """
+    request = contract.RestartRequest(rebuild=rebuild)
+    if counting is not None:
+        request.counting = counting
     if from_definition:
-        return contract.RestartRequest(
-            rebuild=rebuild, time_model=contract.TimeModelChoice(from_definition=True)
+        request.time_model.CopyFrom(contract.TimeModelChoice(from_definition=True))
+    elif time_model is not None:
+        request.time_model.CopyFrom(
+            contract.TimeModelChoice(name=time_model, parameters=dict(time_params))
         )
-    if time_model is None:
-        return contract.RestartRequest(rebuild=rebuild)
-    choice = contract.TimeModelChoice(name=time_model, parameters=dict(time_params))
-    return contract.RestartRequest(rebuild=rebuild, time_model=choice)
+    return request
 
 
 def restart_step_of(view: contract.RestartView) -> RestartStep:

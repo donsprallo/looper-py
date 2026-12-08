@@ -23,6 +23,7 @@ from looper import (
     SimulationUnreachableError,
 )
 from looper.domain.model.event_loss import EventLoss
+from looper.domain.model.halt import Halt
 from looper.infrastructure import grpc_inspector
 from looper.infrastructure.boot_translation import chains_of
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
@@ -599,3 +600,30 @@ def test_what_a_paced_clock_slipped_comes_through(inspector: GrpcInspector) -> N
     state = inspector.run_state()
 
     assert (state.pace_ratio, state.behind_us, state.slipped_us) == (10.0, 120, 4_000)
+
+
+def test_the_run_says_why_it_stands_and_nothing_while_it_runs() -> None:
+    halted = contract.RunState(
+        halt=contract.HaltView(
+            kind=contract.HALT_BREAKPOINT,
+            text="Breakpoint 2 at app.c:73 (hit 5)",
+            short_text="BP 2",
+            place=contract.CodePlace(path="src/app.c", line=73),
+            at_us=5_000,
+        )
+    )
+
+    halt = run_status_of(halted).halt
+
+    assert halt is not None
+    assert (halt.kind, halt.short_text, halt.place, halt.at_us) == (
+        "breakpoint",
+        "BP 2",
+        ("src/app.c", 73),
+        5_000,
+    )
+    assert run_status_of(contract.RunState()).halt is None
+    limited = contract.RunState(
+        halt=contract.HaltView(kind=contract.HALT_TIME_LIMIT, text="Ran until 5 s.")
+    )
+    assert run_status_of(limited).halt == Halt(kind="time_limit", text="Ran until 5 s.")

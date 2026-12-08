@@ -23,6 +23,8 @@ class RestartInspector(ABC):
         time_model: str | None,
         time_params: Mapping[str, float],
         from_definition: bool,  # noqa: FBT001
+        *,
+        counting: bool | None = None,
     ) -> RestartStep:
         """Ask for a restart, and return at once with where it stands.
 
@@ -31,6 +33,9 @@ class RestartInspector(ABC):
             time_model: The model to restart on; None keeps the one running.
             time_params: Its parameters; one left out takes its default.
             from_definition: Restart on what looper.toml chooses instead.
+            counting: Build counting lines (True) or not (False); None keeps
+                the running build's way. Another way than the running build's
+                always builds.
         """
 
     @abstractmethod

@@ -83,6 +83,15 @@ def test_a_restart_names_a_model_only_when_one_is_asked_for() -> None:
         {"step_us": 100},
     )
     assert toml.time_model.from_definition
+    assert not plain.HasField("counting")
+
+
+def test_a_restart_request_carries_counting_only_when_asked() -> None:
+    counting = time_model_translation.restart_request(False, None, {}, False, counting=True)  # noqa: FBT003
+    plain = time_model_translation.restart_request(False, None, {}, False, counting=False)  # noqa: FBT003
+
+    assert (counting.HasField("counting"), counting.counting) == (True, True)
+    assert (plain.HasField("counting"), plain.counting) == (True, False)
 
 
 def test_a_refusal_comes_back_with_its_parameter() -> None:
