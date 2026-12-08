@@ -11,11 +11,12 @@ from abc import ABC, abstractmethod
 from collections.abc import Sequence
 
 from looper.domain.model.registers import RegisterMap, RegisterValue
+from looper.domain.model.rtt import RttBlock
 from looper.domain.model.target import Target
 
 
 class BoardDebugInspector(ABC):
-    """The core of the chip at the probe, and its peripheral registers."""
+    """The core of the chip at the probe, its peripheral registers, and RTT."""
 
     @abstractmethod
     def read_target(self) -> Target:
@@ -49,5 +50,24 @@ class BoardDebugInspector(ABC):
         Raises:
             SimulationRefusedError: If there is no map, or the server runs a
                 simulation; the message says why.
+            ProFeatureLockedError: If the licence does not unlock hardware.
+        """
+
+    @abstractmethod
+    def read_rtt(self) -> RttBlock:
+        """The firmware's RTT control block and its channels, or why there is none.
+
+        Raises:
+            SimulationRefusedError: If the server runs a simulation.
+            ProFeatureLockedError: If the licence does not unlock hardware.
+        """
+
+    @abstractmethod
+    def write_rtt(self, channel: int, data: bytes) -> None:
+        """Write bytes into a down channel, for the firmware to read.
+
+        Raises:
+            SimulationRefusedError: If the channel is not a down channel, or
+                the server runs a simulation; the message is its sentence.
             ProFeatureLockedError: If the licence does not unlock hardware.
         """

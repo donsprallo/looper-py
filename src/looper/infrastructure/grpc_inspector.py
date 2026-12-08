@@ -88,7 +88,8 @@ RUNNING_IMAGE = contract.ImageScope()
 
 #: The kinds of event a test looks at; the stream also carries pin changes,
 #: calls, applied commands and more. A PWM's changes say when it got to a duty,
-#: a switch of the graph when a group or a block went on or off.
+#: a switch of the graph when a group or a block went on or off; on a board,
+#: RTT carries the firmware's output and the input written to it.
 EVENT_KINDS = [
     contract.EVENT_KIND_SAMPLE,
     contract.EVENT_KIND_PIN,
@@ -98,6 +99,7 @@ EVENT_KINDS = [
     contract.EVENT_KIND_INTERRUPT,
     contract.EVENT_KIND_PWM,
     contract.EVENT_KIND_GRAPH_SWITCH,
+    contract.EVENT_KIND_RTT,
 ]
 
 

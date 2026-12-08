@@ -20,6 +20,7 @@ from looper.domain.model.halt import Halt
 from looper.domain.model.interrupt_facts import InterruptMark
 from looper.domain.model.marks import FlashMark, ResetMark
 from looper.domain.model.pwm import PwmChange
+from looper.domain.model.rtt import RttBytes
 from looper.domain.model.time_models import ActiveTimeModel, TimeModel
 
 
@@ -162,6 +163,7 @@ class EventPage:
         pwm_changes: The changes of the PWM outputs on the page.
         graph_switches: The groups and blocks of the graph switched on the page.
         pin_changes: The pins that changed level on the page.
+        rtt: The bytes that moved on a board's RTT channels on the page.
     """
 
     samples: tuple[Sample, ...] = ()
@@ -176,6 +178,7 @@ class EventPage:
     pwm_changes: tuple[PwmChange, ...] = ()
     graph_switches: tuple[GraphSwitchMark, ...] = ()
     pin_changes: tuple[PinChange, ...] = ()
+    rtt: tuple[RttBytes, ...] = ()
 
 
 @dataclass(frozen=True)

@@ -34,6 +34,7 @@ from looper.application.ports import (
     SimulationUnreachableError,
 )
 from looper.application.registers import Registers
+from looper.application.rtt import RttChannel
 from looper.application.simulation import Simulation
 from looper.application.triggers import Triggers
 from looper.domain.model import (
@@ -210,6 +211,7 @@ from looper.domain.model.registers import (
     RegisterMap,
     RegisterValue,
 )
+from looper.domain.model.rtt import RttBlock, RttBytes, RttChannelInfo
 from looper.domain.model.servers import AnnouncedServer
 from looper.domain.model.target import BoardFault, FaultBit, Target
 from looper.infrastructure.bench_run import BenchProLockedError
@@ -379,6 +381,10 @@ __all__ = [
     "RegisterField",
     "RegisterValue",
     "FieldValue",
+    "RttChannel",
+    "RttBlock",
+    "RttBytes",
+    "RttChannelInfo",
     "Footprint",
     "FootprintFile",
     "FootprintSymbol",

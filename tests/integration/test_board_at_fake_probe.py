@@ -127,3 +127,25 @@ def test_without_an_svd_the_registers_say_how_to_name_one(board: looper.Simulati
     assert "[target] svd" in registers.unavailable_text
     with pytest.raises(looper.SimulationRefusedError, match=r"\[target\] svd"):
         registers.read("GPIOA.ODR")
+
+
+def test_the_firmware_s_rtt_lines_are_waited_for(board: looper.Simulation) -> None:
+    _needs(board, "rtt")
+    terminal = board.rtt()
+
+    first = terminal.expect_line(r"^tick \d+$", timeout_s=5.0)
+    second = terminal.expect_line(r"^tick \d+$", timeout_s=5.0)
+
+    assert int(second.split()[1]) == int(first.split()[1]) + 1
+    assert f"{first}\n{second}\n" in terminal.read_text()
+
+
+def test_what_is_written_into_rtt_comes_back_from_the_firmware(board: looper.Simulation) -> None:
+    _needs(board, "rtt")
+    terminal = board.rtt()
+
+    terminal.write("hello\n")
+
+    assert terminal.expect_line("hello", timeout_s=5.0) == "hello"
+    with pytest.raises(looper.SimulationRefusedError, match="not a down channel"):
+        board.rtt(2).write("x")

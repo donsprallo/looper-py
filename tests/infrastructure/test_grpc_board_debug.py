@@ -1,4 +1,4 @@
-"""A board at a probe through the gRPC adapter: core, fault, registers (looper-srv#17)."""
+"""A board at a probe through the gRPC adapter: core, fault, registers, RTT (looper-srv#17)."""
 
 from __future__ import annotations
 
@@ -31,6 +31,8 @@ class BoardServicer(service.InspectorServicer):  # type: ignore[misc]
         self.target = HALTED
         self.refusal: tuple[grpc.StatusCode, str] | None = None
         self.register_reads: list[Any] = []
+        self.rtt_writes: list[Any] = []
+        self.event_filters: list[Any] = []
 
     def ObserveTarget(self, request: Any, context: Any) -> contract.TargetView:
         if self.refusal is not None:
@@ -48,6 +50,28 @@ class BoardServicer(service.InspectorServicer):  # type: ignore[misc]
         )
         gpioa = contract.PeripheralView(name="GPIOA", base_address=0x4002_0000, registers=[idr])
         return contract.RegisterMap(source_text="test.svd", peripherals=[gpioa])
+
+    def ObserveRtt(self, request: Any, context: Any) -> contract.RttView:
+        up = contract.RttChannelView(channel=0, direction=contract.RTT_UP, bytes=14)
+        down = contract.RttChannelView(channel=0, direction=contract.RTT_DOWN, size=16)
+        return contract.RttView(text="RTT control block", found=True, channels=[up, down])
+
+    def WriteRtt(self, request: Any, context: Any) -> contract.Ack:
+        self.rtt_writes.append(request)
+        if request.channel != 0:
+            text = f"RTT channel {request.channel} is not a down channel."
+            return contract.Ack(refusal=contract.REFUSAL_UNKNOWN_TARGET, refusal_text=text)
+        return contract.Ack()
+
+    def ReadEvents(self, request: Any, context: Any) -> contract.EventBatch:
+        self.event_filters.append(request.filter)
+        up = contract.RttEvent(channel=0, direction=contract.RTT_UP, data=b"tick 1\n")
+        down = contract.RttEvent(channel=0, direction=contract.RTT_DOWN, data=b"hi\n")
+        events = [
+            contract.Event(event_seq=4, sim_us=100, rtt=up),
+            contract.Event(event_seq=5, sim_us=120, rtt=down),
+        ]
+        return contract.EventBatch(events=events, next_event_seq=6)
 
     def ReadRegisters(self, request: Any, context: Any) -> contract.RegisterValues:
         self.register_reads.append(request)
@@ -188,3 +212,33 @@ def test_registers_are_read_by_number_with_side_effects_only_when_asked(
     assert (list(asked.register_ids), asked.with_side_effects) == ([7], True)
     assert (value.raw, value.display_value, value.read) == (0x20, "0x0000_0020", True)
     assert (value.field("IDR5").value_text, value.note) == ("1 · high", "read while the core runs")
+
+
+def test_the_rtt_block_comes_with_its_channels_by_direction(inspector: GrpcInspector) -> None:
+    block = inspector.read_rtt()
+
+    assert (block.text, block.found) == ("RTT control block", True)
+    assert [(one.direction, one.moved_bytes) for one in block.channels] == [("up", 14), ("down", 0)]
+
+
+def test_rtt_bytes_are_written_and_a_refusal_carries_the_server_s_sentence(
+    inspector: GrpcInspector, servicer: BoardServicer
+) -> None:
+    inspector.write_rtt(0, b"hello\n")
+
+    with pytest.raises(SimulationRefusedError, match="RTT channel 2 is not a down channel."):
+        inspector.write_rtt(2, b"x")
+    assert (servicer.rtt_writes[0].channel, servicer.rtt_writes[0].data) == (0, b"hello\n")
+
+
+def test_rtt_events_are_asked_for_and_come_with_their_direction(
+    inspector: GrpcInspector, servicer: BoardServicer
+) -> None:
+    page = inspector.read_events(epoch=0, from_event_seq=0)
+
+    assert contract.EVENT_KIND_RTT in servicer.event_filters[0].kinds
+    assert [(one.event_seq, one.direction, one.data) for one in page.rtt] == [
+        (4, "up", b"tick 1\n"),
+        (5, "down", b"hi\n"),
+    ]
+    assert page.rtt[0].at_us == 100
