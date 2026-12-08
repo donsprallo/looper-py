@@ -83,6 +83,8 @@ outlives that power-on and comes in the boot it begins, so the sweep needs no
 `advance` of its own. `off_for_us` is the time the board stays without power:
 without it the bench still holds the update button when the board comes back, and
 slot A copies itself again. See [Power cuts in turn](../guides/bootloader.md#power-cuts-in-turn).
+The window can write this test: **Copy test code** in the POWER form of its Boot
+element.
 
 ## Reading the numbers
 

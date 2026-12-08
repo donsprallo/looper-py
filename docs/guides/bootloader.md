@@ -232,6 +232,10 @@ for after in looper.sweep_power_cuts(
     outcomes[after] = simulation.flash().partition("app_b").header().state
 ```
 
+The window's Boot element can write this test for you: in its POWER form, **Copy
+test code** copies a pytest test with `looper.sweep_power_cuts`, using the form's
+step, *During* and *Off for*, and a `scenario()` stub to fill in.
+
 `sweep_power_cuts` takes no seed. To cut with one, write the loop yourself: lay
 the flash down, `reset("power-on")`, arm the cut with `seed=`, run the scenario.
 
