@@ -202,7 +202,7 @@ from looper.domain.model.content_conditions import (
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
 from looper.domain.model.servers import AnnouncedServer
-from looper.domain.model.target import Target
+from looper.domain.model.target import BoardFault, FaultBit, Target
 from looper.infrastructure.bench_run import BenchProLockedError
 from looper.infrastructure.looper_cli import LooperCliError, ServerStartError
 from looper.starting import ContractMismatchError, attach_board, connect, run, run_bench, servers
@@ -361,6 +361,8 @@ __all__ = [
     "WatchFormat",
     # contract wave 2026-12: looper-srv#12
     "Target",
+    "BoardFault",
+    "FaultBit",
     "Footprint",
     "FootprintFile",
     "FootprintSymbol",

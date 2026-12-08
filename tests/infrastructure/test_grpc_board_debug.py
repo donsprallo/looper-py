@@ -93,3 +93,55 @@ def test_a_board_without_a_licence_is_locked(
 
     with pytest.raises(ProFeatureLockedError, match="looper Pro"):
         inspector.read_target()
+
+
+def test_a_fault_comes_decoded_with_its_bits_its_line_and_its_address(
+    inspector: GrpcInspector, servicer: BoardServicer
+) -> None:
+    servicer.target = contract.TargetView(
+        chip="STM32L152RETx",
+        core_state=contract.CORE_STATE_HALTED,
+        fault=contract.FaultView(
+            kind=contract.FAULT_KIND_HARD,
+            title_text="HardFault, escalated from a BusFault: precise data bus error",
+            short_text="HardFault · PRECISERR",
+            bits=[
+                contract.FaultBit(register="HFSR", name="FORCED", text="Escalated."),
+                contract.FaultBit(register="CFSR.BFSR", name="PRECISERR", text="Precise."),
+            ],
+            stacked_at=contract.CodePlace(path="src/main.c", line=88),
+            stacked_pc_text="0x08000412 main.c:88 (stacked PC)",
+            fault_address=0x2000_5040,
+            fault_address_text="0x20005040 · app.buffer + 64 (just past its end)",
+            advice_text="Look at the index.",
+        ),
+    )
+
+    fault = inspector.read_target().fault
+
+    assert fault is not None
+    assert (fault.kind, fault.short) == ("hard", "HardFault · PRECISERR")
+    assert [(one.register, one.name) for one in fault.bits] == [
+        ("HFSR", "FORCED"),
+        ("CFSR.BFSR", "PRECISERR"),
+    ]
+    assert fault.stacked_place == ("src/main.c", 88)
+    assert (fault.fault_address, fault.advice) == (0x2000_5040, "Look at the index.")
+
+
+def test_a_lockup_is_named_by_its_kind(inspector: GrpcInspector, servicer: BoardServicer) -> None:
+    servicer.target = contract.TargetView(
+        core_state=contract.CORE_STATE_LOCKED_UP,
+        fault=contract.FaultView(kind=contract.FAULT_KIND_LOCKUP, title_text="Locked up."),
+    )
+
+    fault = inspector.read_target().fault
+
+    assert fault is not None
+    assert (fault.kind, fault.title, fault.stacked_place) == ("lockup", "Locked up.", None)
+
+
+def test_a_running_board_has_no_fault(inspector: GrpcInspector, servicer: BoardServicer) -> None:
+    servicer.target = contract.TargetView(core_state=contract.CORE_STATE_RUNNING)
+
+    assert inspector.read_target().fault is None

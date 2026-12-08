@@ -73,3 +73,9 @@ def test_a_global_in_flash_is_refused_with_the_server_s_sentence(board: looper.S
 
     with pytest.raises(looper.SimulationRefusedError, match="looper writes RAM only"):
         board.write_variable(watch.channel_id, 3)
+
+
+def test_a_running_board_has_no_fault(board: looper.Simulation) -> None:
+    _needs(board, "fault_analysis")
+
+    assert board.target().fault is None
