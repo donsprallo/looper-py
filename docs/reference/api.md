@@ -42,6 +42,10 @@ looper.SignalLabel, looper.LabelState, looper.BlockState, looper.GraphCapacity  
 looper.SwitchGroup, looper.GroupDo, looper.ChainGroupState, looper.GraphSwitchMark  # switching groups
 looper.TimeModel, looper.TimeModelParameter, looper.ActiveTimeModel  # time models
 looper.PwmOutput, looper.PwmOutputs               # the PWM outputs of contract.toml
+looper.attach_board                               # a board at a debug probe (Pro)
+looper.Target, looper.BoardFault, looper.FaultBit # what its core does, and a fault decoded
+looper.Registers, looper.RegisterValue, looper.FieldValue  # the chip's peripheral registers
+looper.RttChannel, looper.RttBlock                # the firmware's RTT channels
 looper.run_bench, looper.Bench                    # devices with joined buses on one clock (Pro)
 looper.BenchState, looper.BenchDevice, looper.BenchPhase, looper.JoinedBus, looper.BenchMark
 looper.JoinCandidates, looper.JoinCandidate, looper.JoinBusChoice  # joining from a running simulation
@@ -382,6 +386,52 @@ with the server's sentence; a join that did not go through raises
    :members: preselected_bus
 
 .. autoclass:: looper.JoinBusChoice
+```
+
+## A real board (Pro)
+
+`looper.attach_board` starts `looper-srv hardware` for a board at a debug probe
+and returns a `Simulation` of it. Its watches are read and written through the
+probe -- RAM only -- and three calls say more about the chip: `target()`,
+`registers()` and `rtt()`, listed with `Simulation` above. They are part of looper Pro; on a simulation they
+raise `SimulationRefusedError`. The recipe
+[Testing firmware on a board](../recipes/board.md) walks through them.
+
+```{eval-rst}
+.. autofunction:: looper.attach_board
+
+.. autoclass:: looper.Target
+
+.. autoclass:: looper.BoardFault
+   :members: bit
+
+.. autoclass:: looper.FaultBit
+
+.. autoclass:: looper.Registers
+   :members:
+
+.. autoclass:: looper.RegisterMap
+   :members: register
+
+.. autoclass:: looper.Peripheral
+
+.. autoclass:: looper.PeripheralRegister
+
+.. autoclass:: looper.RegisterField
+
+.. autoclass:: looper.RegisterValue
+   :members: field
+
+.. autoclass:: looper.FieldValue
+
+.. autoclass:: looper.RttChannel
+   :members:
+
+.. autoclass:: looper.RttBlock
+
+.. autoclass:: looper.RttChannelInfo
+
+.. autoclass:: looper.RttBytes
 ```
 
 ## Breakouts: a bus out to the host
