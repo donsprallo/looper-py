@@ -43,6 +43,7 @@ from looper.domain.model.signal_parts import (
     InputSpec,
     LimitSettings,
     NodeOutput,
+    PinPull,
     SampleMode,
     SampleSettings,
     SignalNode,
@@ -71,6 +72,7 @@ __all__ = [
     "SignalNode",
     "SignalNodeKind",
     "SignalPinTarget",
+    "PinPull",
     "SignalProbe",
     "SignalTarget",
     "SlewSettings",
@@ -194,14 +196,24 @@ class SignalGraph(OperationBuilding, LimitBuilding, LabelBuilding, ChainBuilding
         """Drive an analog input from one output of a node."""
         return replace(self, targets=(*self.targets, SignalTarget(channel_id, node, output)))
 
-    def drive_pin(self, pin_id: int, node: str, output: int = 0) -> SignalGraph:
+    def drive_pin(
+        self,
+        pin_id: int,
+        node: str,
+        output: int = 0,
+        open_drain: bool = False,  # noqa: FBT001, FBT002 -- the export writes it by name
+        pull: PinPull = PinPull.FIRMWARE,
+    ) -> SignalGraph:
         """Drive a digital input pin from one output of a node: high from 0.5, low below.
 
         The edges reach the firmware as a real pin's would, its EXTI
         included. Only an input pin can be driven; the server refuses an
-        output with a sentence.
+        output with a sentence. With `open_drain` the node pulls the pin
+        low below 0.5 and lets go from 0.5 up, wired-AND with the
+        firmware's open-drain output, which it may share, and with a test's
+        drives; `pull` is the board's pull where the firmware names none.
         """
-        target = SignalPinTarget(pin_id, node, output)
+        target = SignalPinTarget(pin_id, node, output, open_drain, PinPull(pull))
         return replace(self, pin_targets=(*self.pin_targets, target))
 
     def probe(self, name: str, node: str, output: int = 0, sample_us: int = 0) -> SignalGraph:

@@ -14,10 +14,11 @@ from typing import Any
 import grpc
 import pytest
 
-from looper import Polarity, SampleMode, Signal, SignalGraph
+from looper import PinPull, Polarity, SampleMode, Signal, SignalGraph
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 from looper.infrastructure.grpc_inspector import GrpcInspector
+from looper.infrastructure.translation import pins_of
 
 DELAY_TEXT = "BUTTON_MODE↑ → MCP_2↑ 7.50 ms, 4 delays"
 
@@ -194,6 +195,42 @@ def test_a_sample_and_hold_on_a_chain_event_and_its_sample_go_out(
     assert (take.kind, take.block.action.sample.node_key) == ("sample", "ev")
     assert inspector.read_signal_graph().node("ev").sampled_by_text == (
         "sampled by ZC sync · 12 times"
+    )
+
+
+def test_an_open_drain_pin_target_goes_out_with_its_pull(
+    servicer: LogicServicer, inspector: GrpcInspector
+) -> None:
+    graph = SignalGraph().value("pull", 1.0).drive_pin(1, "pull", open_drain=True, pull=PinPull.UP)
+
+    inspector.apply_signal_graph(graph)
+
+    assert servicer.graph is not None
+    target = servicer.graph.pin_targets[0]
+    assert (target.pin_id, target.open_drain, target.pull) == (1, True, contract.PIN_PULL_UP)
+
+
+def test_a_wired_pin_comes_back_with_its_line() -> None:
+    view = contract.SimulationView(
+        pins=[
+            contract.PinView(
+                pin_id=1,
+                name="RESET_LINE",
+                level="low",
+                is_drivable=True,
+                open_drain=True,
+                pull_text="pull-up",
+                drivers_text="the firmware and the graph pull it low",
+            )
+        ]
+    )
+
+    (pin,) = pins_of(view)
+
+    assert pin.open_drain and not pin.floating
+    assert (pin.pull_text, pin.drivers_text) == (
+        "pull-up",
+        "the firmware and the graph pull it low",
     )
 
 

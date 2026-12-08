@@ -2333,6 +2333,9 @@ message PinView {
   // Every driver that pulls it low now, or who let it go: "the firmware and
   // the graph pull it low", "released · pulled up".
   string drivers_text = 26;
+  // A wired-AND line nobody pulls low and nothing pulls: it keeps its last
+  // level, which `level` says (CAPABILITY_OPEN_DRAIN; signals stage 3, S3-5).
+  bool floating = 27;
 }
 
 message SimulationView {

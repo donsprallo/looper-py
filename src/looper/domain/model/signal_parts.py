@@ -294,6 +294,17 @@ class SignalTarget:
     output: int = 0
 
 
+class PinPull(StrEnum):
+    """The board's pull an open-drain pin target names (signals stage 3, S3-5)."""
+
+    #: None of its own: the firmware's pull counts, and without one the line floats.
+    FIRMWARE = "firmware"
+    #: A pull-up on the board, where the firmware names none.
+    UP = "up"
+    #: A pull-down on the board, where the firmware names none.
+    DOWN = "down"
+
+
 @dataclass(frozen=True)
 class SignalPinTarget:
     """A digital input pin the graph drives: high while the node gives 0.5 or more.
@@ -306,11 +317,17 @@ class SignalPinTarget:
         pin_id: The input pin driven.
         node: The key of the node that drives it, usually a comparator.
         output: Which of the node's outputs; only a model has more than one.
+        open_drain: Pull the pin low below 0.5 and let go from 0.5 up,
+            beside every other driver of the line -- the firmware's
+            open-drain output, a test's drive -- none of which comes first.
+        pull: The board's pull of an open-drain target.
     """
 
     pin_id: int
     node: str
     output: int = 0
+    open_drain: bool = False
+    pull: PinPull = PinPull.FIRMWARE
 
 
 @dataclass(frozen=True)

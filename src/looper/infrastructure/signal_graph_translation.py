@@ -12,6 +12,7 @@ from looper.domain.model import (
     EventLink,
     ModelParameter,
     NodeOutput,
+    PinPull,
     SignalGraph,
     SignalLabel,
     SignalModel,
@@ -22,6 +23,13 @@ from looper.domain.model import (
 from looper.infrastructure.chain_translation import block_request_of
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.signal_translation import signal_view_of
+
+#: A pin target's pull, by the contract's numbers.
+PULLS = {
+    PinPull.FIRMWARE: contract.PIN_PULL_NONE,
+    PinPull.UP: contract.PIN_PULL_UP,
+    PinPull.DOWN: contract.PIN_PULL_DOWN,
+}
 
 
 def signal_graph_request_of(graph: SignalGraph) -> contract.SignalGraphRequest:
@@ -44,7 +52,13 @@ def signal_graph_request_of(graph: SignalGraph) -> contract.SignalGraphRequest:
         ],
         probes=[_probe_request_of(one) for one in graph.probes],
         pin_targets=[
-            contract.SignalPinTargetRequest(pin_id=one.pin_id, node=one.node, output=one.output)
+            contract.SignalPinTargetRequest(
+                pin_id=one.pin_id,
+                node=one.node,
+                output=one.output,
+                open_drain=one.open_drain,
+                pull=PULLS[one.pull],
+            )
             for one in graph.pin_targets
         ],
         labels=[_label_request_of(one) for one in graph.labels],

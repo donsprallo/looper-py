@@ -182,6 +182,10 @@ def pins_of(message: contract.SimulationView) -> tuple[Pin, ...]:
             is_drivable=one.is_drivable,
             is_driven_by_graph=one.is_driven_by_graph,
             set_by_text=one.set_by_text,
+            open_drain=one.open_drain,
+            pull_text=one.pull_text,
+            drivers_text=one.drivers_text,
+            floating=one.floating,
         )
         for one in message.pins
     )
