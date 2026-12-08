@@ -7,6 +7,11 @@ the catalogue entry and the sampled value, nothing to decode further.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Literal
+
+#: How a watch's value is written (looper-srv#10): as its type reads, or the stored number
+#: whole, in hexadecimal, in binary, or as a C character literal.
+WatchFormat = Literal["natural", "decimal", "hex", "binary", "char"]
 
 
 @dataclass(frozen=True)
@@ -57,8 +62,14 @@ class Watch:
         value: The value now.
         bit_offset: Where a bit field begins, zero otherwise.
         bit_width: How wide a bit field is, zero otherwise.
-        display_value: The value written the way its own type reads.
+        display_value: The value written in the watch's format: the way its
+            own type reads, unless another format was chosen.
         range_text: What the variable can hold, such as ``uint8, 0 to 255``.
+        format: The format `display_value` follows.
+        formats: The formats this variable offers, ``natural`` first; a float
+            or a flag offers ``natural`` alone, ``char`` needs 8 bits.
+        format_note: What the format shows, such as ``hex shows the stored
+            number, before the scaling``; empty for ``natural``.
     """
 
     channel_id: int
@@ -73,3 +84,6 @@ class Watch:
     bit_width: int = 0
     display_value: str = ""
     range_text: str = ""
+    format: WatchFormat = "natural"
+    formats: tuple[WatchFormat, ...] = ()
+    format_note: str = ""

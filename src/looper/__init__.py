@@ -152,6 +152,7 @@ from looper.domain.model import (
     Value,
     Variable,
     Watch,
+    WatchFormat,
     WhileWaiting,
     Width,
     step_port,
@@ -189,6 +190,7 @@ from looper.domain.model.breakouts import (
     HostPort,
     RunBreakouts,
 )
+from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
 from looper.domain.model.servers import AnnouncedServer
 from looper.infrastructure.bench_run import BenchProLockedError
@@ -338,6 +340,13 @@ __all__ = [
     "Value",
     "Variable",
     "Watch",
+    "WatchFormat",
+    # contract wave 2026-12: looper-srv#12
+    "Footprint",
+    "FootprintFile",
+    "FootprintSymbol",
+    "Region",
+    "Section",
     "Width",
     "__version__",
     "AnnouncedServer",

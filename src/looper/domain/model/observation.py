@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from looper.domain.model.boot import BootChain, PartitionHeader
 from looper.domain.model.dma import DmaChannels
 from looper.domain.model.event_loss import EventLoss
+from looper.domain.model.footprint import Footprint
 from looper.domain.model.interrupt_facts import InterruptMark, RunFindingReading
 from looper.domain.model.interrupts import Interrupts
 from looper.domain.model.marks import FlashMark, ResetMark
@@ -60,6 +61,8 @@ class Observation:
         pin_names: The pins the firmware registered, to name them when one is missing.
         pin_delays: The server's measurement of each delay between two pins
             an expectation is about.
+        footprint: The firmware's size on the target (looper-srv#12); read
+            only when an expectation is about it.
     """
 
     samples: tuple[Sample, ...]
@@ -83,6 +86,7 @@ class Observation:
     pin_measurements: dict[str, PinMeasurement] = field(default_factory=dict)
     pin_names: tuple[str, ...] = ()
     pin_delays: dict[PinDelay, PinMeasurement] = field(default_factory=dict)
+    footprint: Footprint | None = None
 
     @property
     def lost_events(self) -> int:

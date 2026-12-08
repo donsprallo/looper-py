@@ -121,7 +121,7 @@ from looper.domain.model.triggers import (
     Value,
     Width,
 )
-from looper.domain.model.variables import Variable, Watch
+from looper.domain.model.variables import Variable, Watch, WatchFormat
 
 __all__ = [
     "ActiveTimeModel",
@@ -220,6 +220,7 @@ __all__ = [
     "Value",
     "Variable",
     "Watch",
+    "WatchFormat",
     "Width",
     "Clock",
     "Start",

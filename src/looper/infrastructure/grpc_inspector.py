@@ -65,6 +65,7 @@ from looper.infrastructure.grpc_graph import GrpcGraphCalls
 from looper.infrastructure.grpc_interrupts import GrpcInterruptCalls
 from looper.infrastructure.grpc_pwm import GrpcPwmCalls
 from looper.infrastructure.grpc_restart import GrpcRestartCalls
+from looper.infrastructure.grpc_target_views import GrpcTargetViewCalls
 
 #: How long reaching a server may take before it counts as absent.
 CONNECT_TIMEOUT_SECONDS = 5.0
@@ -107,6 +108,8 @@ class GrpcInspector(
     GrpcBoardCalls,
     GrpcBenchCalls,
     GrpcBreakoutCalls,
+    # contract wave 2026-12: looper-srv#10, #12
+    GrpcTargetViewCalls,
     Inspector,
 ):
     """The inspector contract, spoken to a server at one address."""

@@ -64,6 +64,17 @@ with the server's ` · 2 ZC↑ without GATE↑`. Without `CAPABILITY_PIN_DELAY`,
 
 Without the instrument they fail, saying so.
 
+## Size on the target -- `check.footprint()`
+
+| Expectation | Met when | Needs in `looper.toml` |
+| --- | --- | --- |
+| `footprint().within_budget()` | no region of the cross build is over its budget or over itself | `[target] elf`; `map` or `[target.regions]` for regions; `budget` for budgets |
+| `footprint().within_budget("RAM")` | the one region is | the same |
+
+Fails with the server's sentence for the region over its budget, for example
+`RAM over the budget of 80 % by 1.2 kB`, and with the `unavailable_text` when
+there is no cross ELF.
+
 ## Buses -- `check.bus(bus_id, name)`
 
 | Expectation | Met when | Outcome when not met |

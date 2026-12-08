@@ -30,6 +30,7 @@ from looper.domain.model import (
 from looper.domain.model.event_loss import EventLoss, RingCount
 from looper.infrastructure import (
     breakout_translation,
+    footprint_translation,
     interrupt_translation,
     mark_translation,
     pwm_translation,
@@ -233,6 +234,9 @@ def watch_of(message: contract.WatchView) -> Watch:
         bit_width=message.bit_width,
         display_value=message.display_value,
         range_text=message.range_text,
+        format=footprint_translation.format_of(message),
+        formats=footprint_translation.offered_formats_of(message),
+        format_note=message.format_note,
     )
 
 

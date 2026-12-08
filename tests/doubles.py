@@ -46,6 +46,7 @@ from looper.domain.model import (
 from looper.domain.model.event_loss import EventLoss
 from pwm_doubles import ScriptedPwms
 from restart_doubles import ScriptedRestarts
+from target_view_doubles import ScriptedTargetViews
 
 #: How many events one page of the stream holds, so that paging is exercised.
 PAGE_SIZE = 2
@@ -60,6 +61,7 @@ class ScriptedInspector(
     ScriptedBoard,
     ScriptedBench,
     ScriptedBreakouts,
+    ScriptedTargetViews,
     Inspector,
 ):
     """Answers from fixed state and writes down every request."""
@@ -73,6 +75,7 @@ class ScriptedInspector(
         ScriptedBoard.__init__(self)
         ScriptedBench.__init__(self)
         ScriptedBreakouts.__init__(self)
+        ScriptedTargetViews.__init__(self)
         self.description = Description(
             contract_version=3, firmware_name="blinky", capabilities=("pwm", "pin_measure")
         )

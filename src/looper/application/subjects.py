@@ -21,6 +21,7 @@ from looper.domain.checks import (
     CallWasAnswered,
     ChannelReaches,
     ChannelStaysBetween,
+    FootprintWithinBudget,
     HeapStaysBelow,
     HeaviestFunctionIs,
     MessageCount,
@@ -163,6 +164,21 @@ class MemoryExpectation:
     def nothing_leaked(self) -> Expectations:
         """Expect everything taken over the window to have been given back."""
         return self._expectations.add(NothingLeaked())
+
+
+class FootprintExpectation:
+    """What is expected of the firmware's size on the target (looper-srv#12)."""
+
+    def __init__(self, expectations: Expectations) -> None:
+        self._expectations = expectations
+
+    def within_budget(self, region: str = "") -> Expectations:
+        """Expect every region -- or the one named, such as ``RAM`` -- within its budget.
+
+        The budgets are ``[target] budget`` of ``looper.toml``; a region
+        without one only has to fit itself.
+        """
+        return self._expectations.add(FootprintWithinBudget(region))
 
 
 class StackExpectation:
