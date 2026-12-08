@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from looper.application.bus_naming import bus_id_named, channel_id_named
 from looper.application.ports import Inspector
-from looper.domain.model.content_conditions import Analog, Exchange
+from looper.domain.model.content_conditions import AnalogCondition, ExchangeCondition
 from looper.domain.model.directions import Crossing, Polarity
 
 #: The directions a test may name, from the firmware's side: it sends (tx), it receives (rx).
@@ -33,7 +33,7 @@ def exchange_condition(
     starts_with: bytes | None = None,
     address: int | None = None,
     in_response: bool = False,
-) -> Exchange:
+) -> ExchangeCondition:
     """An exchange on `bus` whose bytes contain, or start with, a pattern.
 
     Raises:
@@ -44,7 +44,7 @@ def exchange_condition(
     if contains is not None and starts_with is not None:
         raise ValueError("give contains= or starts_with=, not both")
     pattern = contains if contains is not None else starts_with or b""
-    return Exchange(
+    return ExchangeCondition(
         bus_id_named(inspector, bus),
         direction=_crossing(direction),
         address=address,
@@ -62,7 +62,7 @@ def analog_condition(
     falls_below: float | None = None,
     crosses: float | None = None,
     hysteresis: float = 0.0,
-) -> Analog:
+) -> AnalogCondition:
     """`channel` rises above, falls below, or crosses a level: exactly one of the three.
 
     Raises:
@@ -78,7 +78,7 @@ def analog_condition(
     if len(given) != 1:
         raise ValueError("give exactly one of rises_above=, falls_below= or crosses=")
     direction, level = given[0]
-    return Analog(channel_id_named(inspector, channel), level, hysteresis, direction)
+    return AnalogCondition(channel_id_named(inspector, channel), level, hysteresis, direction)
 
 
 def _crossing(direction: str) -> Crossing:

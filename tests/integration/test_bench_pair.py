@@ -83,7 +83,7 @@ def bench(tmp_path_factory: pytest.TempPathFactory) -> Iterator[looper.Bench]:
         yield started
 
 
-def _set_point_dc(status: looper.BusExchange) -> int:
+def _set_point_dc(status: looper.Exchange) -> int:
     """The set point a status 0x120 carries, in 0.1 degC."""
     return int.from_bytes(status.payload[2:4], "little", signed=True)
 

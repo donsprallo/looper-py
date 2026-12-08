@@ -27,7 +27,11 @@ from looper.domain.model import (
     Value,
     Width,
 )
-from looper.domain.model.content_conditions import Analog, Exchange
+from looper.domain.model.content_conditions import (
+    AnalogCondition,
+    ExchangeCondition,
+    SequenceCondition,
+)
 from looper.domain.model.event_conditions import Interrupt, ResetSeen
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 
@@ -127,10 +131,12 @@ def condition_of(condition: TriggerCondition) -> contract.TriggerCondition:
         case ResetSeen(cause):
             seen = contract.ResetCondition(cause=cause)  # type: ignore[arg-type]
             return contract.TriggerCondition(reset=seen)
-        case Exchange():
+        case ExchangeCondition():
             return contract.TriggerCondition(exchange=_exchange_of(condition))
-        case Analog():
+        case AnalogCondition():
             return contract.TriggerCondition(analog=_analog_of(condition))
+        case SequenceCondition():
+            return contract.TriggerCondition(sequence=_sequence_of(condition))
 
 
 def trigger_of(view: contract.TriggerView) -> Trigger:
@@ -168,7 +174,7 @@ def _width_of(width: Width) -> contract.WidthCondition:
     )
 
 
-def _exchange_of(exchange: Exchange) -> contract.ExchangeCondition:
+def _exchange_of(exchange: ExchangeCondition) -> contract.ExchangeCondition:
     """The exchange condition; an address left out means every address."""
     message = contract.ExchangeCondition(
         bus_id=exchange.bus_id,
@@ -186,12 +192,21 @@ def _exchange_of(exchange: Exchange) -> contract.ExchangeCondition:
     return message
 
 
-def _analog_of(analog: Analog) -> contract.AnalogCondition:
+def _analog_of(analog: AnalogCondition) -> contract.AnalogCondition:
     return contract.AnalogCondition(
         channel_id=analog.channel_id,
         level=analog.level,
         hysteresis=analog.hysteresis,
         direction=POLARITIES[analog.direction],
+    )
+
+
+def _sequence_of(sequence: SequenceCondition) -> contract.SequenceCondition:
+    return contract.SequenceCondition(
+        first=condition_of(sequence.first),
+        second=condition_of(sequence.second),
+        within_us=sequence.within_us,
+        second_absent=sequence.second_absent,
     )
 
 

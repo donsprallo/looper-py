@@ -104,6 +104,7 @@ counter = simulation.watch_variable(variable.variable_id).channel_id
 | `looper.ResetSeen(cause)` | a boot begins after a reset of that cause |
 | `simulation.triggers.exchange(bus, ...)` | what crossed a bus has the bytes asked for; see [What crossed a bus](#what-crossed-a-bus) |
 | `simulation.triggers.analog(channel, ...)` | an analog channel rises above, falls below or crosses a level; see [An analog level](#an-analog-level) |
+| `looper.SequenceCondition(first, second, within_us, second_absent)` | `second` follows `first` within `within_us` (0: no limit), or with `second_absent=True` the window passes without it; looper-srv's pytest export writes it for a Logic trigger of two steps |
 
 The six rows from `BusReceived` to `ResetSeen` are the conditions of [chains](chains.md) too -- a trigger is a
 chain of one condition and, for a SINGLE trigger, a halt -- so what they
@@ -168,11 +169,11 @@ A trigger sees what crossed the bus, not who sent it; there is no `from=`.
 The simulation refuses a pattern of more than 64 bytes with *A trigger looks
 at the bytes of one exchange; a pattern longer than 64 bytes never matches.*
 
-The condition is `looper.Exchange`, in the positional order that looper-srv's
-pytest export writes (`bus_id, query, direction, address, address_mask,
-extended, pattern, pattern_mask, anywhere, in_response`). An exchange the
-stream recorded is a `looper.BusExchange`; before this release that was
-`looper.Exchange`, so a test that read exchanges by that name needs the new one.
+The condition is `looper.ExchangeCondition`, in the positional order that
+looper-srv's pytest export writes (`bus_id, query, direction, address,
+address_mask, extended, pattern, pattern_mask, anywhere, in_response`). It is
+named apart from `looper.Exchange`, an exchange the stream recorded, which
+keeps its name.
 
 ### An analog level
 

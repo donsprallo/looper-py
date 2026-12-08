@@ -18,7 +18,7 @@ import os
 from looper.application.content_triggers import analog_condition, exchange_condition
 from looper.application.ports import Inspector, SimulationRefusedError
 from looper.domain.model import Trigger, TriggerCondition, TriggerMode, TriggerRequest
-from looper.domain.model.content_conditions import Analog, Exchange
+from looper.domain.model.content_conditions import AnalogCondition, ExchangeCondition
 
 
 def client_name() -> str:
@@ -60,7 +60,7 @@ class Triggers:
         starts_with: bytes | None = None,
         address: int | None = None,
         in_response: bool = False,
-    ) -> Exchange:
+    ) -> ExchangeCondition:
         """A condition on the content of an exchange, to `arm`, by the bus's name.
 
         ``triggers.arm(triggers.exchange("UART1", direction="rx", contains=b"OK"))``
@@ -92,7 +92,7 @@ class Triggers:
         falls_below: float | None = None,
         crosses: float | None = None,
         hysteresis: float = 0.0,
-    ) -> Analog:
+    ) -> AnalogCondition:
         """A condition on an analog channel's level, to `arm`, by the channel's name.
 
         ``triggers.arm(triggers.analog("ADC_CH1", rises_above=1.0, hysteresis=0.05))``

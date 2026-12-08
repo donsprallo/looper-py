@@ -14,7 +14,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
-from looper.domain.model.content_conditions import Analog, Exchange
+from looper.domain.model.content_conditions import (
+    AnalogCondition,
+    ExchangeCondition,
+    SequenceCondition,
+)
 
 # Re-exported: they were defined here before they moved to `directions`.
 from looper.domain.model.directions import Crossing as Crossing
@@ -192,8 +196,9 @@ TriggerCondition = (
     | Start
     | Interrupt
     | ResetSeen
-    | Exchange
-    | Analog
+    | ExchangeCondition
+    | AnalogCondition
+    | SequenceCondition
 )
 
 

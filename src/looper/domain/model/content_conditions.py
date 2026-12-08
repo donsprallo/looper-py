@@ -1,4 +1,4 @@
-"""Conditions on what a bus carries and where a channel stands (free, also for triggers).
+"""Conditions on a bus's content, an analog level, and one after another (free, also for triggers).
 
 The simulation looks at the bytes of every exchange and at every value the
 firmware sees on an analog channel, and fires at the exact simulated
@@ -9,13 +9,19 @@ channel that is not analog -- come as the server's sentences.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from looper.domain.model.directions import Crossing, Polarity
 
+if TYPE_CHECKING:
+    from looper.domain.model.triggers import TriggerCondition
+
 
 @dataclass(frozen=True)
-class Exchange:
+class ExchangeCondition:
     """An exchange on a bus whose content matches.
+
+    Named apart from `looper.Exchange`, the exchange the stream recorded.
 
     The positional order is the one looper-srv's pytest export writes.
 
@@ -45,7 +51,7 @@ class Exchange:
 
 
 @dataclass(frozen=True)
-class Analog:
+class AnalogCondition:
     """An analog channel crosses a level, with hysteresis.
 
     Looked at whenever the firmware sees a value: when it reads an input,
@@ -64,3 +70,23 @@ class Analog:
     level: float
     hysteresis: float = 0.0
     direction: Polarity = Polarity.RISE
+
+
+@dataclass(frozen=True)
+class SequenceCondition:
+    """One condition, then another within a window -- or, asked so, not the other.
+
+    Named apart from `looper.Sequence`, the chain's sequence of steps. The
+    positional order is the one looper-srv's pytest export writes.
+
+    Attributes:
+        first: The condition that opens the window.
+        second: The condition looked for in the window.
+        within_us: How long the window stays open; 0 for no limit.
+        second_absent: Fire when the window passes without `second`.
+    """
+
+    first: TriggerCondition
+    second: TriggerCondition
+    within_us: int = 0
+    second_absent: bool = False

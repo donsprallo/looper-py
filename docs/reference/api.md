@@ -16,8 +16,9 @@ looper.ClockMode
 looper.Triggers, looper.Trigger                   # arming and reading triggers
 looper.Edge, looper.Pattern, looper.EdgeWhile     # trigger conditions
 looper.Width, looper.Quiet, looper.Value
-looper.Exchange, looper.Analog                    # trigger conditions on a bus's content and an analog level
-looper.BusExchange                                # an exchange the stream recorded
+looper.ExchangeCondition, looper.AnalogCondition  # trigger conditions on a bus's content and an analog level
+looper.SequenceCondition                          # a trigger condition: one condition, then another within a window
+looper.Exchange                                   # an exchange the stream recorded
 looper.CallSite, looper.PinChange                 # the line of the firmware behind an event
 looper.PinLevel, looper.Polarity, looper.Comparison
 looper.TriggerMode, looper.TriggerState
@@ -131,7 +132,7 @@ looper.BenchProLockedError                        # a bench refused for want of 
 
 .. autoclass:: looper.Bus
 
-.. autoclass:: looper.BusExchange
+.. autoclass:: looper.Exchange
    :members:
 
 .. autoclass:: looper.CallSite
@@ -743,9 +744,11 @@ explains how they are used.
 
 .. autoclass:: looper.Value
 
-.. autoclass:: looper.Exchange
+.. autoclass:: looper.ExchangeCondition
 
-.. autoclass:: looper.Analog
+.. autoclass:: looper.AnalogCondition
+
+.. autoclass:: looper.SequenceCondition
 
 .. autoclass:: looper.Polarity
    :members:

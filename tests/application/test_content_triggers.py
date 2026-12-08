@@ -6,11 +6,11 @@ import pytest
 
 from doubles import ScriptedInspector
 from looper import (
-    Analog,
+    AnalogCondition,
     Bus,
     Channel,
     Crossing,
-    Exchange,
+    ExchangeCondition,
     Polarity,
     Simulation,
     SimulationRefusedError,
@@ -31,7 +31,9 @@ def test_contains_looks_for_the_bytes_anywhere_in_what_the_firmware_receives(
 ) -> None:
     condition = simulation.triggers.exchange("UART1", direction="rx", contains=b"OK")
 
-    assert condition == Exchange(3, direction=Crossing.TO_FIRMWARE, pattern=b"OK", anywhere=True)
+    assert condition == ExchangeCondition(
+        3, direction=Crossing.TO_FIRMWARE, pattern=b"OK", anywhere=True
+    )
 
 
 def test_starts_with_looks_at_the_start_of_one_address_s_answer(simulation: Simulation) -> None:
@@ -39,7 +41,7 @@ def test_starts_with_looks_at_the_start_of_one_address_s_answer(simulation: Simu
         "UART1", direction="tx", starts_with=b"\x01", address=0x48, in_response=True
     )
 
-    assert condition == Exchange(
+    assert condition == ExchangeCondition(
         3, direction=Crossing.FROM_FIRMWARE, address=0x48, pattern=b"\x01", in_response=True
     )
 
@@ -70,11 +72,13 @@ def test_an_unknown_bus_names_the_buses_there_are(simulation: Simulation) -> Non
 def test_an_analog_level_is_built_by_the_channel_s_name(simulation: Simulation) -> None:
     triggers = simulation.triggers
 
-    assert triggers.analog("ADC_CH1", rises_above=1.0, hysteresis=0.05) == Analog(
+    assert triggers.analog("ADC_CH1", rises_above=1.0, hysteresis=0.05) == AnalogCondition(
         7, 1.0, 0.05, Polarity.RISE
     )
-    assert triggers.analog("ADC_CH1", falls_below=0.5) == Analog(7, 0.5, 0.0, Polarity.FALL)
-    assert triggers.analog("ADC_CH1", crosses=2.5) == Analog(7, 2.5, 0.0, Polarity.ANY)
+    assert triggers.analog("ADC_CH1", falls_below=0.5) == AnalogCondition(
+        7, 0.5, 0.0, Polarity.FALL
+    )
+    assert triggers.analog("ADC_CH1", crosses=2.5) == AnalogCondition(7, 2.5, 0.0, Polarity.ANY)
 
 
 @pytest.mark.parametrize("levels", [{}, {"rises_above": 1.0, "falls_below": 0.5}])
