@@ -43,6 +43,10 @@ class RttChannelInfo:
         mode_text: ``skips when full`` or ``blocks when full``.
         moved_bytes: The bytes it carried since the server attached.
         text: ``RTT 0 · Terminal · 1.2 kB``.
+        short_text: Its name without the byte count, ``RTT 0 · Terminal``.
+        no_down_text: On an up channel without a down channel of its number,
+            why nothing can be written to it: ``RTT 1 has no down channel; the
+            firmware reads nothing from here.`` Empty otherwise.
     """
 
     channel: int
@@ -52,6 +56,8 @@ class RttChannelInfo:
     mode_text: str = ""
     moved_bytes: int = 0
     text: str = ""
+    short_text: str = ""
+    no_down_text: str = ""
 
 
 @dataclass(frozen=True)

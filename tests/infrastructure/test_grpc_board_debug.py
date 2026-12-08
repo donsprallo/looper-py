@@ -52,7 +52,13 @@ class BoardServicer(service.InspectorServicer):  # type: ignore[misc]
         return contract.RegisterMap(source_text="test.svd", peripherals=[gpioa])
 
     def ObserveRtt(self, request: Any, context: Any) -> contract.RttView:
-        up = contract.RttChannelView(channel=0, direction=contract.RTT_UP, bytes=14)
+        up = contract.RttChannelView(
+            channel=0,
+            direction=contract.RTT_UP,
+            bytes=14,
+            short_text="RTT 0",
+            no_down_text="RTT 0 has no down channel; the firmware reads nothing from here.",
+        )
         down = contract.RttChannelView(channel=0, direction=contract.RTT_DOWN, size=16)
         return contract.RttView(text="RTT control block", found=True, channels=[up, down])
 
@@ -219,6 +225,8 @@ def test_the_rtt_block_comes_with_its_channels_by_direction(inspector: GrpcInspe
 
     assert (block.text, block.found) == ("RTT control block", True)
     assert [(one.direction, one.moved_bytes) for one in block.channels] == [("up", 14), ("down", 0)]
+    assert block.channels[0].short_text == "RTT 0"
+    assert block.channels[0].no_down_text.startswith("RTT 0 has no down channel")
 
 
 def test_rtt_bytes_are_written_and_a_refusal_carries_the_server_s_sentence(

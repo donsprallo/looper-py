@@ -2623,7 +2623,7 @@ class RttView(_message.Message):
     def __init__(self, text: _Optional[str] = ..., found: _Optional[bool] = ..., channels: _Optional[_Iterable[_Union[RttChannelView, _Mapping]]] = ...) -> None: ...
 
 class RttChannelView(_message.Message):
-    __slots__ = ("channel", "direction", "name", "size", "mode_text", "bytes", "text")
+    __slots__ = ("channel", "direction", "name", "size", "mode_text", "bytes", "text", "short_text", "no_down_text")
     CHANNEL_FIELD_NUMBER: _ClassVar[int]
     DIRECTION_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
@@ -2631,6 +2631,8 @@ class RttChannelView(_message.Message):
     MODE_TEXT_FIELD_NUMBER: _ClassVar[int]
     BYTES_FIELD_NUMBER: _ClassVar[int]
     TEXT_FIELD_NUMBER: _ClassVar[int]
+    SHORT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    NO_DOWN_TEXT_FIELD_NUMBER: _ClassVar[int]
     channel: int
     direction: RttDirection
     name: str
@@ -2638,7 +2640,9 @@ class RttChannelView(_message.Message):
     mode_text: str
     bytes: int
     text: str
-    def __init__(self, channel: _Optional[int] = ..., direction: _Optional[_Union[RttDirection, str]] = ..., name: _Optional[str] = ..., size: _Optional[int] = ..., mode_text: _Optional[str] = ..., bytes: _Optional[int] = ..., text: _Optional[str] = ...) -> None: ...
+    short_text: str
+    no_down_text: str
+    def __init__(self, channel: _Optional[int] = ..., direction: _Optional[_Union[RttDirection, str]] = ..., name: _Optional[str] = ..., size: _Optional[int] = ..., mode_text: _Optional[str] = ..., bytes: _Optional[int] = ..., text: _Optional[str] = ..., short_text: _Optional[str] = ..., no_down_text: _Optional[str] = ...) -> None: ...
 
 class RttWrite(_message.Message):
     __slots__ = ("channel", "data")

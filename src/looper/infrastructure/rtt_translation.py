@@ -37,6 +37,8 @@ def rtt_block_of(message: contract.RttView) -> RttBlock:
                 mode_text=one.mode_text,
                 moved_bytes=one.bytes,
                 text=one.text,
+                short_text=one.short_text,
+                no_down_text=one.no_down_text,
             )
             for one in message.channels
         ),

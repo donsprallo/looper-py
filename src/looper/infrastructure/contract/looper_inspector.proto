@@ -2043,6 +2043,13 @@ message RttChannelView {
   string mode_text = 5;          // "skips when full", "blocks when full"
   uint64 bytes = 6;              // since attaching
   string text = 7;               // "RTT 0 · Terminal · 1.2 kB"
+  // The channel's name without its byte count, which changes: "RTT 0 ·
+  // Terminal", "RTT 1" (no name), "RTT 0 down · Terminal".
+  string short_text = 8;
+  // On an up channel without a down channel of the same number, why a
+  // client cannot send to it: "RTT 1 has no down channel; the firmware
+  // reads nothing from here." Empty when it has one, and on a down channel.
+  string no_down_text = 9;
 }
 
 message RttWrite {
