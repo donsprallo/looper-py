@@ -72,6 +72,7 @@ LINKABLE_FIELDS = {
     "amplitude": "amplitude",
     "frequency": "frequency_hz",
     "duty": "duty",
+    "phase": "phase_degrees",
 }
 
 

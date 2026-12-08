@@ -90,3 +90,13 @@ def test_a_unit_delay_as_looper_srv_exports_it() -> None:
 
     (delay,) = graph.nodes
     assert delay.delay == UnitDelaySettings()
+
+
+def test_a_generator_takes_its_phase_from_a_node_as_looper_srv_exports_it() -> None:
+    graph = _built(
+        "SignalGraph().value('phi', 0.0).generator("
+        "'sine', Signal('sine', 1.0, 0.0, 50.0, 0.0), phase='phi')"
+    )
+
+    sine = graph.nodes[1]
+    assert (sine.linked_fields, sine.inputs) == (("phase_degrees",), (NodeOutput("phi"),))

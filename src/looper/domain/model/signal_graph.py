@@ -99,7 +99,7 @@ class SignalGraph(OperationBuilding, LimitBuilding, LabelBuilding, ChainBuilding
     pin_targets: tuple[SignalPinTarget, ...] = ()
     labels: tuple[SignalLabel, ...] = ()
 
-    def generator(
+    def generator(  # noqa: PLR0913 -- every field a link may replace, by name, as the export writes them
         self,
         key: str,
         signal: Signal,
@@ -108,15 +108,25 @@ class SignalGraph(OperationBuilding, LimitBuilding, LabelBuilding, ChainBuilding
         frequency: InputSpec | None = None,
         duty: InputSpec | None = None,
         group: str = "",
+        phase: InputSpec | None = None,
     ) -> SignalGraph:
         """Add a node that produces a generated waveform, some of its fields from other nodes.
 
         A field named here takes its value from that node instead of from
         `signal`: ``frequency="ramp"`` is the ramp in Hz, integrated into the
-        phase so that the wave never jumps (FM); ``amplitude`` is AM. Which
-        fields a waveform lets be linked is the server's to say; phase never.
+        phase so that the wave never jumps (FM); ``amplitude`` is AM;
+        ``phase="phi"`` is the phase in degrees, replacing the signal's (PM;
+        capability ``signal_feedback``) -- a value switched by a chain jumps
+        the wave at that microsecond. Which fields a waveform lets be linked
+        is the server's to say.
         """
-        named = {"offset": offset, "amplitude": amplitude, "frequency": frequency, "duty": duty}
+        named = {
+            "offset": offset,
+            "amplitude": amplitude,
+            "frequency": frequency,
+            "duty": duty,
+            "phase": phase,
+        }
         links = {LINKABLE_FIELDS[word]: read for word, read in named.items() if read is not None}
         node = SignalNode(
             key,
