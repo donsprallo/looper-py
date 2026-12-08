@@ -187,7 +187,7 @@ def _read_until(simulation: looper.Simulation, port: Any, wanted: bytes, step_s:
     return got
 
 
-def _host_frames(simulation: looper.Simulation, bus: str) -> tuple[looper.Exchange, ...]:
+def _host_frames(simulation: looper.Simulation, bus: str) -> tuple[looper.BusExchange, ...]:
     """What a host program sent on `bus`, once a run let it in."""
     for _ in range(STEPS):
         time.sleep(READ_SECONDS)

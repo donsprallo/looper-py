@@ -15,8 +15,10 @@ from __future__ import annotations
 
 import os
 
+from looper.application.content_triggers import analog_condition, exchange_condition
 from looper.application.ports import Inspector, SimulationRefusedError
 from looper.domain.model import Trigger, TriggerCondition, TriggerMode, TriggerRequest
+from looper.domain.model.content_conditions import Analog, Exchange
 
 
 def client_name() -> str:
@@ -48,6 +50,69 @@ class Triggers:
         """
         request = TriggerRequest(condition, mode=mode, label=label, pre_us=pre_us, post_us=post_us)
         return self._inspector.arm_trigger(request, self._name)
+
+    def exchange(
+        self,
+        bus: str,
+        *,
+        direction: str = "either",
+        contains: bytes | None = None,
+        starts_with: bytes | None = None,
+        address: int | None = None,
+        in_response: bool = False,
+    ) -> Exchange:
+        """A condition on the content of an exchange, to `arm`, by the bus's name.
+
+        ``triggers.arm(triggers.exchange("UART1", direction="rx", contains=b"OK"))``
+        fires when the firmware receives bytes with ``OK`` anywhere in
+        them; `starts_with` looks at their start only. `direction` is
+        ``rx``, ``tx`` or ``either``; `address` narrows it to one identifier
+        or I2C/SPI address; `in_response` looks at the answer of a read
+        instead. Needs a server that arms content triggers.
+
+        Raises:
+            ValueError: If both patterns are given, or the direction is unknown.
+            SimulationRefusedError: If the firmware registered no such bus.
+        """
+        return exchange_condition(
+            self._inspector,
+            bus,
+            direction=direction,
+            contains=contains,
+            starts_with=starts_with,
+            address=address,
+            in_response=in_response,
+        )
+
+    def analog(
+        self,
+        channel: str,
+        *,
+        rises_above: float | None = None,
+        falls_below: float | None = None,
+        crosses: float | None = None,
+        hysteresis: float = 0.0,
+    ) -> Analog:
+        """A condition on an analog channel's level, to `arm`, by the channel's name.
+
+        ``triggers.arm(triggers.analog("ADC_CH1", rises_above=1.0, hysteresis=0.05))``
+        fires when the value rises above 1.0 in the channel's unit, and
+        again only after it fell below 0.95. Give exactly one of
+        `rises_above`, `falls_below` and `crosses`. Needs a server that arms
+        content triggers.
+
+        Raises:
+            ValueError: If not exactly one level is given.
+            SimulationRefusedError: If the firmware registered no such channel.
+        """
+        return analog_condition(
+            self._inspector,
+            channel,
+            rises_above=rises_above,
+            falls_below=falls_below,
+            crosses=crosses,
+            hysteresis=hysteresis,
+        )
 
     def disarm(self, trigger: Trigger | int) -> Trigger:
         """Stop a trigger, whichever client armed it, and say where it stood.

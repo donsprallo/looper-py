@@ -1,7 +1,8 @@
-"""A bus named as the firmware registered it, to the number the server knows it by.
+"""A bus or a channel named as the firmware registered it, to the number the server knows it by.
 
-Shared by the parts of `Simulation` that take a bus by name -- the bench and
-the breakouts -- so that each refuses an unknown name with the same sentence.
+Shared by the parts of `Simulation` that take a bus or a channel by name --
+the bench, the breakouts, the content triggers -- so that each refuses an
+unknown name with the same sentence.
 """
 
 from __future__ import annotations
@@ -21,3 +22,19 @@ def bus_id_named(inspector: Inspector, name: str) -> int:
             return bus.bus_id
     known = ", ".join(sorted(bus.name for bus in buses)) or "none at all"
     raise SimulationRefusedError(f"the firmware registered no bus named {name!r}; it has {known}")
+
+
+def channel_id_named(inspector: Inspector, name: str) -> int:
+    """The id of the analog channel the firmware calls `name`.
+
+    Raises:
+        SimulationRefusedError: If there is none; the message lists the names there are.
+    """
+    channels = inspector.read_channels()
+    for channel in channels:
+        if channel.name == name:
+            return channel.channel_id
+    known = ", ".join(sorted(channel.name for channel in channels)) or "none at all"
+    raise SimulationRefusedError(
+        f"the firmware registered no channel named {name!r}; it has {known}"
+    )

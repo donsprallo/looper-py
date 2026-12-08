@@ -12,17 +12,14 @@ Times are simulated microseconds, as everywhere in the event stream.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from enum import IntEnum, StrEnum
+from enum import StrEnum
 
+from looper.domain.model.content_conditions import Analog, Exchange
+
+# Re-exported: they were defined here before they moved to `directions`.
+from looper.domain.model.directions import Crossing as Crossing
+from looper.domain.model.directions import Polarity as Polarity
 from looper.domain.model.event_conditions import Interrupt, ResetSeen
-
-
-class Polarity(StrEnum):
-    """Which edges of a pin count."""
-
-    RISE = "rise"
-    FALL = "fall"
-    ANY = "any"
 
 
 class Comparison(StrEnum):
@@ -133,14 +130,6 @@ class Value:
     on_change: bool = False
 
 
-class Crossing(IntEnum):
-    """Which way a message crosses a bus, from the firmware's side."""
-
-    EITHER = 0
-    FROM_FIRMWARE = 1
-    TO_FIRMWARE = 2
-
-
 @dataclass(frozen=True)
 class BusReceived:
     """A message with an identifier, and if asked a content, crosses a bus.
@@ -203,6 +192,8 @@ TriggerCondition = (
     | Start
     | Interrupt
     | ResetSeen
+    | Exchange
+    | Analog
 )
 
 
