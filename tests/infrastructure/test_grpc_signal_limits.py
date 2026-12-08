@@ -21,6 +21,7 @@ from looper.infrastructure.grpc_inspector import GrpcInspector
 from looper.infrastructure.translation import capabilities_of
 
 FAULT = "The low limit 2 is above the high limit 1: it gives the low limit."
+STEP = "delays by one step of 100 µs (Auto: no model in its loop)"
 
 
 class LimitServicer(service.InspectorServicer):  # type: ignore[misc]
@@ -40,7 +41,8 @@ class LimitServicer(service.InspectorServicer):  # type: ignore[misc]
         ramp = contract.SignalNodeView(
             node="ramp", summary_text="slew ↑1 /ms ↓2 /ms", value_text="0.5", value=0.5
         )
-        return contract.SignalGraphView(nodes=[clamp, ramp])
+        delay = contract.SignalNodeView(node="z", value=3.0, resolution_text=STEP)
+        return contract.SignalGraphView(nodes=[clamp, ramp, delay])
 
 
 @pytest.fixture
@@ -109,3 +111,16 @@ def test_a_limit_comes_back_with_what_it_gives_and_its_fault(inspector: GrpcInsp
 
 def test_the_capability_is_named_signal_limits() -> None:
     assert capabilities_of([contract.CAPABILITY_SIGNAL_LIMITS]) == ("signal_limits",)
+
+
+def test_a_unit_delay_goes_out_with_its_step_and_comes_back_with_its_sentence(
+    servicer: LimitServicer, inspector: GrpcInspector
+) -> None:
+    inspector.apply_signal_graph(SignalGraph().unit_delay("z", "sum", step_us=20, initial=1.5))
+
+    (delay,) = _sent(servicer).nodes
+    assert (delay.kind, delay.delay.step_us, delay.delay.initial) == ("unit_delay", 20, 1.5)
+    assert not delay.HasField("slew")
+    state = inspector.read_signal_graph().node("z")
+    assert (state.value, state.resolution_text) == (3.0, STEP)
+    assert capabilities_of([contract.CAPABILITY_SIGNAL_FEEDBACK]) == ("signal_feedback",)

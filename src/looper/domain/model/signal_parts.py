@@ -24,7 +24,8 @@ class SignalNodeKind(StrEnum):
     ``signal_logic``), ``SUM``, ``SET_SIGNAL``, ``READ_SIGNAL`` and an
     operation of more than two inputs one whose runtime switches groups
     (capability ``graph_groups``), ``LIMIT`` and ``SLEW_RATE`` one whose
-    runtime limits signals (capability ``signal_limits``); an older one
+    runtime limits signals (capability ``signal_limits``), ``UNIT_DELAY``
+    one with feedback (capability ``signal_feedback``); an older one
     refuses them with a sentence that says so.
     """
 
@@ -49,6 +50,7 @@ class SignalNodeKind(StrEnum):
     READ_SIGNAL = "read_signal"
     LIMIT = "limit"
     SLEW_RATE = "slew_rate"
+    UNIT_DELAY = "unit_delay"
 
 
 class SampleMode(StrEnum):
@@ -190,6 +192,21 @@ class SlewSettings:
 
 
 @dataclass(frozen=True)
+class UnitDelaySettings:
+    """How a unit delay delays: it gives at each step what it took at the step before.
+
+    Attributes:
+        step_us: One step, in microseconds; 0 is Auto: the smallest step of a
+            model in its loop, else 100 µs (the server says which in
+            `GraphNodeState.resolution_text`).
+        initial: What it gives before it gives what it took at its first step.
+    """
+
+    step_us: int = 0
+    initial: float = 0.0
+
+
+@dataclass(frozen=True)
 class SignalNode:
     """One node of the graph.
 
@@ -232,6 +249,7 @@ class SignalNode:
             adds every input.
         limit: Where a limit holds its input.
         slew: How fast a slew rate follows its input.
+        delay: How a unit delay delays.
     """
 
     key: str
@@ -255,6 +273,7 @@ class SignalNode:
     negated_inputs: tuple[bool, ...] = ()
     limit: LimitSettings = LimitSettings()
     slew: SlewSettings = SlewSettings()
+    delay: UnitDelaySettings = UnitDelaySettings()
 
 
 @dataclass(frozen=True)

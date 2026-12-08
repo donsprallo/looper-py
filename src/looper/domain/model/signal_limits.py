@@ -1,4 +1,4 @@
-"""The builder steps of a signal graph that limit a signal: Limit and Slew rate.
+"""The builder steps of a signal graph that limit a signal -- Limit and Slew rate -- and Unit delay.
 
 `SignalGraph` takes these steps on, as it takes the operations. A limit's
 ``low`` and ``high`` are each a number or a node to read it from, the way
@@ -19,6 +19,7 @@ from looper.domain.model.signal_parts import (
     SignalNode,
     SignalNodeKind,
     SlewSettings,
+    UnitDelaySettings,
     outputs_of,
 )
 
@@ -62,6 +63,21 @@ class LimitBuilding(NodeBuilding):
         settings = SlewSettings(rise=rise, fall=fall)
         node = SignalNode(
             key, SignalNodeKind.SLEW_RATE, inputs=outputs_of((reads,)), slew=settings, group=group
+        )
+        return self._with(node)
+
+    def unit_delay(
+        self, key: str, reads: InputSpec, step_us: int = 0, initial: float = 0.0, group: str = ""
+    ) -> Self:
+        """Add a unit delay: `reads` one step late, ``y[k] = x[k-1]``, `initial` before.
+
+        The one block a loop may pass through: `reads` may be a node that
+        reads this one (``.unit_delay("z", "sum").operation("sum", ADD, "z",
+        "one")`` counts one per step). A `step_us` of 0 is Auto.
+        """
+        settings = UnitDelaySettings(step_us=step_us, initial=initial)
+        node = SignalNode(
+            key, SignalNodeKind.UNIT_DELAY, inputs=outputs_of((reads,)), delay=settings, group=group
         )
         return self._with(node)
 

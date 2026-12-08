@@ -51,6 +51,7 @@ from looper.domain.model.signal_parts import (
     SignalProbe,
     SignalTarget,
     SlewSettings,
+    UnitDelaySettings,
     outputs_of,
 )
 
@@ -73,6 +74,7 @@ __all__ = [
     "SignalProbe",
     "SignalTarget",
     "SlewSettings",
+    "UnitDelaySettings",
 ]
 
 

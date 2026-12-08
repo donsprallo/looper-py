@@ -94,7 +94,7 @@ def _node_request_of(node: SignalNode) -> contract.SignalNodeRequest:
 
 
 def _add_limit_settings(request: contract.SignalNodeRequest, node: SignalNode) -> None:
-    """A limit's limits or a slew rate's rates; every other node leaves both unset."""
+    """A limit's limits, a slew rate's rates, a unit delay's step; others leave them unset."""
     if node.kind is SignalNodeKind.LIMIT:
         limit = node.limit
         request.limit.CopyFrom(
@@ -107,6 +107,9 @@ def _add_limit_settings(request: contract.SignalNodeRequest, node: SignalNode) -
         )
     if node.kind is SignalNodeKind.SLEW_RATE:
         request.slew.CopyFrom(contract.SlewSettings(rise=node.slew.rise, fall=node.slew.fall))
+    if node.kind is SignalNodeKind.UNIT_DELAY:
+        delay = contract.UnitDelaySettings(step_us=node.delay.step_us, initial=node.delay.initial)
+        request.delay.CopyFrom(delay)
 
 
 def _plain_node_request_of(node: SignalNode) -> contract.SignalNodeRequest:

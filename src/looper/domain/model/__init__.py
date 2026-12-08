@@ -93,6 +93,7 @@ from looper.domain.model.signal_parts import (
     SignalProbe,
     SignalTarget,
     SlewSettings,
+    UnitDelaySettings,
 )
 from looper.domain.model.signal_starters import Starter, StarterNeeds, Starters
 from looper.domain.model.signal_waves import TableFile
@@ -210,6 +211,7 @@ __all__ = [
     "SampleSettings",
     "LimitSettings",
     "SlewSettings",
+    "UnitDelaySettings",
     "Starter",
     "StarterNeeds",
     "Starters",
