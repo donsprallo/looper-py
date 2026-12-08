@@ -34,10 +34,12 @@ class GrpcRestartCalls(RestartInspector):
         time_model: str | None,
         time_params: Mapping[str, float],
         from_definition: bool,  # noqa: FBT001
+        *,
+        counting: bool | None = None,
     ) -> RestartStep:
         """Ask for a restart; the answer comes before the connection drops."""
         request = time_model_translation.restart_request(
-            rebuild, time_model, time_params, from_definition
+            rebuild, time_model, time_params, from_definition, counting=counting
         )
         return time_model_translation.restart_step_of(
             self._call(self._stub.RestartSimulation, request)

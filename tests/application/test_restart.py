@@ -35,6 +35,16 @@ def test_a_plain_restart_names_no_model_so_that_the_server_keeps_the_one_running
     assert inspector.restarts_asked == [(False, None, {}, False)]
 
 
+def test_a_restart_with_counting_asks_for_it_and_a_plain_one_leaves_it_to_the_server() -> None:
+    inspector = ScriptedInspector()
+    simulation = Simulation(inspector)
+
+    simulation.restart(counting=True)
+    simulation.restart()
+
+    assert inspector.counting_asked == [True, None]
+
+
 def test_a_restart_on_the_model_of_looper_toml_says_so() -> None:
     inspector = ScriptedInspector()
 

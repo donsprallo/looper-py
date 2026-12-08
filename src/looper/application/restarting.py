@@ -28,6 +28,7 @@ def restart_simulation(
     time_params: Mapping[str, float],
     from_definition: bool,
     timeout_s: float,
+    counting: bool | None = None,
 ) -> str:
     """Restart and wait for the new simulation; what the server says it did.
 
@@ -37,7 +38,11 @@ def restart_simulation(
         TimeoutError: If the new simulation did not answer in time.
     """
     before = inspector.observe_restart().generation
-    asked = inspector.ask_restart(rebuild, time_model, time_params, from_definition)
+    asked = inspector.ask_restart(
+        rebuild, time_model, time_params, from_definition, counting=counting
+    )
+    # Another way of counting than the running build's builds, as a rebuild does.
+    rebuild = rebuild or counting is not None
     if asked.refused_text:
         raise SimulationRefusedError(asked.refused_text)
     done = _settled(inspector, before, rebuild=rebuild, deadline=time.monotonic() + timeout_s)

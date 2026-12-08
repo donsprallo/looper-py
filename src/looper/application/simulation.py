@@ -141,6 +141,7 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
         time_params: Mapping[str, float] | None = None,
         from_definition: bool = False,
         rebuild: bool = False,
+        counting: bool | None = None,
         timeout_s: float = 120.0,
     ) -> str:
         """Start the simulation again from 0 s, and wait until the new one answers.
@@ -157,6 +158,10 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
                 one left out takes its default. Only with `time_model`.
             from_definition: Restart on what looper.toml chooses.
             rebuild: Build first; the old simulation runs on meanwhile.
+            counting: Restart with the counting build (True), which counts
+                how often each line runs, or with the plain one (False); None
+                keeps the running build's way. Another way than the running
+                build's builds first, also without `rebuild`.
             timeout_s: How long the build and the restart may take.
 
         Returns:
@@ -179,6 +184,7 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
             time_params=time_params or {},
             from_definition=from_definition,
             timeout_s=timeout_s,
+            counting=counting,
         )
         self._description = self._inspector.describe()
         self._events = EventStream(self._inspector)

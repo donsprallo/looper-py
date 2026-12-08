@@ -20,6 +20,7 @@ class ScriptedRestarts(RestartInspector):
     def __init__(self) -> None:
         self.restart = RestartStep(phase="running", generation=0)
         self.restarts_asked: list[tuple[bool, str | None, dict[str, float], bool]] = []
+        self.counting_asked: list[bool | None] = []
         self.refuse_with = ""
         self.build_fails = False
         self.looks_while_restarting = 0
@@ -31,8 +32,11 @@ class ScriptedRestarts(RestartInspector):
         time_model: str | None,
         time_params: Mapping[str, float],
         from_definition: bool,  # noqa: FBT001
+        *,
+        counting: bool | None = None,
     ) -> RestartStep:
         self.restarts_asked.append((rebuild, time_model, dict(time_params), from_definition))
+        self.counting_asked.append(counting)
         if self.refuse_with:
             return RestartStep(
                 phase="running", generation=self.restart.generation, refused_text=self.refuse_with
