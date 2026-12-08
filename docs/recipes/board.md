@@ -158,8 +158,11 @@ mean much, such as a peripheral whose clock is off. A register whose reading
 status = board.registers().read("USART2.SR", with_side_effects=True)
 ```
 
-ST's own SVD files mark no register with a side effect, so with them every
-register is read. Without an SVD, `registers.available` is False and
+ST's own SVD files have no `readAction`, so the server also treats the data and
+status registers of a USART, UART, LPUART, SPI and I2C (`DR`, `RDR`, `SR`,
+`SR1`, `SR2` and the like) as ones whose reading changes the chip; the
+register's `side_effect_text` says which rule applies. Other registers that
+clear on read cannot be told from harmless ones. Without an SVD, `registers.available` is False and
 `unavailable_text` says to name one. A name that the map does not have raises
 `KeyError`.
 
@@ -189,7 +192,9 @@ of the control block -- for instance that the ELF has no `_SEGGER_RTT` and none
 was found in RAM. `read_text(since=0)` returns everything the channel has said,
 and `write` raises `SimulationRefusedError` where the firmware has no down
 channel of that number. `rtt.control_block()` is the block and its channels
-(`RttBlock`).
+(`RttBlock`). Each `RttChannelInfo` has the server's words: `text` ("RTT 0 · Terminal · 1.2 kB"),
+`short_text` (the name without the size) and `no_down_text`, which says why nothing can
+be written to an up channel without a down channel and is empty otherwise.
 
 ## Expect a fault, and decode it
 

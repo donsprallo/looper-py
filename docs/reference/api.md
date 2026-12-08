@@ -473,6 +473,9 @@ probe -- RAM only -- and three calls say more about the chip: `target()`,
 `registers()` and `rtt()`, listed with `Simulation` above. They are part of looper Pro; on a simulation they
 raise `SimulationRefusedError`. The recipe
 [Testing firmware on a board](../recipes/board.md) walks through them.
+`RttChannelInfo` carries the server's own texts: `text`, `short_text` (the name
+without the byte count) and `no_down_text` (why nothing can be written, empty if
+it can), each an empty string by default.
 
 ```{eval-rst}
 .. autofunction:: looper.attach_board
