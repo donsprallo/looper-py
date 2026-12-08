@@ -15,6 +15,7 @@ from typing import Any
 
 from looper.application.bench_port import BenchInspector
 from looper.domain.model.bench import BenchState, JoinCandidates, JoinKind, JoinPorts
+from looper.domain.model.bench_board import BenchBoard
 from looper.infrastructure import bench_translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
@@ -27,7 +28,7 @@ READ_TIMEOUT_SECONDS = 10.0
 
 
 class GrpcBenchCalls(BenchInspector):
-    """`ObserveBench`, `DescribeJoinCandidates`, `JoinBus` and `LeaveBench`, over the stub."""
+    """The calls of the group ``bench`` over the stub, the Bench page's among them."""
 
     _stub: service.InspectorStub
 
@@ -73,6 +74,16 @@ class GrpcBenchCalls(BenchInspector):
     def leave_bench(self) -> BenchState:
         """Ask to leave; the server answers before the devices restart alone."""
         return bench_translation.bench_state_of(self._call(self._stub.LeaveBench, EMPTY))
+
+    def read_bench_board(self) -> BenchBoard:
+        """The Bench page as the server answers it."""
+        observe = partial(self._stub.ObserveBenchBoard, timeout=READ_TIMEOUT_SECONDS)
+        return bench_translation.bench_board_of(self._call(observe, EMPTY))
+
+    def change_bench(self, join: str, *, delay_us: int = 0, remove: bool = False) -> BenchState:
+        """Ask the bench for the change; the server answers with the bench as it stands."""
+        request = contract.BenchChange(join=join, delay_us=delay_us, remove=remove)
+        return bench_translation.bench_state_of(self._call(self._stub.ChangeBench, request))
 
 
 def _kind_of(kind: JoinKind) -> str:

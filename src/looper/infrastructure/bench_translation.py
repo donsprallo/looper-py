@@ -13,6 +13,13 @@ from looper.domain.model.bench import (
     JoinedBus,
     JoinKind,
 )
+from looper.domain.model.bench_board import (
+    BenchBoard,
+    BenchCard,
+    BenchCardPort,
+    BenchRail,
+    BenchTap,
+)
 from looper.domain.model.bench_wires import BenchPinWire, JoinPinChoice
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 
@@ -152,4 +159,53 @@ def choice_of(bus: contract.JoinBusChoice) -> JoinBusChoice:
         mismatch_text=bus.mismatch_text,
         uart_port=bus.uart_port,
         format_text=bus.format_text,
+    )
+
+
+def bench_board_of(view: contract.BenchBoardView) -> BenchBoard:
+    """The Bench page as the server answers it."""
+    return BenchBoard(
+        revision=view.revision,
+        title=view.title,
+        now_text=view.now_text,
+        cards=tuple(card_of(card) for card in view.cards),
+        rails=tuple(rail_of(rail) for rail in view.rails),
+        wires=tuple(wire_of(wire) for wire in view.wires),
+        empty_text=view.empty_text,
+    )
+
+
+def card_of(card: contract.BenchCard) -> BenchCard:
+    """One device of the Bench page."""
+    return BenchCard(
+        device=card.device,
+        mcu=card.mcu,
+        index=card.index,
+        this_device=card.this_device,
+        leader=card.leader,
+        where_text=card.where_text,
+        windows=card.windows,
+        state_text=card.state_text,
+        fault=card.fault,
+        cost_text=card.cost_text,
+        hover_text=card.hover_text,
+        ports=tuple(
+            BenchCardPort(port.key, port.label, port.is_input, port.level_text, port.joined)
+            for port in card.ports
+        ),
+    )
+
+
+def rail_of(rail: contract.BenchRail) -> BenchRail:
+    """One join of the Bench page."""
+    return BenchRail(
+        join=rail.join,
+        kind=join_kind_of(rail.kind),
+        title=rail.title,
+        taps=tuple(
+            BenchTap(tap.device, tap.port_key, tap.text, tap.host, tap.hover_text)
+            for tap in rail.taps
+        ),
+        traffic_text=rail.traffic_text,
+        hover_text=rail.hover_text,
     )

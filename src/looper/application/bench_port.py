@@ -11,6 +11,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from looper.domain.model.bench import BenchState, JoinCandidates, JoinPorts
+from looper.domain.model.bench_board import BenchBoard
 
 
 class BenchInspector(ABC):
@@ -55,4 +56,24 @@ class BenchInspector(ABC):
 
         Raises:
             SimulationRefusedError: If this server is on no bench.
+        """
+
+    @abstractmethod
+    def read_bench_board(self) -> BenchBoard:
+        """The Bench page: every device, join and wire of the bench (bench stage 2, L2-5).
+
+        Raises:
+            SimulationRefusedError: If the server answers no bench here.
+        """
+
+    @abstractmethod
+    def change_bench(self, join: str, *, delay_us: int = 0, remove: bool = False) -> BenchState:
+        """Give the wire `join` a new delay, or remove the join or wire `join`.
+
+        A delay takes effect at the next barrier without a restart; removing
+        restarts the bench at 0 s, and the last join or wire gone ends it.
+
+        Raises:
+            SimulationRefusedError: If the bench cannot take the change; the
+                message is the server's sentence.
         """

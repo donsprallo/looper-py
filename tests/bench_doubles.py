@@ -15,7 +15,8 @@ from looper.domain.model.bench import (
     JoinKind,
     JoinPorts,
 )
-from looper.domain.model.bench_wires import JoinPinChoice
+from looper.domain.model.bench_board import BenchBoard, BenchCard, BenchRail, BenchTap
+from looper.domain.model.bench_wires import BenchPinWire, JoinPinChoice
 
 FREE = "Bench is part of looper Pro - this is the free download."
 
@@ -47,6 +48,19 @@ GATEWAY_PINS = replace(
         JoinPinChoice(9, "WAKE", is_input=True),
     ),
 )
+#: The Bench page of ON_BENCH: two cards, CAN1, the wire HEAT_IGN.
+BOARD = BenchBoard(
+    revision=4,
+    title="BENCH · 2 devices · one clock · thermostat leads",
+    cards=(BenchCard("thermostat", leader=True, this_device=True), BenchCard("gateway", index=1)),
+    rails=(
+        BenchRail(
+            "CAN1", taps=(BenchTap("thermostat", "bus:CAN1"), BenchTap("gateway", "bus:CAN1"))
+        ),
+    ),
+    wires=(BenchPinWire("HEAT_IGN", delay_us=50, delay_text="+50 µs"),),
+)
+OFF_BENCH = "This device is on no bench. Join a bus from the Device page to start one."
 SLOW_WIRE = "The bench steps every 9 µs while this wire is on: about 111× slower than without it."
 
 
@@ -61,6 +75,7 @@ class ScriptedBench:
         self.bench_failure = ""
         self.joins: list[tuple[int, str, int]] = []
         self.asked_ports: list[JoinPorts] = []
+        self.bench_changes: list[tuple[str, int, bool]] = []
         self._target: BenchState | None = None
 
     def read_bench(self) -> BenchState:
@@ -89,6 +104,17 @@ class ScriptedBench:
     def leave_bench(self) -> BenchState:
         self._refuse_bench_if_asked()
         return self._under_way(BenchPhase.LEAVING, replace(ALONE, revision=9))
+
+    def read_bench_board(self) -> BenchBoard:
+        self._refuse_bench_if_asked()
+        if self.bench.phase is not BenchPhase.ON_BENCH:
+            return BenchBoard(revision=1, empty_text=OFF_BENCH)
+        return BOARD
+
+    def change_bench(self, join: str, *, delay_us: int = 0, remove: bool = False) -> BenchState:
+        self._refuse_bench_if_asked()
+        self.bench_changes.append((join, delay_us, remove))
+        return self.bench
 
     def _under_way(self, phase: BenchPhase, done: BenchState) -> BenchState:
         """The answer at once; `done` after the looks, or back alone with the failure."""
