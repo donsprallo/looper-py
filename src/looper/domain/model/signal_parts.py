@@ -62,6 +62,8 @@ class SampleMode(StrEnum):
     FALLING = "falling"
     #: It follows its input while the trigger is high and holds it from the falling edge on.
     TRACK = "track"
+    #: At each chain action Sample naming it; it has no trigger (signals stage 3, S3-4).
+    EVENT = "event"
 
 
 #: A generator's fields a link may replace, by `SignalGraph.generator`'s

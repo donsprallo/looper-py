@@ -30,6 +30,7 @@ from looper.domain.model.chain_scenarios import (
     GroupDo,
     RaiseInterrupt,
     ResetFirmware,
+    SampleAction,
     Sequence,
     SwitchGroup,
     SwitchSignal,
@@ -173,6 +174,15 @@ class ChainBuilding:
         """
         switch = SwitchGroup(group_key, GroupDo(do))
         return self._with_block(EventBlock(key, "switch_group", switch, group), after)
+
+    def sample(self, key: str, node_key: str, after: str = "", group: str = "") -> Self:
+        """Add a Sample: the sample and hold node `node_key` samples at the event's µs.
+
+        The node is one whose mode is ``SampleMode.EVENT`` (see
+        `SignalGraph.sample_hold`); a Sample naming any other is a problem
+        of the graph's check and is not installed.
+        """
+        return self._with_block(EventBlock(key, "sample", SampleAction(node_key), group), after)
 
     def inject_fault(self, key: str, fault: Fault, after: str = "", group: str = "") -> Self:
         """Add an Inject fault (looper Pro): a sensor, CAN messages, or the power."""

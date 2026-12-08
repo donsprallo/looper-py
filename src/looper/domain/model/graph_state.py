@@ -103,6 +103,9 @@ class GraphNodeState:
             gives the low limit.``; empty while it does.
         resolution_text: A unit delay: its step as a sentence, ``delays by
             one step of 20 µs (Triac's step)``; empty for every other node.
+        sampled_by_text: A sample and hold node on a chain event: which
+            chains sample it and how often, ``sampled by ZC sync · 12
+            times``; empty for every other node.
     """
 
     node: str
@@ -115,6 +118,7 @@ class GraphNodeState:
     sampled_us: int = 0
     fault_text: str = ""
     resolution_text: str = ""
+    sampled_by_text: str = ""
 
 
 @dataclass(frozen=True)

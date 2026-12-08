@@ -47,7 +47,10 @@ class LogicServicer(service.InspectorServicer):  # type: ignore[misc]
         hold = contract.SignalNodeView(
             node="sh", summary_text="on rising trigger", samples=4, sampled_us=17_500
         )
-        return contract.SignalGraphView(nodes=[select, hold])
+        held = contract.SignalNodeView(
+            node="ev", samples=12, sampled_by_text="sampled by ZC sync · 12 times"
+        )
+        return contract.SignalGraphView(nodes=[select, hold, held])
 
     def MeasurePin(self, request: Any, context: Any) -> contract.PinMeasurement:
         self.measured = request
@@ -173,6 +176,32 @@ def test_a_select_and_a_sample_and_hold_come_back_with_what_they_give(
     select, hold = state.node("sel"), state.node("sh")
     assert (select.passing_port, select.value, select.value_text) == ("when 1", 3.3, "3.3")
     assert (hold.value, hold.samples, hold.sampled_us) == (None, 4, 17_500)
+
+
+def test_a_sample_and_hold_on_a_chain_event_and_its_sample_go_out(
+    servicer: LogicServicer, inspector: GrpcInspector
+) -> None:
+    graph = (
+        SignalGraph()
+        .sample_hold("ev", "mains", mode=SampleMode.EVENT, initial=1.0)
+        .sample("take", "ev")
+    )
+
+    inspector.apply_signal_graph(graph)
+
+    hold, take = _sent(servicer).nodes
+    assert (hold.sample.mode, [one.node for one in hold.inputs]) == ("event", ["mains"])
+    assert (take.kind, take.block.action.sample.node_key) == ("sample", "ev")
+    assert inspector.read_signal_graph().node("ev").sampled_by_text == (
+        "sampled by ZC sync · 12 times"
+    )
+
+
+def test_a_trigger_goes_with_every_mode_but_on_a_chain_event() -> None:
+    with pytest.raises(ValueError, match="has no trigger"):
+        SignalGraph().sample_hold("ev", "mains", "gate", mode=SampleMode.EVENT)
+    with pytest.raises(ValueError, match="needs a trigger"):
+        SignalGraph().sample_hold("sh", "mains")
 
 
 def test_a_pin_delay_asks_for_its_reference_and_edges_and_reads_the_delay(

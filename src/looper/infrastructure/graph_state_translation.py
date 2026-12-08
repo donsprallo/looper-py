@@ -104,6 +104,7 @@ def _node_of(message: contract.SignalNodeView) -> GraphNodeState:
         sampled_us=message.sampled_us,
         fault_text=message.fault_text,
         resolution_text=message.resolution_text,
+        sampled_by_text=message.sampled_by_text,
     )
 
 

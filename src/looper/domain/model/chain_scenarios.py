@@ -125,6 +125,18 @@ class SwitchGroup:
     do: GroupDo = GroupDo.OFF
 
 
+@dataclass(frozen=True)
+class SampleAction:
+    """Sample a sample and hold node on a chain event, at the event's µs (signals stage 3, S3-4).
+
+    The node is named by its key, chosen rather than linked; its mode is
+    ``SampleMode.EVENT``. The sample sees everything that changes at that
+    microsecond, a Switch signal of the same chain before it included.
+    """
+
+    node_key: str
+
+
 class FaultKind(IntEnum):
     """A fault a chain injects; the contract's numbers."""
 

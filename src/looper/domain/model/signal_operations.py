@@ -121,7 +121,7 @@ class OperationBuilding(NodeBuilding):
         self,
         key: str,
         reads: InputSpec,
-        trigger: InputSpec,
+        trigger: InputSpec | None = None,
         mode: SampleMode = SampleMode.RISING,
         initial: float = 0.0,
         group: str = "",
@@ -129,11 +129,23 @@ class OperationBuilding(NodeBuilding):
         """Add a sample and hold node: `reads` as it was when `trigger` rose (or fell).
 
         With ``SampleMode.TRACK`` it follows `reads` while the trigger is
-        high and holds it from the falling edge on. It gives `initial` until
-        its first sample.
+        high and holds it from the falling edge on. With ``SampleMode.EVENT``
+        it has no trigger: a chain's `sample` samples it at its event's µs.
+        It gives `initial` until its first sample.
+
+        Raises:
+            ValueError: If a trigger is missing on a mode that samples on one,
+                or given on ``SampleMode.EVENT``.
         """
         settings = SampleSettings(SampleMode(mode), initial)
-        reading = outputs_of((reads, trigger))
+        on_event = settings.mode == SampleMode.EVENT
+        if (trigger is None) != on_event:
+            raise ValueError(
+                "a sample and hold node on a chain event has no trigger"
+                if on_event
+                else f"a sample and hold node on {settings.mode} needs a trigger"
+            )
+        reading = outputs_of((reads,) if trigger is None else (reads, trigger))
         node = SignalNode(
             key, SignalNodeKind.SAMPLE_HOLD, inputs=reading, sample=settings, group=group
         )
