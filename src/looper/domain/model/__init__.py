@@ -53,6 +53,7 @@ from looper.domain.model.graph_state import (
     SignalGraphState,
 )
 from looper.domain.model.graph_switches import GraphPartSwitch, GraphSwitchMark
+from looper.domain.model.halt import Halt
 from looper.domain.model.interrupts import InterruptLock, Interrupts, InterruptSource
 from looper.domain.model.lives import Life, LifeDump, Lives
 from looper.domain.model.marks import FlashMark, ResetMark
@@ -189,6 +190,7 @@ __all__ = [
     "ProfileEntry",
     "Quiet",
     "RunStatus",
+    "Halt",
     "Sample",
     "Signal",
     "SignalGraph",

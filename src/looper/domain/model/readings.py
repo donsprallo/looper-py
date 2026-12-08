@@ -15,6 +15,7 @@ from enum import StrEnum
 from looper.domain.model.breakouts import RunBreakouts
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.graph_switches import GraphSwitchMark
+from looper.domain.model.halt import Halt
 from looper.domain.model.interrupt_facts import InterruptMark
 from looper.domain.model.marks import FlashMark, ResetMark
 from looper.domain.model.pwm import PwmChange
@@ -204,6 +205,8 @@ class RunStatus:
         bench_chip_text: The header's chip, ``⇄ gateway``; empty off a bench.
         bench_chip_hover_text: The chip's hover.
         breakouts: What the header says about the buses broken out to the host.
+        halt: Why it stands, as one value; None while it runs, and from a
+            server before the debugger's halt (looper-srv#13).
     """
 
     now_us: int
@@ -222,6 +225,7 @@ class RunStatus:
     bench_chip_text: str = ""
     bench_chip_hover_text: str = ""
     breakouts: RunBreakouts = RunBreakouts()
+    halt: Halt | None = None
 
 
 @dataclass(frozen=True)
