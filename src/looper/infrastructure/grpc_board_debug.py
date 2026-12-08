@@ -7,12 +7,13 @@ call, which turns the server's refusals into the port's.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from looper.application.board_debug_port import BoardDebugInspector
+from looper.domain.model.registers import RegisterMap, RegisterValue
 from looper.domain.model.target import Target
-from looper.infrastructure import target_translation
+from looper.infrastructure import register_translation, target_translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 
@@ -20,7 +21,7 @@ EMPTY = contract.Empty()
 
 
 class GrpcBoardDebugCalls(BoardDebugInspector):
-    """``ObserveTarget``, over the inspector's stub."""
+    """``ObserveTarget``, ``DescribeRegisters`` and ``ReadRegisters``, over the inspector's stub."""
 
     _stub: service.InspectorStub
 
@@ -31,3 +32,19 @@ class GrpcBoardDebugCalls(BoardDebugInspector):
     def read_target(self) -> Target:
         """The chip and what its core does now."""
         return target_translation.target_of(self._call(self._stub.ObserveTarget, EMPTY))
+
+    def describe_registers(self) -> RegisterMap:
+        """The chip's peripherals, registers and fields from its SVD file."""
+        return register_translation.register_map_of(self._call(self._stub.DescribeRegisters, EMPTY))
+
+    def read_registers(
+        self,
+        register_ids: Sequence[int],
+        with_side_effects: bool,  # noqa: FBT001 - the contract's flag
+    ) -> tuple[RegisterValue, ...]:
+        """Read registers of the map from the chip."""
+        request = contract.RegisterRead(
+            register_ids=list(register_ids), with_side_effects=with_side_effects
+        )
+        values = self._call(self._stub.ReadRegisters, request)
+        return register_translation.register_values_of(values)

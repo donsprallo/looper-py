@@ -10,6 +10,7 @@ one, or its build lacks what a test asks for.
 
 from __future__ import annotations
 
+import json
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -18,8 +19,12 @@ import pytest
 import looper
 from server_under_test import SRV_EXE, server_command
 
-#: The debug firmware's definition, in the looper-srv checkout the server comes from.
-DEFINITION = SRV_EXE.parents[2] / "tests" / "fixtures" / "nucleo_debug" / "looper.toml"
+#: The looper-srv checkout the server comes from.
+SRV_CHECKOUT = SRV_EXE.parents[2]
+#: The debug firmware's definition there.
+DEFINITION = SRV_CHECKOUT / "tests" / "fixtures" / "nucleo_debug" / "looper.toml"
+#: looper-srv's own test SVD: GPIOA, GPIOB, RCC, and USART2 whose SR clears RXNE on a read.
+TEST_SVD = SRV_CHECKOUT / "conformance" / "fixtures" / "svd" / "looper_test.svd"
 
 
 def _attached(definition: Path) -> looper.Simulation:
@@ -33,12 +38,34 @@ def _attached(definition: Path) -> looper.Simulation:
 @pytest.fixture
 def board(monkeypatch: pytest.MonkeyPatch) -> Iterator[looper.Simulation]:
     """The fake board of the debug firmware, licensed by the development edition."""
-    if not SRV_EXE.is_file() or not DEFINITION.is_file():
-        pytest.skip(f"no looper-srv debug build with {DEFINITION}")
-    monkeypatch.setenv("LOOPER_DEV_EDITION", "pro")
-    monkeypatch.delenv("LOOPER_LICENSE", raising=False)
+    _licensed(monkeypatch, DEFINITION)
     with _attached(DEFINITION) as attached:
         yield attached
+
+
+@pytest.fixture
+def board_with_svd(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Iterator[looper.Simulation]:
+    """The fake board of the debug firmware, its [target] naming looper-srv's test SVD."""
+    _licensed(monkeypatch, TEST_SVD)
+    elf = DEFINITION.parent / "nucleo_debug.elf"
+    definition = tmp_path / "looper.toml"
+    lines = [
+        "[target]",
+        'chip = "STM32L152RETx"',
+        f"elf = {json.dumps(str(elf))}",
+        f"svd = {json.dumps(str(TEST_SVD))}",
+    ]
+    definition.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    with _attached(definition) as attached:
+        yield attached
+
+
+def _licensed(monkeypatch: pytest.MonkeyPatch, needed: Path) -> None:
+    """Skip without the server and the file; otherwise unlock Pro by the development edition."""
+    if not SRV_EXE.is_file() or not needed.is_file():
+        pytest.skip(f"no looper-srv debug build with {needed}")
+    monkeypatch.setenv("LOOPER_DEV_EDITION", "pro")
+    monkeypatch.delenv("LOOPER_LICENSE", raising=False)
 
 
 def _needs(board: looper.Simulation, capability: str) -> None:
@@ -79,3 +106,24 @@ def test_a_running_board_has_no_fault(board: looper.Simulation) -> None:
     _needs(board, "fault_analysis")
 
     assert board.target().fault is None
+
+
+def test_a_register_is_read_by_name_with_its_fields(board_with_svd: looper.Simulation) -> None:
+    _needs(board_with_svd, "peripheral_registers")
+    registers = board_with_svd.registers()
+
+    odr = registers.read("GPIOA.ODR")
+    status = registers.read("USART2.SR")
+
+    assert registers.source_text.startswith("looper_test.svd")
+    assert (odr.read, odr.field("ODR5").value) == (True, 1)
+    assert not status.read, "reading it would clear RXNE"
+
+
+def test_without_an_svd_the_registers_say_how_to_name_one(board: looper.Simulation) -> None:
+    _needs(board, "peripheral_registers")
+    registers = board.registers()
+
+    assert "[target] svd" in registers.unavailable_text
+    with pytest.raises(looper.SimulationRefusedError, match=r"\[target\] svd"):
+        registers.read("GPIOA.ODR")

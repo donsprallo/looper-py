@@ -1,4 +1,4 @@
-"""A board at a probe through the gRPC adapter (looper-srv#17)."""
+"""A board at a probe through the gRPC adapter: core, fault, registers (looper-srv#17)."""
 
 from __future__ import annotations
 
@@ -30,11 +30,32 @@ class BoardServicer(service.InspectorServicer):  # type: ignore[misc]
     def __init__(self) -> None:
         self.target = HALTED
         self.refusal: tuple[grpc.StatusCode, str] | None = None
+        self.register_reads: list[Any] = []
 
     def ObserveTarget(self, request: Any, context: Any) -> contract.TargetView:
         if self.refusal is not None:
             context.abort(*self.refusal)
         return self.target
+
+    def DescribeRegisters(self, request: Any, context: Any) -> contract.RegisterMap:
+        idr = contract.RegisterView(
+            register_id=7,
+            name="IDR",
+            address=0x4002_0010,
+            size_bits=32,
+            access_text="read-only",
+            fields=[contract.FieldView(name="IDR5", bit_offset=5, bit_width=1)],
+        )
+        gpioa = contract.PeripheralView(name="GPIOA", base_address=0x4002_0000, registers=[idr])
+        return contract.RegisterMap(source_text="test.svd", peripherals=[gpioa])
+
+    def ReadRegisters(self, request: Any, context: Any) -> contract.RegisterValues:
+        self.register_reads.append(request)
+        field = contract.FieldValue(name="IDR5", value=1, value_text="1 · high")
+        value = contract.RegisterValue(
+            register_id=7, raw=0x20, display_value="0x0000_0020", fields=[field], read=True
+        )
+        return contract.RegisterValues(values=[value], note="read while the core runs")
 
 
 @pytest.fixture
@@ -145,3 +166,25 @@ def test_a_running_board_has_no_fault(inspector: GrpcInspector, servicer: BoardS
     servicer.target = contract.TargetView(core_state=contract.CORE_STATE_RUNNING)
 
     assert inspector.read_target().fault is None
+
+
+def test_the_register_map_comes_with_its_peripherals_registers_and_fields(
+    inspector: GrpcInspector,
+) -> None:
+    register_map = inspector.describe_registers()
+
+    (gpioa,) = register_map.peripherals
+    idr = register_map.register("GPIOA.IDR")
+    assert (register_map.source_text, gpioa.base_address) == ("test.svd", 0x4002_0000)
+    assert (idr.register_id, idr.access_text, idr.fields[0].name) == (7, "read-only", "IDR5")
+
+
+def test_registers_are_read_by_number_with_side_effects_only_when_asked(
+    inspector: GrpcInspector, servicer: BoardServicer
+) -> None:
+    (value,) = inspector.read_registers([7], with_side_effects=True)
+
+    (asked,) = servicer.register_reads
+    assert (list(asked.register_ids), asked.with_side_effects) == ([7], True)
+    assert (value.raw, value.display_value, value.read) == (0x20, "0x0000_0020", True)
+    assert (value.field("IDR5").value_text, value.note) == ("1 · high", "read while the core runs")
