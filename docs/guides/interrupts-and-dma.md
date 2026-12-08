@@ -49,7 +49,10 @@ shows.
 | `raised`, `handled`, `lost` | how often it fell due, how often its ISR ran, how often it was lost behind a pending bit |
 | `latency_max_us`, `latency_mean_us` | due to start, in simulated time |
 | `duration_max_us`, `duration_mean_us` | how long the ISR ran, in simulated time |
-| `period_us` | a timer's period; 0 otherwise |
+| `period_us` | a timer's configured period; 0 for other sources |
+| `rate_hz` | how often its ISR was entered per second of simulated time, between its first and last entry in this boot; `0.0` before the second entry |
+| `period_min_us`, `period_max_us` | the shortest and longest time between two entries, measured; 0 before the second entry |
+| `host_max_ns` | the longest host time inside the ISR, in nanoseconds; **not** simulated time and not repeatable |
 | `is_raisable` | whether a test may pend it: every source but the end of a transfer |
 | `state_text` | `idle`, `pending`, `running` or `disabled` |
 
@@ -61,8 +64,8 @@ shows.
 
 `Interrupts.installed` says whether the firmware called an interrupt role yet –
 before that the counts are not live – and `Interrupts.note` carries the server's
-word on the time model: *Computing takes no simulated time in looper: what is
-measured is what waits, locks and other ISRs cause.*
+word on the time model: *Durations are what waits, locks and other ISRs cause;
+computing takes no simulated time in looper. Host time is shown apart.*
 
 **Latency and duration are zero unless something waits.** An ISR runs at an
 interruption point and the clock only moves in waits, so a latency above zero

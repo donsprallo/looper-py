@@ -19,6 +19,14 @@ class InterruptSource:
         handler: The firmware's function that handles it; empty without one.
         is_raisable: Whether a test may pend it.
         state_text: ``idle``, ``pending``, ``running`` or ``disabled``.
+        period_us: A timer's configured period; 0 for any other source.
+        rate_hz: Entries of its ISR per second of simulated time, measured
+            between the first entry and the last; 0 before the second.
+        period_min_us: The shortest time between two entries, measured; 0
+            before the second.
+        period_max_us: The longest time between two entries, measured.
+        host_max_ns: The longest the host spent inside its ISR, in host
+            nanoseconds -- not simulated time.
     """
 
     source_id: int
@@ -36,6 +44,10 @@ class InterruptSource:
     duration_max_us: int = 0
     duration_mean_us: int = 0
     period_us: int = 0
+    rate_hz: float = 0.0
+    period_min_us: int = 0
+    period_max_us: int = 0
+    host_max_ns: int = 0
     is_raisable: bool = False
     state_text: str = ""
 
