@@ -28,6 +28,8 @@ looper.ProFeatureLockedError                        # a looper Pro part without 
 looper.Profile, looper.ProfileEntry               # where the time went
 looper.Findings, looper.Finding, looper.Dependency  # what the architecture analysis found (Pro)
 looper.SignalGraph, looper.SignalNodeKind         # a graph of signals and models
+looper.SchematicFindings, looper.SchematicFinding  # the board's schematic checked against the files (Pro)
+looper.BoardSource, looper.DefinitionPlace, looper.UnusedComponent  # where a board's parts come from
 looper.BusReceived, looper.Sequence, looper.Fault, looper.ChainRun  # chains: conditions, logic, actions
 looper.Life, looper.LifeDump, looper.Lives        # the firmware's boots
 looper.ResetMark, looper.FlashMark                # resets and flash operations in the stream
@@ -254,8 +256,83 @@ one before.
 `state.rail("SPI1")` a bus's exchanges and its last one, `.last_us`. A state of
 another `revision` than the board's means the board is to be read again.
 
-Both are free. Where the server shows no board -- a project's code without a
-simulation -- they raise `SimulationRefusedError` with the server's sentence.
+Both are free. They also work in a project's code without a simulation
+(`looper-srv inspect`) and at a debug probe, where the server describes the
+device from the files alone: `board.source` is then `BoardSource.FILES`,
+`board.source_text` says what that means, every part is unregistered and
+`board_state()` has no live values.
+
+What else a board carries:
+
+- **Images.** `board.images` lists the images of a project with several;
+  `simulation.board(image="boot")` marks every device that image does not
+  compile (`node.outside_image`, `node.outside_image_text`). `node.images` says
+  which images compile a device.
+- **Where a part is declared.** `node.definition_place` is the file and line of
+  its table in `looper.toml` or `contract.toml`
+  (`DefinitionPlace(path, line)`). `board.unused_components` lists the
+  components on `[components] paths` that no `[[devices]]` entry uses, each
+  with a `[[devices]]` entry to copy (`toml_text`).
+- **Parts of the signal graph.** A group of the graph flagged as a part is a
+  node of kind `PART` (`board.parts`) with `part_origin == "graph"` and its
+  `group_key`. Its ports name it, `board.port("POT").driven_by_text` is `Pot
+  (part)`. `SignalGraph.add_part(starter, name, ports)` inserts a part starter
+  (`looper-models` has five, see its README) the way the window does: all
+  blocks in one group flagged as a part, the blocks at a port bound to `ports`
+  in the starter's order.
+- **The schematic.** With a `[schematic]` table in `looper.toml`, which the
+  server reads in every session kind and without a licence,
+  `board.schematic_text` names it (`blinky.kicad_sch · rev B`), a node has
+  `part_ref` (`U3`) and `part_text` (`U3 · AS8510`), a port of the MCU its
+  package pin in `pin_number` (`57`), and an IC that only the schematic has is a
+  `PART` node with `part_origin == "schematic"` and its key
+  `part:schematic:U4`, joined to the MCU's pins by edges of kind `NET` (their
+  `net_name` says which net).
+
+Where the server shows no board at all, both calls raise
+`SimulationRefusedError` with the server's sentence.
+
+## The schematic checks (Pro)
+
+`simulation.schematic_findings()` asks looper-srv to check the board's KiCad
+schematic against the files (looper-srv `docs/schematic.md`): a pin that lies
+elsewhere than `looper.toml` says, a part that is not in the schematic, a bus
+without a pull-up. It answers with a `SchematicFindings` whose `header_text`
+names the schematic, `pins_source_text` says whether the pins came from the
+files alone or from the running board code too, and `findings` lists what was
+found, each with the server's sentence, its check (`S3`), the part, pin and net,
+the `node_key` of the board node it is about and its `definition_place`.
+`findings.defects` are the findings that are no hints; `hints=True` adds the
+hints, an IC that looper has no device for (check `S10`).
+
+```python
+with looper.run("looper-schematic-faults.toml", virtual=True) as simulation:
+    findings = simulation.schematic_findings()
+    for finding in findings.defects:
+        print(finding.check, finding.text)
+    # S1 MCP23008: U7 is not in the schematic blinky.kicad_sch.
+    # S3 converter: CS lies at PA4 in the schematic, looper.toml says PA3.
+    # ...
+```
+
+Without a `[schematic]` table the list is empty and `empty_text` says how to
+name a schematic. The checks are a looper Pro part: without a licence the call
+raises `ProFeatureLockedError` with the server's sentence, while the free
+display of the schematic on the board stays.
+
+```{eval-rst}
+.. autoclass:: looper.SchematicFindings
+
+.. autoclass:: looper.SchematicFinding
+
+.. autoclass:: looper.BoardSource
+   :members:
+   :undoc-members:
+
+.. autoclass:: looper.DefinitionPlace
+
+.. autoclass:: looper.UnusedComponent
+```
 
 ```{eval-rst}
 .. autoclass:: looper.Board
@@ -538,7 +615,7 @@ switches the stream recorded, and `simulation.chain_groups()` and
 
 ```{eval-rst}
 .. autoclass:: looper.SignalGraph
-   :members: generator, channel, pin, watch, value, operation, sum, compare, select, sample_hold, limit, slew_rate, model, label, set_signal, read_signal, switched_off, title, drive, drive_pin, probe
+   :members: generator, channel, pin, watch, value, operation, sum, compare, select, sample_hold, limit, slew_rate, model, label, set_signal, read_signal, switched_off, title, drive, drive_pin, probe, add_part
 
 .. autoclass:: looper.SignalNodeKind
    :members:
