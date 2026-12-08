@@ -55,6 +55,7 @@ shows.
 | `host_max_ns` | the longest host time inside the ISR, in nanoseconds; **not** simulated time and not repeatable |
 | `is_raisable` | whether a test may pend it: every source but the end of a transfer |
 | `state_text` | `idle`, `pending`, `running` or `disabled` |
+| `load_permille`, `load_text` | under the time model `cycles`, the share of the target CPU its handler used, in thousandths and as the server writes it (`3.2 % CPU`) |
 
 | `InterruptLock` | Meaning |
 | --- | --- |
@@ -65,12 +66,35 @@ shows.
 `Interrupts.installed` says whether the firmware called an interrupt role yet –
 before that the counts are not live – and `Interrupts.note` carries the server's
 word on the time model: *Durations are what waits, locks and other ISRs cause;
-computing takes no simulated time in looper. Host time is shown apart.*
+computing takes no simulated time in looper. Host time is shown apart.* (Under `cycles` it reads, for example, *Durations are target time: basic blocks × 4 cycles at 72 MHz.*)
 
 **Latency and duration are zero unless something waits.** An ISR runs at an
 interruption point and the clock only moves in waits, so a latency above zero
 means a lock, another ISR or a loop without a point held the interrupt back. The
 {learn}`time model <manual/interrupts.html#the-time-model>` says why.
+
+### CPU load under the time model `cycles`
+
+Under `cycles` computing takes target time, so an ISR has a duration of its own
+and every context has a share of the CPU. Start the simulation on it:
+
+```python
+with looper.run("looper.toml", virtual=True, time_model="cycles",
+                time_params={"core_clock_hz": 72_000_000}) as simulation:
+    simulation.advance(1.0)
+    interrupts = simulation.interrupts()
+    assert interrupts.target_time
+    assert interrupts.load("isr/TIM2").load_permille < 100
+```
+
+`Interrupts.target_time` says whether durations are target time, `loads` is a
+tuple of `looper.ContextLoad(context, name, load_permille, load_text, cycles)`,
+most loaded first, and `load_window_text` says how far back they look (*over the
+last 1 s of simulated time*). The `context` is `main`, `isr/TIM2`, `task/blink`
+or `idle`, the time no context computed. `load(context)` returns one and raises
+`KeyError` when it ran nothing in the window or the model is not `cycles`.
+Without `cycles`, `target_time` is false and `loads` is empty. Calibrating
+against the board's cycle counter is a later step, not available yet.
 
 ## `simulation.raise_interrupt(name, after_us=0)`
 

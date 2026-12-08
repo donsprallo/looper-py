@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from looper.domain.model.dma import DmaChannel, DmaChannels
 from looper.domain.model.event_recording import EventRecording
 from looper.domain.model.interrupt_facts import InterruptMark, RunFindingReading
-from looper.domain.model.interrupts import InterruptLock, Interrupts, InterruptSource
+from looper.domain.model.interrupts import ContextLoad, InterruptLock, Interrupts, InterruptSource
 from looper.domain.model.race import RaceCoverage
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 
@@ -24,6 +24,19 @@ def interrupts_of(report: contract.InterruptReport) -> Interrupts:
         ),
         installed=report.installed,
         note=report.note,
+        target_time=report.target_time,
+        loads=tuple(_load(load) for load in report.loads),
+        load_window_text=report.load_window_text,
+    )
+
+
+def _load(load: contract.ContextLoadView) -> ContextLoad:
+    return ContextLoad(
+        context=load.context,
+        name=load.name,
+        load_permille=load.load_permille,
+        load_text=load.load_text,
+        cycles=load.cycles,
     )
 
 
@@ -50,6 +63,8 @@ def _source(source: contract.InterruptSourceView) -> InterruptSource:
         host_max_ns=source.host_max_ns,
         is_raisable=source.is_raisable,
         state_text=source.state_text,
+        load_permille=source.load_permille,
+        load_text=source.load_text,
     )
 
 

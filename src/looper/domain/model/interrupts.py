@@ -27,6 +27,10 @@ class InterruptSource:
         period_max_us: The longest time between two entries, measured.
         host_max_ns: The longest the host spent inside its ISR, in host
             nanoseconds -- not simulated time.
+        load_permille: Its ISR's share of the target CPU over the load
+            window, in thousandths; 0 unless the time model is ``cycles``.
+        load_text: That share as the server writes it, ``3.2 % CPU``; empty
+            unless the time model is ``cycles``.
     """
 
     source_id: int
@@ -50,6 +54,28 @@ class InterruptSource:
     host_max_ns: int = 0
     is_raisable: bool = False
     state_text: str = ""
+    load_permille: int = 0
+    load_text: str = ""
+
+
+@dataclass(frozen=True)
+class ContextLoad:
+    """One context's share of the target CPU under the time model ``cycles``.
+
+    Attributes:
+        context: ``main``, ``isr/TIM2``, ``task/blink`` or ``idle`` -- the
+            time no context spent computing.
+        name: How a reader calls it, ``main loop`` or ``TIM2``.
+        load_permille: Its share of the load window, in thousandths.
+        load_text: The share as the server writes it, ``3.2 % CPU``.
+        cycles: The target cycles it ran in the window.
+    """
+
+    context: str
+    name: str = ""
+    load_permille: int = 0
+    load_text: str = ""
+    cycles: int = 0
 
 
 @dataclass(frozen=True)
@@ -77,12 +103,32 @@ class Interrupts:
         installed: Whether the firmware called an interrupt role yet, so
             that the counts are live.
         note: The server's word on the time model, or why nothing is there.
+        target_time: Whether durations are target time (the time model
+            ``cycles``); otherwise computing takes no simulated time.
+        loads: Every context's share of the target CPU, most first, idle
+            among them; empty unless the time model is ``cycles``.
+        load_window_text: How far back the loads look, ``over the last 1 s
+            of simulated time``.
     """
 
     sources: tuple[InterruptSource, ...] = field(default_factory=tuple)
     lock: InterruptLock = field(default_factory=InterruptLock)
     installed: bool = False
     note: str = ""
+    target_time: bool = False
+    loads: tuple[ContextLoad, ...] = field(default_factory=tuple)
+    load_window_text: str = ""
+
+    def load(self, context: str) -> ContextLoad:
+        """The load of a context, ``main`` or ``isr/TIM2``.
+
+        Raises:
+            KeyError: If it ran nothing in the window, or the model is not ``cycles``.
+        """
+        for load in self.loads:
+            if load.context == context:
+                return load
+        raise KeyError(f"there is no load of {context}")
 
     def source(self, name: str) -> InterruptSource:
         """The source of a name.
