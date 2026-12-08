@@ -58,6 +58,7 @@ from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 from looper.infrastructure.grpc_bench import GrpcBenchCalls
 from looper.infrastructure.grpc_board import GrpcBoardCalls
+from looper.infrastructure.grpc_board_debug import GrpcBoardDebugCalls
 from looper.infrastructure.grpc_boot import GrpcBootCalls
 from looper.infrastructure.grpc_breakouts import GrpcBreakoutCalls
 from looper.infrastructure.grpc_call_sites import GrpcCallSiteCalls
@@ -113,6 +114,8 @@ class GrpcInspector(
     # contract wave 2026-12: looper-srv#10, #12
     GrpcTargetViewCalls,
     GrpcCallSiteCalls,
+    # board debugging: looper-srv#17
+    GrpcBoardDebugCalls,
     Inspector,
 ):
     """The inspector contract, spoken to a server at one address."""

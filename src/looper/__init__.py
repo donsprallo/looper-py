@@ -202,9 +202,10 @@ from looper.domain.model.content_conditions import (
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
 from looper.domain.model.servers import AnnouncedServer
+from looper.domain.model.target import Target
 from looper.infrastructure.bench_run import BenchProLockedError
 from looper.infrastructure.looper_cli import LooperCliError, ServerStartError
-from looper.starting import ContractMismatchError, connect, run, run_bench, servers
+from looper.starting import ContractMismatchError, attach_board, connect, run, run_bench, servers
 
 #: The installed version, which the build takes from the Git tag (hatch-vcs).
 #: A checkout that is not installed, as in some test runs, reports "0+unknown".
@@ -225,6 +226,7 @@ __all__ = [
     "JoinCandidates",
     "JoinedBus",
     "run_bench",
+    "attach_board",
     "Board",
     "BoardBus",
     "BoardEdge",
@@ -358,6 +360,7 @@ __all__ = [
     "Watch",
     "WatchFormat",
     # contract wave 2026-12: looper-srv#12
+    "Target",
     "Footprint",
     "FootprintFile",
     "FootprintSymbol",

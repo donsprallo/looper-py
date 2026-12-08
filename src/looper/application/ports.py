@@ -17,6 +17,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 
 from looper.application.bench_port import BenchInspector
+from looper.application.board_debug_port import BoardDebugInspector
 from looper.application.board_port import BoardInspector
 from looper.application.boot_port import BootInspector
 from looper.application.breakout_port import BreakoutInspector
@@ -85,6 +86,8 @@ class Inspector(
     # contract wave 2026-12: looper-srv#10, #12
     TargetViewInspector,
     CallSiteInspector,
+    # board debugging: looper-srv#17
+    BoardDebugInspector,
     ABC,
 ):
     """Everything this library asks of a running simulation."""

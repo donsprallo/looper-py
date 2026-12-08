@@ -1,0 +1,95 @@
+"""A board at a probe through the gRPC adapter (looper-srv#17)."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor
+from typing import Any
+
+import grpc
+import pytest
+
+from looper import ProFeatureLockedError, SimulationRefusedError
+from looper.infrastructure.contract import looper_inspector_pb2 as contract
+from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
+from looper.infrastructure.grpc_inspector import GrpcInspector
+
+HALTED = contract.TargetView(
+    chip="STM32L152RETx",
+    probe_text="ST-Link V2-1 (0483:3752, 066BFF54)",
+    core_state=contract.CORE_STATE_HALTED,
+    pc_text="0x080000c4 main.c:57",
+    halt_reason_text="halted by request at main.c:57",
+    halted_at=contract.CodePlace(path="src/main.c", line=57),
+)
+
+
+class BoardServicer(service.InspectorServicer):  # type: ignore[misc]
+    """A board at a probe, or a server that refuses with a status and a sentence."""
+
+    def __init__(self) -> None:
+        self.target = HALTED
+        self.refusal: tuple[grpc.StatusCode, str] | None = None
+
+    def ObserveTarget(self, request: Any, context: Any) -> contract.TargetView:
+        if self.refusal is not None:
+            context.abort(*self.refusal)
+        return self.target
+
+
+@pytest.fixture
+def servicer() -> BoardServicer:
+    return BoardServicer()
+
+
+@pytest.fixture
+def inspector(servicer: BoardServicer) -> Iterator[GrpcInspector]:
+    """An adapter connected to the scripted server on a free port."""
+    server = grpc.server(ThreadPoolExecutor(max_workers=1))
+    service.add_InspectorServicer_to_server(servicer, server)
+    port = server.add_insecure_port("127.0.0.1:0")
+    server.start()
+    connected = GrpcInspector(f"127.0.0.1:{port}")
+    yield connected
+    connected.close()
+    server.stop(None)
+
+
+def test_a_halted_core_comes_with_its_line_and_its_state_by_name(inspector: GrpcInspector) -> None:
+    target = inspector.read_target()
+
+    assert (target.chip, target.core_state) == ("STM32L152RETx", "halted")
+    assert (target.pc_text, target.halted_at) == ("0x080000c4 main.c:57", ("src/main.c", 57))
+    assert target.probe_text.startswith("ST-Link")
+
+
+def test_a_board_that_is_gone_says_why_and_stands_at_no_line(
+    inspector: GrpcInspector, servicer: BoardServicer
+) -> None:
+    servicer.target = contract.TargetView(
+        core_state=contract.CORE_STATE_DETACHED, problem_text="No probe is connected."
+    )
+
+    target = inspector.read_target()
+
+    assert (target.core_state, target.problem_text) == ("detached", "No probe is connected.")
+    assert target.halted_at is None
+
+
+def test_a_simulation_s_refusal_is_a_refusal(
+    inspector: GrpcInspector, servicer: BoardServicer
+) -> None:
+    sentence = "ObserveTarget answers on a board at a probe."
+    servicer.refusal = (grpc.StatusCode.FAILED_PRECONDITION, sentence)
+
+    with pytest.raises(SimulationRefusedError, match=sentence):
+        inspector.read_target()
+
+
+def test_a_board_without_a_licence_is_locked(
+    inspector: GrpcInspector, servicer: BoardServicer
+) -> None:
+    servicer.refusal = (grpc.StatusCode.PERMISSION_DENIED, "Hardware is part of looper Pro.")
+
+    with pytest.raises(ProFeatureLockedError, match="looper Pro"):
+        inspector.read_target()

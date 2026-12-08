@@ -14,6 +14,7 @@ from types import TracebackType
 
 from looper.application import pulses
 from looper.application.bench_membership import BenchMembership
+from looper.application.board_debugging import BoardDebugging
 from looper.application.board_reading import BoardReading
 from looper.application.bootloader import Otp
 from looper.application.breakout_access import BreakoutAccess
@@ -69,12 +70,21 @@ from looper.domain.model.interrupts import Interrupts
 from looper.domain.model.pwm import PwmOutput, PwmOutputs
 
 
-class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, BreakoutAccess):
+class Simulation(
+    SignalLibrary,
+    GraphSwitching,
+    BoardReading,
+    BenchMembership,
+    BreakoutAccess,
+    BoardDebugging,
+):
     """One running simulation, as a test sees it.
 
     Use it as a context manager, or call `close` when done: closing lets go
     of the connection and, for a simulation that was started for the test,
-    stops it.
+    stops it. `looper.attach_board` hands back one for a board at a debug
+    probe: there the watches go through the probe and `target` says what
+    the core does.
     """
 
     def __init__(self, inspector: Inspector, on_close: Callable[[], None] | None = None) -> None:
@@ -636,6 +646,10 @@ class Simulation(SignalLibrary, GraphSwitching, BoardReading, BenchMembership, B
 
     def write_variable(self, channel_id: int, value: float) -> None:
         """Store a value in a watched variable.
+
+        On a board at a probe the same call writes the chip's RAM (looper
+        Pro); a global in flash, or a bit field while the core runs, is
+        refused with the server's sentence.
 
         Raises:
             SimulationRefusedError: If the watch is unknown or not writable.
