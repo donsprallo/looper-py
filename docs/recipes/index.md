@@ -19,6 +19,7 @@ say.
 | Does a bus carry what it should, and is nothing refused? | [Bus](bus.md) | `nothing_refused`, `carried_at_least` |
 | Does the test mean the same on every time model? | [Time models](time-models.md) | any, with a parametrized fixture |
 | Does it hold across a range of inputs? | [Sweeps](sweeps.md) | any, with `parametrize` |
+| Does the firmware run on the board, drive its pins, say its RTT lines and stay out of a fault? (Pro) | [Board (HIL)](board.md) | `attach_board`, `target().fault`, `registers().read`, `rtt().expect_line` |
 | Does the firmware survive every message of a format? | [Property tests](property-tests.md) | `firmware_is_alive`, `nothing_refused`, with Hypothesis |
 
 All recipes assume a `simulation` fixture like the one in

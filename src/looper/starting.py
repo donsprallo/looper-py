@@ -1,9 +1,10 @@
 """Reaching a simulation: the composition root.
 
 The one place that names a concrete adapter. `run` starts `looper-srv run`
-for a build definition and connects to the server it starts; `connect`
-attaches to one that is already serving. Both check that the server speaks
-the contract this library was built against, and hand back a `Simulation`.
+for a build definition and connects to the server it starts; `attach_board`
+starts `looper-srv hardware` for a board at a debug probe; `connect`
+attaches to one that is already serving. Each checks that the server speaks
+the contract this library was built against, and hands back a `Simulation`.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from looper.application.simulation import Simulation
 from looper.domain.model.servers import AnnouncedServer
 from looper.infrastructure.bench_run import BenchCommand, BenchRun
 from looper.infrastructure.grpc_inspector import CONTRACT_VERSION, GrpcInspector
+from looper.infrastructure.hardware_command import HardwareCommand
 from looper.infrastructure.looper_cli import (
     LooperCliRun,
     RunCommand,
@@ -143,7 +145,49 @@ def run(
         track_allocations=track_allocations,
         optimize=optimize,
     )
-    process = LooperCliRun.start(command)
+    return _served(LooperCliRun.start(command))
+
+
+def attach_board(
+    definition: str | Path | None = None,
+    *,
+    probe: str | None = None,
+    flash: bool = False,
+    server: str | Sequence[str] | None = None,
+) -> Simulation:
+    """Start the server for a board at a debug probe, and attach to it (looper Pro).
+
+    Starts ``looper-srv hardware definition [--probe P] [--flash]``, the way
+    `run` starts a simulation. What comes back is a `Simulation` of the
+    board: `watch_variable` and `write_variable` go through the probe,
+    `target` says what its core does. Closing it stops the server and lets
+    go of the probe; the board runs on.
+
+    Args:
+        definition: The definition whose ``[target]`` names the chip and the
+            ELF; ``looper.toml`` in the working directory when none is named.
+        probe: The probe, ``VID:PID[:SERIAL]`` as ``looper-srv probes`` lists
+            it; None for ``[target] probe``, or the one probe there is.
+        flash: Write the firmware into the flash, verify it and start it
+            before serving.
+        server: The command that runs the server, as for `run`.
+
+    Raises:
+        ServerStartError: If the server could not be started or ended before
+            it served.
+        ContractMismatchError: If it speaks another contract version.
+    """
+    command = HardwareCommand(
+        program=program_of(server or _server_from_environment()),
+        definition=Path(definition) if definition is not None else None,
+        probe=probe,
+        flash=flash,
+    )
+    return _served(LooperCliRun.start(command))
+
+
+def _served(process: LooperCliRun) -> Simulation:
+    """The simulation the started server serves; the server is stopped if attaching fails."""
     try:
         inspector = GrpcInspector(process.address)
         return _attached(inspector, on_close=process.stop)

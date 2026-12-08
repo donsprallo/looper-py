@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import replace
 
 from bench_doubles import ScriptedBench
+from board_debug_doubles import ScriptedBoardDebug
 from board_doubles import ScriptedBoard
 from breakout_doubles import ScriptedBreakouts
 from call_site_doubles import ScriptedCallSites
@@ -45,6 +46,7 @@ from looper.domain.model import (
     Watch,
 )
 from looper.domain.model.event_loss import EventLoss
+from looper.domain.model.rtt import RttBytes
 from pwm_doubles import ScriptedPwms
 from restart_doubles import ScriptedRestarts
 from target_view_doubles import ScriptedTargetViews
@@ -64,6 +66,7 @@ class ScriptedInspector(
     ScriptedBreakouts,
     ScriptedTargetViews,
     ScriptedCallSites,
+    ScriptedBoardDebug,
     Inspector,
 ):
     """Answers from fixed state and writes down every request."""
@@ -79,6 +82,7 @@ class ScriptedInspector(
         ScriptedBreakouts.__init__(self)
         ScriptedTargetViews.__init__(self)
         ScriptedCallSites.__init__(self)
+        ScriptedBoardDebug.__init__(self)
         self.description = Description(
             contract_version=3, firmware_name="blinky", capabilities=("pwm", "pin_measure")
         )
@@ -123,7 +127,11 @@ class ScriptedInspector(
     def read_events(self, epoch: int, from_event_seq: int) -> EventPage:
         self.reads += 1
         self.asked.append(f"read events epoch {epoch} from {from_event_seq}")
-        merged: tuple[Sample | Exchange, ...] = (*self.samples, *self.exchanges)
+        merged: tuple[Sample | Exchange | RttBytes, ...] = (
+            *self.samples,
+            *self.exchanges,
+            *self.rtt_bytes,
+        )
         events = sorted(merged, key=lambda one: one.event_seq)
         if self.reads <= self.empty_pages:
             return self._page((), from_event_seq + 1)
@@ -131,7 +139,9 @@ class ScriptedInspector(
         next_event_seq = page[-1].event_seq + 1 if page else from_event_seq
         return self._page(page, next_event_seq)
 
-    def _page(self, events: tuple[Sample | Exchange, ...], next_event_seq: int) -> EventPage:
+    def _page(
+        self, events: tuple[Sample | Exchange | RttBytes, ...], next_event_seq: int
+    ) -> EventPage:
         caught_up = self.reads > self.polls_before_the_log_catches_up and not self.log_is_stuck
         return EventPage(
             samples=tuple(one for one in events if isinstance(one, Sample)),
@@ -142,6 +152,7 @@ class ScriptedInspector(
             epoch_changed=self.epoch_changes_while_reading,
             pwm_changes=self.pwm_changes if self.reads == 1 else (),
             pin_changes=self.pin_changes if self.reads == 1 else (),
+            rtt=tuple(one for one in events if isinstance(one, RttBytes)),
         )
 
     def read_timings(self) -> tuple[CallTiming, ...]:

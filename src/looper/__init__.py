@@ -33,6 +33,8 @@ from looper.application.ports import (
     SimulationRefusedError,
     SimulationUnreachableError,
 )
+from looper.application.registers import Registers
+from looper.application.rtt import RttChannel
 from looper.application.simulation import Simulation
 from looper.application.triggers import Triggers
 from looper.domain.model import (
@@ -202,11 +204,21 @@ from looper.domain.model.content_conditions import (
 )
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
+from looper.domain.model.registers import (
+    FieldValue,
+    Peripheral,
+    PeripheralRegister,
+    RegisterField,
+    RegisterMap,
+    RegisterValue,
+)
+from looper.domain.model.rtt import RttBlock, RttBytes, RttChannelInfo
 from looper.domain.model.schematic import SchematicFinding, SchematicFindings
 from looper.domain.model.servers import AnnouncedServer
+from looper.domain.model.target import BoardFault, FaultBit, Target
 from looper.infrastructure.bench_run import BenchProLockedError
 from looper.infrastructure.looper_cli import LooperCliError, ServerStartError
-from looper.starting import ContractMismatchError, connect, run, run_bench, servers
+from looper.starting import ContractMismatchError, attach_board, connect, run, run_bench, servers
 
 #: The installed version, which the build takes from the Git tag (hatch-vcs).
 #: A checkout that is not installed, as in some test runs, reports "0+unknown".
@@ -227,6 +239,7 @@ __all__ = [
     "JoinCandidates",
     "JoinedBus",
     "run_bench",
+    "attach_board",
     "Board",
     "BoardBus",
     "BoardEdge",
@@ -366,6 +379,20 @@ __all__ = [
     "Watch",
     "WatchFormat",
     # contract wave 2026-12: looper-srv#12
+    "Target",
+    "BoardFault",
+    "FaultBit",
+    "Registers",
+    "RegisterMap",
+    "Peripheral",
+    "PeripheralRegister",
+    "RegisterField",
+    "RegisterValue",
+    "FieldValue",
+    "RttChannel",
+    "RttBlock",
+    "RttBytes",
+    "RttChannelInfo",
     "Footprint",
     "FootprintFile",
     "FootprintSymbol",

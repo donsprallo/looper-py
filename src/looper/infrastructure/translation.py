@@ -36,6 +36,7 @@ from looper.infrastructure import (
     interrupt_translation,
     mark_translation,
     pwm_translation,
+    rtt_translation,
     time_model_translation,
 )
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
@@ -144,6 +145,7 @@ def event_page_of(message: contract.EventBatch) -> EventPage:
             if one.HasField("graph_switch")
         ),
         pin_changes=call_site_translation.pin_changes_of(message),
+        rtt=rtt_translation.rtt_bytes_of(message),
     )
 
 

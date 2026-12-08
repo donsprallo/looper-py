@@ -22,7 +22,7 @@ import threading
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO
+from typing import IO, Protocol
 
 #: What the server prints before the address it serves on.
 LISTENING_PREFIX = "listening on "
@@ -46,6 +46,19 @@ class ServerStartError(RuntimeError):
 #: ``looper-cli``. Deprecated: catch `ServerStartError`; this name stays so
 #: that existing code keeps working.
 LooperCliError = ServerStartError
+
+
+class ServerCommand(Protocol):
+    """A command line that starts a server which names its address, `run` or `hardware`."""
+
+    @property
+    def program(self) -> tuple[str, ...]:
+        """The program and its leading arguments."""
+        ...
+
+    def arguments(self) -> list[str]:
+        """The whole command line."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -138,7 +151,7 @@ class LooperCliRun:
         self._address = address
 
     @classmethod
-    def start(cls, command: RunCommand) -> LooperCliRun:
+    def start(cls, command: ServerCommand) -> LooperCliRun:
         """Start the server and wait until it says where it serves.
 
         What the build and the firmware print goes to this process's error

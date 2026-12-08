@@ -58,6 +58,7 @@ from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 from looper.infrastructure.grpc_bench import GrpcBenchCalls
 from looper.infrastructure.grpc_board import GrpcBoardCalls
+from looper.infrastructure.grpc_board_debug import GrpcBoardDebugCalls
 from looper.infrastructure.grpc_boot import GrpcBootCalls
 from looper.infrastructure.grpc_breakouts import GrpcBreakoutCalls
 from looper.infrastructure.grpc_call_sites import GrpcCallSiteCalls
@@ -87,7 +88,8 @@ RUNNING_IMAGE = contract.ImageScope()
 
 #: The kinds of event a test looks at; the stream also carries pin changes,
 #: calls, applied commands and more. A PWM's changes say when it got to a duty,
-#: a switch of the graph when a group or a block went on or off.
+#: a switch of the graph when a group or a block went on or off; on a board,
+#: RTT carries the firmware's output and the input written to it.
 EVENT_KINDS = [
     contract.EVENT_KIND_SAMPLE,
     contract.EVENT_KIND_PIN,
@@ -97,6 +99,7 @@ EVENT_KINDS = [
     contract.EVENT_KIND_INTERRUPT,
     contract.EVENT_KIND_PWM,
     contract.EVENT_KIND_GRAPH_SWITCH,
+    contract.EVENT_KIND_RTT,
 ]
 
 
@@ -113,6 +116,8 @@ class GrpcInspector(
     # contract wave 2026-12: looper-srv#10, #12
     GrpcTargetViewCalls,
     GrpcCallSiteCalls,
+    # board debugging: looper-srv#17
+    GrpcBoardDebugCalls,
     Inspector,
 ):
     """The inspector contract, spoken to a server at one address."""
