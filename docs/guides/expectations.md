@@ -203,6 +203,29 @@ The delay from another pin's edges is the server's too:
 rising edge of ZC to be answered by GATE within the range, and a ZC left
 unanswered fails it (see [Setting the scene](scene.md#the-delay-between-two-pins)).
 
+## Which line set a pin
+
+`set_from(path, line)` expects every change the **firmware** made to a pin in the
+window to have been set from one line:
+
+```python
+check.pin("LED_STATUS").set_from("app.c", 198)
+```
+
+```text
+ok    LED_STATUS: expected every change set from app.c:198, saw 3 changes, all from app.c:198 in app_step()
+```
+
+`path` is the file's name or the end of its path, compared at a directory edge:
+`app.c` and `src/app.c` match `/work/firmware/src/app.c`, `pp.c` does not. When
+lines differ, the report counts them in the simulation's words (`3 changes,
+from app.c:198 in app_step() (2), an unknown line (1)`). A window in which the
+firmware did not change the pin fails (*the firmware did not change it*), and a
+change a client or a chain made is not the firmware's and is not looked at.
+A simulation without the capability `call_sites` is refused up front. The lines
+are asked of the simulation only when a `set_from` is in the test; a test that
+measures pulses alone does not pay for them.
+
 ## Adapter calls
 
 `check.call(function)` is about one function of the adapter -- the boundary

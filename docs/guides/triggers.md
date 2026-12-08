@@ -102,8 +102,10 @@ counter = simulation.watch_variable(variable.variable_id).channel_id
 | `looper.Start(first_life_only)` | at 0 s and after every reset |
 | `looper.Interrupt(source_id, on_entry)` | a source becomes pending, or its handler is entered |
 | `looper.ResetSeen(cause)` | a boot begins after a reset of that cause |
+| `simulation.triggers.exchange(bus, ...)` | what crossed a bus has the bytes asked for; see [What crossed a bus](#what-crossed-a-bus) |
+| `simulation.triggers.analog(channel, ...)` | an analog channel rises above, falls below or crosses a level; see [An analog level](#an-analog-level) |
 
-The last six are the conditions of [chains](chains.md) too -- a trigger is a
+The six rows from `BusReceived` to `ResetSeen` are the conditions of [chains](chains.md) too -- a trigger is a
 chain of one condition and, for a SINGLE trigger, a halt -- so what they
 mean is told there.
 
@@ -140,6 +142,64 @@ looper.Value(counter, on_change=True)
   per loop**. A variable that goes to 3 and back between two reads is not
   seen. `mask=0` means all bits.
 
+### What crossed a bus
+
+`simulation.triggers.exchange(bus, ...)` builds the condition from the bus's
+name, as the firmware registered it. Arm it like any other:
+
+```python
+triggers = simulation.triggers
+
+ok = triggers.exchange("UART1", direction="rx", contains=b"OK")
+fired = triggers.arm(ok, mode=looper.TriggerMode.NORMAL)
+```
+
+| Argument | Means |
+| --- | --- |
+| `direction` | `"rx"` (the firmware receives), `"tx"` (it sends) or `"either"`, the default |
+| `contains=` | these bytes **anywhere** in the exchange |
+| `starts_with=` | these bytes at its **start**; not together with `contains=` |
+| `address=` | one CAN identifier, or one I2C or SPI address; without it, every address |
+| `in_response=True` | look at the answer, such as the data an I2C read returned, not at what was written |
+
+`triggers.exchange("I2C1", address=0x20, in_response=True, starts_with=b"\x42")`
+fires when a read of register data from address `0x20` begins with `42`.
+A trigger sees what crossed the bus, not who sent it; there is no `from=`.
+The simulation refuses a pattern of more than 64 bytes with *A trigger looks
+at the bytes of one exchange; a pattern longer than 64 bytes never matches.*
+
+The condition is `looper.Exchange`, in the positional order that looper-srv's
+pytest export writes (`bus_id, query, direction, address, address_mask,
+extended, pattern, pattern_mask, anywhere, in_response`). An exchange the
+stream recorded is a `looper.BusExchange`; before this release that was
+`looper.Exchange`, so a test that read exchanges by that name needs the new one.
+
+### An analog level
+
+```python
+level = triggers.analog("ADC_CH1", rises_above=1.0, hysteresis=0.05)
+```
+
+Give exactly one of `rises_above=`, `falls_below=` and `crosses=`, the level in
+the channel's unit. With a `hysteresis`, the trigger fires again only after the
+value has gone back past the level by that much: here it fires when the value
+rises above 1.0, and again only after it fell below 0.95. A negative hysteresis
+is refused (*A hysteresis below 0 is no hysteresis; give 0 or more.*), and so
+is a channel that is not analog (*Channel 9 is not an analog channel of this
+simulation.*) and a looper-rt without analog triggers (*Analog triggers need a
+newer looper-rt; update looper-rt and rebuild.*). The simulation describes it:
+`ADC_CH1 rises above 1 V (hysteresis 0.05 V) – looked at whenever the firmware
+reads it`.
+
+The words at the end are the limit. The simulation looks at an analog channel
+**only when the firmware reads an input or writes an output**, not between two
+reads. A level crossed and left again between two reads is not seen, and the
+first value it sees only says where the channel stands. For the exact
+microsecond of a crossing, use a *Threshold* of the [signal graph](scene.md).
+
+Both conditions need a server with the capability `content_triggers`, and a
+server without it refuses them.
+
 ## Label, before and after
 
 `label` is text other clients are shown next to the trigger; the simulation
@@ -173,9 +233,8 @@ number. It is for display only; it does not authorise anything.
 
 ## What the simulation refuses
 
-Not everything can be watched as a trigger. A condition on analog channels is
-not supported (a *Threshold* is a block of [chains](chains.md)), and a pin or
-channel the simulation does not have is refused. The refusal is a
+Not everything can be watched as a trigger. A pin or channel the simulation does not have is refused, and so is
+any content condition on a looper-rt that cannot look at content. The refusal is a
 `looper.SimulationRefusedError` with the simulation's own sentence, which says
 what it can do instead. `current` and `disarm` raise it as well for a trigger
 number the simulation does not hold.
