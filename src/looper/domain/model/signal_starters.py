@@ -45,6 +45,9 @@ class Starter:
             models Triac and HalfCycleRms``.
         is_available: Whether this firmware, runtime and models have it.
         unavailable_text: Why not, its name first; empty when it is.
+        part: It is inserted as a physical part on the device: one group with
+            the part flag (`SignalGraph.add_part`).
+        part_title: What the device calls such a part, ``Potentiometer``.
     """
 
     name: str
@@ -56,6 +59,8 @@ class Starter:
     needs_text: str = ""
     is_available: bool = False
     unavailable_text: str = ""
+    part: bool = False
+    part_title: str = ""
 
 
 @dataclass(frozen=True)

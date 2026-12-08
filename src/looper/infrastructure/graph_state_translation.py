@@ -144,4 +144,6 @@ def _starter_of(message: contract.StarterView) -> Starter:
         needs_text=message.needs_text,
         is_available=message.is_available,
         unavailable_text=message.unavailable_text,
+        part=message.part,
+        part_title=message.part_title,
     )

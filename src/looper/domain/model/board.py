@@ -14,6 +14,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from looper.domain.model.board_files import BoardSource, DefinitionPlace, UnusedComponent
+
 
 class BoardNodeKind(StrEnum):
     """What one part of the board is."""
@@ -33,6 +35,9 @@ class BoardNodeKind(StrEnum):
     PEER = "peer"
     #: A program on the host reached through a breakout, ``host:3``, titled ``127.0.0.1:27000``.
     HOST = "host"
+    #: A physical part: a group of the signal graph flagged as a part, ``part:pot``,
+    #: or an IC only the board's schematic has, ``part:schematic:U4``.
+    PART = "part"
 
 
 class BoardEdgeKind(StrEnum):
@@ -49,6 +54,12 @@ class BoardEdgeKind(StrEnum):
     DMA_ON_BUS = "dma_on_bus"
     SOURCE_ON_PIN = "source_on_pin"
     PWM_ON_PIN = "pwm_on_pin"
+    #: A part drives an input port through a block of its group.
+    PART_DRIVES = "part_drives"
+    #: A part reads an output port through a block of its group.
+    PART_READS = "part_reads"
+    #: An IC only the schematic has, on a pin or bus of the MCU, by their net.
+    NET = "net"
 
 
 #: The kinds a port is: what the firmware and the signal graph meet at.
@@ -102,6 +113,17 @@ class BoardNode:
             second line; empty for every other node.
         breakout_text: A bus with a breakout: the rail's caption after its
             name, ``on the host as socketcand :29536``; empty for every other node.
+        part_origin: A part's origin, ``graph`` or ``schematic``; empty for every other node.
+        group_key: A part of the graph: its group's key.
+        images: The images that compile a device, ``("boot", "app")``.
+        definition_place: Where looper.toml or the contract declares it; None for
+            what only the runtime or the graph knows.
+        outside_image: Not in the image the board was asked for: drawn dimmed;
+            ``outside_image_text`` says ``not in image boot``.
+        part_ref: Its reference in the board's schematic, ``U3``; empty without one.
+        part_text: The reference and the schematic's value, ``U3 · AS8510``;
+            empty when the schematic lacks it.
+        pin_number: A port of the MCU: its pin on the package, ``57``.
     """
 
     key: str
@@ -132,6 +154,15 @@ class BoardNode:
     joined_text: str = ""
     join_hint_text: str = ""
     breakout_text: str = ""
+    part_origin: str = ""
+    group_key: str = ""
+    images: tuple[str, ...] = ()
+    definition_place: DefinitionPlace | None = None
+    outside_image: bool = False
+    outside_image_text: str = ""
+    part_ref: str = ""
+    part_text: str = ""
+    pin_number: str = ""
 
     @property
     def is_port(self) -> bool:
@@ -147,6 +178,7 @@ class BoardEdge:
         text: ``CS 1``, ``0x20``, ``rising``; what the wire is labelled with.
         dashed: A digital line; analog and bus wires are solid.
         hover_text: ``store · spi_flash on SPI1, chip select 1``.
+        net_name: A wire of the schematic: its net, ``I2C1_SDA``.
     """
 
     from_key: str
@@ -155,6 +187,7 @@ class BoardEdge:
     text: str = ""
     dashed: bool = False
     hover_text: str = ""
+    net_name: str = ""
 
 
 @dataclass(frozen=True)
@@ -231,6 +264,13 @@ class Board:
         revision_text: What changed since the revision before, in the
             server's words; empty on the first.
         empty_text: Why there is nothing to show yet; empty once there is.
+        source: What the parts come from: a simulation, or the files alone.
+        source_text: Why a board from the files shows no registered parts;
+            empty in a simulation.
+        images: Every image, for choosing one; empty for a single image.
+        unused_components: The components no device uses.
+        schematic_text: The board's schematic, ``blinky.kicad_sch · rev B``;
+            empty without ``[schematic]``.
     """
 
     title: str = ""
@@ -240,6 +280,11 @@ class Board:
     revision: int = 0
     revision_text: str = ""
     empty_text: str = ""
+    source: BoardSource = BoardSource.RUNTIME
+    source_text: str = ""
+    images: tuple[str, ...] = ()
+    unused_components: tuple[UnusedComponent, ...] = ()
+    schematic_text: str = ""
 
     def node(self, key: str) -> BoardNode | None:
         """The part of that key, ``pin:ZC``, or None."""
@@ -258,6 +303,11 @@ class Board:
     def devices(self) -> tuple[BoardNode, ...]:
         """Every chip, on a bus or not."""
         return self.of_kind(BoardNodeKind.DEVICE)
+
+    @property
+    def parts(self) -> tuple[BoardNode, ...]:
+        """Every physical part that is no chip model: a graph part, an IC of the schematic."""
+        return self.of_kind(BoardNodeKind.PART)
 
     @property
     def ports(self) -> tuple[BoardNode, ...]:

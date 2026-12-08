@@ -33,7 +33,13 @@ def signal_graph_request_of(graph: SignalGraph) -> contract.SignalGraphRequest:
         ],
         event_links=[_link_request_of(one) for one in graph.event_links],
         groups=[
-            contract.ChainGroupRequest(group_key=one.key, name=one.name, enabled=one.enabled)
+            contract.ChainGroupRequest(
+                group_key=one.key,
+                name=one.name,
+                enabled=one.enabled,
+                part=one.part,
+                part_starter=one.part_starter,
+            )
             for one in graph.groups
         ],
         targets=[

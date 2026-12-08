@@ -27,6 +27,9 @@ class ChainGroupState:
         switched_at_us: When that was; 0 as applied.
         off_text: What its being off does: ``4 blocks off · SPEED gives its
             fallback 0``; empty while it is on.
+        part: It is a physical part on the device.
+        part_text: The part's line, ``Pot · Potentiometer · unplugged``; empty
+            for a group that is no part.
     """
 
     key: str
@@ -40,3 +43,5 @@ class ChainGroupState:
     switched_by_text: str = ""
     switched_at_us: int = 0
     off_text: str = ""
+    part: bool = False
+    part_text: str = ""
