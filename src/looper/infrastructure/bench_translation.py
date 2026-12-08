@@ -126,6 +126,7 @@ def candidate_of(candidate: contract.JoinCandidate) -> JoinCandidate:
         buses=tuple(choice_of(bus) for bus in candidate.buses),
         joining_text=candidate.joining_text,
         pins=tuple(pin_choice_of(pin) for pin in candidate.pins),
+        bench_name=candidate.bench_name,
     )
 
 

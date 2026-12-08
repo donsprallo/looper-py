@@ -84,6 +84,12 @@ class BenchMembership:
         ``join_bus("UART2", gateway, "UART1")`` wires this device's UART2
         (port `uart_port`) to the gateway's UART1, TX to RX both ways.
 
+        A `peer` on a bench (its `bench_name` set) is joined all the same:
+        this device joins that bench, whose leader stays in the lead, and
+        the whole bench restarts at 0 s with its next generation. Whether
+        it may -- two benches are not merged, a bench has limits -- is the
+        server's to say; its refusal comes as its sentence.
+
         Raises:
             SimulationRefusedError: If the join cannot be carried out or did
                 not go through; the message is the server's sentence.

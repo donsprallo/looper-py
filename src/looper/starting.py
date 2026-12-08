@@ -210,8 +210,13 @@ def _bench_of(process: BenchRun, members: dict[str, Simulation]) -> Bench:
     leader_name = _own_name(leader)
     members[leader_name] = leader
     for name, address in process.member_addresses.items():
-        members[name] = _attached(GrpcInspector(address), on_close=None)
-    return Bench(members, leader_name, on_close=_discarding(process.stop))
+        members[name] = _member_at(address)
+    return Bench(members, leader_name, on_close=_discarding(process.stop), attach=_member_at)
+
+
+def _member_at(address: str) -> Simulation:
+    """A device of the bench through its own server, which the bench does not stop."""
+    return _attached(GrpcInspector(address), on_close=None)
 
 
 def _own_name(simulation: Simulation) -> str:

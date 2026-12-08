@@ -17,6 +17,10 @@ from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 from looper.infrastructure.grpc_inspector import GrpcInspector
 
 FREE = "Bench is part of looper Pro - this is the free download."
+JOINS_LAB = (
+    "thermostat joins the bench lab (gateway, dashboard) as a third device. "
+    "The bench restarts at 0 s; lab's leader gateway stays in the lead."
+)
 ON_A_PROBE = "A board at a probe is on no bench – a bench is for simulations."
 
 
@@ -67,7 +71,12 @@ class BenchServicer(service.InspectorServicer):  # type: ignore[misc]
         self.asked.append(request)
         choice = contract.JoinBusChoice(bus_id=5, label="CAN1", bitrate=500_000, preselected=True)
         candidate = contract.JoinCandidate(
-            instance_id="gw-1", firmware_name="gateway", joinable=True, buses=[choice]
+            instance_id="gw-1",
+            firmware_name="gateway",
+            joinable=True,
+            buses=[choice],
+            bench_name="lab",
+            joining_text=JOINS_LAB,
         )
         return contract.JoinCandidates(title=f"bus {request.bus_id}", candidates=[candidate])
 
@@ -149,6 +158,8 @@ def test_a_join_names_both_buses_and_the_peer(
     answered = inspector.join_bus(1, peer.instance_id, peer.buses[0].bus_id, JoinPorts())
 
     assert candidates.title == "bus 1"
+    assert peer.bench_name == "lab"
+    assert peer.joining_text == JOINS_LAB
     assert answered.phase is BenchPhase.JOINING
     joined = servicer.joined[0]
     assert (joined.bus_id, joined.peer_instance_id, joined.peer_bus_id) == (1, "gw-1", 5)

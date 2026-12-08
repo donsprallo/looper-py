@@ -257,11 +257,19 @@ class JoinCandidate:
         address: Where it listens.
         firmware_name: The firmware it runs.
         definition_path: Its ``looper.toml``.
-        joinable: Whether it can be joined.
-        reason_text: Why not, ``has no CAN bus``; empty when it can be.
+        joinable: Whether it can be joined; the server's word, also for
+            one on a bench.
+        reason_text: Why not, ``has no CAN bus``, ``gateway is on the bench
+            lab, thermostat on the bench desk; leave one bench first.``;
+            empty when it can be.
         buses: Its buses of this bus's kind, the one that fits first.
-        joining_text: What joining does, in one or two sentences.
+        joining_text: What joining does, in one or two sentences; for one on
+            a bench ``thermostat joins the bench lab (gateway, dashboard) as
+            a third device. The bench restarts at 0 s; lab's leader gateway
+            stays in the lead.``
         pins: For a wire, every pin of it and why one does not fit.
+        bench_name: The bench it is on, ``lab``; empty when it runs alone.
+            Joining one on a bench adds this device to that bench.
     """
 
     instance_id: str
@@ -273,6 +281,7 @@ class JoinCandidate:
     buses: tuple[JoinBusChoice, ...] = ()
     joining_text: str = ""
     pins: tuple[JoinPinChoice, ...] = ()
+    bench_name: str = ""
 
     @property
     def preselected_pin(self) -> JoinPinChoice | None:
