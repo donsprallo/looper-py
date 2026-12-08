@@ -10,7 +10,13 @@ looper-docs checkout beside this one (``LOOPER_FIXTURES`` points elsewhere).
 from __future__ import annotations
 
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Any
+
+import looper
+from fixture_lock import simulation_of
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,3 +35,20 @@ SRV_EXE = Path(
 def server_command() -> tuple[str, ...]:
     """The program that starts the server under test."""
     return (str(SRV_EXE),)
+
+
+@contextmanager
+def run_alone(definition: Path, **options: Any) -> Iterator[looper.Simulation]:
+    """``looper.run`` on the server under test, with the fixture's lock held while it runs.
+
+    A fixture runs one simulation at a time: srv refuses a second ``run`` of
+    a fixture another server on this PC still runs (exit code 4), and its
+    conformance suite, or another test run, may be running blinky right now.
+    Without the lock a whole module failed in its setup (13 errors in
+    test_blinky.py once); with it, the module waits for its turn.
+    """
+    with (
+        simulation_of(definition),
+        looper.run(definition, server=server_command(), **options) as started,
+    ):
+        yield started

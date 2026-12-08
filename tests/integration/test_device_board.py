@@ -18,7 +18,7 @@ from collections.abc import Iterator
 import pytest
 
 import looper
-from server_under_test import FIXTURES, server_command
+from server_under_test import FIXTURES, run_alone
 
 DEFINITION = FIXTURES / "blinky" / "looper.toml"
 
@@ -30,7 +30,7 @@ def simulation() -> Iterator[looper.Simulation]:
         pytest.skip(f"no fixture at {DEFINITION}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:
         pytest.skip("no C compiler on PATH")
-    with looper.run(DEFINITION, virtual=True, server=server_command()) as started:
+    with run_alone(DEFINITION, virtual=True) as started:
         if "board" not in started.description.capabilities:
             pytest.skip("the server describes no board")
         yield started

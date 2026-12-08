@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 import looper
-from server_under_test import FIXTURES, server_command
+from server_under_test import FIXTURES, run_alone
 
 # The findings are part of looper Pro. looper-srv is a debug build from a checkout,
 # where the development switch unlocks Pro, so no licence is needed here.
@@ -35,7 +35,7 @@ def simulation() -> Iterator[looper.Simulation]:
         pytest.skip(f"no fixture at {DEFINITION}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:
         pytest.skip("no C compiler on PATH")
-    with looper.run(DEFINITION, virtual=True, server=server_command()) as started:
+    with run_alone(DEFINITION, virtual=True) as started:
         yield started
 
 

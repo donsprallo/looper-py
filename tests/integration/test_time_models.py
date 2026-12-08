@@ -17,7 +17,7 @@ import pytest
 
 import looper
 from looper.application.ports import SimulationRefusedError
-from server_under_test import FIXTURES, server_command
+from server_under_test import FIXTURES, run_alone
 
 DEFINITION = FIXTURES / "blinky" / "looper.toml"
 
@@ -29,14 +29,8 @@ def simulation() -> Iterator[looper.Simulation]:
         pytest.skip(f"no fixture at {DEFINITION}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:
         pytest.skip("no C compiler on PATH")
-    started = looper.run(
-        DEFINITION,
-        virtual=True,
-        server=server_command(),
-        time_model="adaptive",
-        time_params={"max_step_us": 250},
-    )
-    with started:
+    adaptive = {"time_model": "adaptive", "time_params": {"max_step_us": 250}}
+    with run_alone(DEFINITION, virtual=True, **adaptive) as started:
         yield started
 
 

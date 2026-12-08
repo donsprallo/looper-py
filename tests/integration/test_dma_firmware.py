@@ -18,7 +18,7 @@ import pytest
 
 import looper
 from looper.domain.model.requests import BusMessage, Signal
-from server_under_test import FIXTURES, server_command
+from server_under_test import FIXTURES, run_alone
 
 DEFINITION = FIXTURES / "dma_firmware" / "looper.toml"
 #: The switch that reads ahead in the running buffer, and USART2's bus.
@@ -33,7 +33,7 @@ def pro_simulation(monkeypatch: pytest.MonkeyPatch) -> Iterator[looper.Simulatio
         pytest.skip(f"no fixture at {DEFINITION}")
     if shutil.which("gcc") is None and shutil.which("clang") is None:
         pytest.skip("no C compiler on PATH")
-    with looper.run(DEFINITION, virtual=True, server=server_command()) as started:
+    with run_alone(DEFINITION, virtual=True) as started:
         yield started
 
 

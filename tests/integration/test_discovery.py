@@ -18,7 +18,7 @@ from pathlib import Path
 import pytest
 
 import looper
-from server_under_test import FIXTURES, server_command
+from server_under_test import FIXTURES, run_alone
 
 DEFINITION = FIXTURES / "blinky" / "looper.toml"
 
@@ -35,7 +35,7 @@ def registry(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_a_running_server_is_found_attached_to_and_gone_once_it_ends(registry: Path) -> None:
-    with looper.run(DEFINITION, virtual=True, server=server_command()):
+    with run_alone(DEFINITION, virtual=True):
         [server] = looper.servers()
 
         assert (server.started_by, server.owner_pid) == ("test", os.getpid())
