@@ -13,6 +13,7 @@ from __future__ import annotations
 from looper.application.ports import Inspector
 from looper.domain.model.board import Board
 from looper.domain.model.board_state import BoardState
+from looper.domain.model.schematic import SchematicFindings
 
 
 class BoardReading:
@@ -48,3 +49,16 @@ class BoardReading:
                 message is the server's sentence.
         """
         return self._inspector.read_board_state()
+
+    def schematic_findings(self, hints: bool = False) -> SchematicFindings:
+        """The board's schematic (``[schematic]`` of looper.toml) checked against the files (Pro).
+
+        ``findings.defects`` are the findings that are no hints;
+        ``hints=True`` adds an IC looper has no device for (``S10``). Without
+        ``[schematic]`` the list is empty and ``empty_text`` says how to name one.
+
+        Raises:
+            ProFeatureLockedError: If the server's licence does not unlock the checks.
+            SimulationRefusedError: If the server cannot read the board's files.
+        """
+        return self._inspector.read_schematic_findings(hints)

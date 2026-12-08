@@ -33,6 +33,7 @@ def board_of(view: contract.BoardView) -> Board:
             UnusedComponent(one.component, one.text, one.toml_text)
             for one in view.unused_components
         ),
+        schematic_text=view.schematic_text,
     )
 
 
@@ -73,6 +74,9 @@ def node_of(node: contract.BoardNode) -> BoardNode:
         definition_place=_place_of(node),
         outside_image=node.outside_image,
         outside_image_text=node.outside_image_text,
+        part_ref=node.part_ref,
+        part_text=node.part_text,
+        pin_number=node.pin_number,
     )
 
 
@@ -111,6 +115,7 @@ def edge_of(edge: contract.BoardEdge) -> BoardEdge:
         text=edge.text,
         dashed=edge.dashed,
         hover_text=edge.hover_text,
+        net_name=edge.net_name,
     )
 
 

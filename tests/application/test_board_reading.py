@@ -30,3 +30,15 @@ def test_a_refusal_is_raised_with_the_server_s_sentence() -> None:
         with pytest.raises(SimulationRefusedError) as refused:
             read()
         assert str(refused.value) == NO_BOARD
+
+
+def test_the_schematic_s_findings_are_the_server_s_and_hints_are_asked_for() -> None:
+    inspector = ScriptedInspector()
+    simulation = Simulation(inspector)
+
+    findings = simulation.schematic_findings()
+    simulation.schematic_findings(hints=True)
+
+    assert findings == inspector.schematic_findings
+    assert [finding.check for finding in findings.defects] == ["S3"]
+    assert inspector.schematic_hints_asked == [False, True]

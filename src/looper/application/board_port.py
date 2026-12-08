@@ -12,6 +12,7 @@ from abc import ABC, abstractmethod
 
 from looper.domain.model.board import Board
 from looper.domain.model.board_state import BoardState
+from looper.domain.model.schematic import SchematicFindings
 
 
 class BoardInspector(ABC):
@@ -35,4 +36,14 @@ class BoardInspector(ABC):
         Raises:
             SimulationRefusedError: If the server shows no board here; the
                 message is its sentence.
+        """
+
+    # KiCad bridge (K5): the schematic's checks, Pro.
+    @abstractmethod
+    def read_schematic_findings(self, hints: bool = False) -> SchematicFindings:
+        """The board's schematic checked against the firmware's files; S10's hints when asked.
+
+        Raises:
+            ProFeatureLockedError: If the licence does not unlock the schematic's checks.
+            SimulationRefusedError: If the server cannot read the board's files.
         """

@@ -11,6 +11,7 @@ from looper.domain.model.board import (
     BoardNodeKind,
 )
 from looper.domain.model.board_state import BoardNodeState, BoardState, BoardTapState
+from looper.domain.model.schematic import SchematicFinding, SchematicFindings
 
 #: A board of one MCU, one input pin driven by a comparator, and SPI1 with an AS8510 at CS 0.
 BOARD = Board(
@@ -52,6 +53,23 @@ class ScriptedBoard:
         self.board = BOARD
         self.board_state = STATE
         self.board_refusal = ""
+        self.schematic_findings = SchematicFindings(
+            header_text="blinky.kicad_sch · KiCad 9.0.0 · rev B · 19 parts, 26 nets",
+            findings=(
+                SchematicFinding(
+                    "S3:store:CS",
+                    "S3",
+                    "store: CS lies at PA4 in the schematic, looper.toml says PA3.",
+                ),
+                SchematicFinding(
+                    "S10:U4",
+                    "S10",
+                    "U4 (TMP102) hangs on PB6/PB7; looper has no device for it.",
+                    is_hint=True,
+                ),
+            ),
+        )
+        self.schematic_hints_asked: list[bool] = []
 
     def read_board(self, image: str = "") -> Board:
         self._refuse_if_asked()
@@ -60,6 +78,11 @@ class ScriptedBoard:
     def read_board_state(self) -> BoardState:
         self._refuse_if_asked()
         return self.board_state
+
+    def read_schematic_findings(self, hints: bool = False) -> SchematicFindings:
+        self._refuse_if_asked()
+        self.schematic_hints_asked.append(hints)
+        return self.schematic_findings
 
     def _refuse_if_asked(self) -> None:
         if self.board_refusal:

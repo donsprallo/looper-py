@@ -201,6 +201,7 @@ from looper.domain.model.content_conditions import (
 )
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
+from looper.domain.model.schematic import SchematicFinding, SchematicFindings
 from looper.domain.model.servers import AnnouncedServer
 from looper.infrastructure.bench_run import BenchProLockedError
 from looper.infrastructure.looper_cli import LooperCliError, ServerStartError
@@ -237,6 +238,9 @@ __all__ = [
     "BoardTap",
     "DefinitionPlace",
     "UnusedComponent",
+    # KiCad bridge (K5)
+    "SchematicFinding",
+    "SchematicFindings",
     "BoardNodeState",
     "BoardState",
     "BoardTapState",

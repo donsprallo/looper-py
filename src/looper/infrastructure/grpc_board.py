@@ -14,7 +14,8 @@ from typing import Any
 from looper.application.board_port import BoardInspector
 from looper.domain.model.board import Board
 from looper.domain.model.board_state import BoardState
-from looper.infrastructure import board_translation
+from looper.domain.model.schematic import SchematicFindings
+from looper.infrastructure import board_translation, schematic_translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 
@@ -40,3 +41,11 @@ class GrpcBoardCalls(BoardInspector):
         """The board's live state."""
         state = self._call(self._stub.ObserveBoard, RUNNING_IMAGE)
         return board_translation.board_state_of(state)
+
+    # KiCad bridge (K5)
+    def read_schematic_findings(self, hints: bool = False) -> SchematicFindings:
+        """The schematic's findings, S10's hints when asked."""
+        listed = self._call(
+            self._stub.ObserveSchematicFindings, contract.SchematicFindingFilter(hints=hints)
+        )
+        return schematic_translation.findings_of(listed)
