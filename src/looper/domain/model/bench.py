@@ -48,6 +48,9 @@ class BenchDevice:
         hover_text: The device in one line with its bus and frames.
         windows: How many windows are attached to that device's server now;
             for this device, those attached to the answering server.
+        cost_text: What it costs in real time, ``needs 0.4 s of real time
+            per simulated second``; empty while the bench is held or has run
+            less than a second.
     """
 
     name: str
@@ -63,6 +66,7 @@ class BenchDevice:
     fault: bool = False
     hover_text: str = ""
     windows: int = 0
+    cost_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -126,6 +130,12 @@ class BenchState:
         restart_text: The tooltip of Restart.
         marks: The other devices' resets, oldest first.
         file_path: The bench file the devices run from.
+        speed_text: How fast the bench runs, ``×4.2 real time · 3 devices ·
+            barriers every 310 µs on average``; empty while it is held or has
+            run less than a second.
+        traffic_text: The traffic line's part, ``bench ⇄ gateway · waits
+            38 %``, whose long form is `waiting_share_text`; empty as
+            `speed_text` is.
     """
 
     revision: int = 0
@@ -142,6 +152,8 @@ class BenchState:
     restart_text: str = ""
     marks: tuple[BenchMark, ...] = ()
     file_path: str = ""
+    speed_text: str = ""
+    traffic_text: str = ""
 
     def device(self, name: str) -> BenchDevice:
         """The device of that name.

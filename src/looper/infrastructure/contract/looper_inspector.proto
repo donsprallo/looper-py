@@ -6865,7 +6865,7 @@ message BenchState {
   // CLOCK while the bench waits for another device: "waiting for gateway";
   // and the traffic line's hover: "thermostat waited for gateway 38 % of
   // the last 10 s of real time." Empty while it does not wait, and the share
-  // until the bench host reports what each device costs.
+  // while the bench is held or has run less than a second (L2-1).
   string waiting_for_text = 8;
   string waiting_share_text = 9;
   // Why the last JoinBus or LeaveBench did not go through; empty otherwise.
@@ -6890,6 +6890,10 @@ message BenchState {
   // while the bench is held or has run less than a second (L2-1).
   string speed_text = 18;
   repeated BenchPinWire wires = 19;  // CAPABILITY_BENCH_PINS
+  // The traffic line's part, whose hover is waiting_share_text: "bench ⇄
+  // gateway · waits 38 %", "bench · 3 devices · waits 50 %" with more; empty
+  // while the bench is held or has run less than a second (L2-1).
+  string traffic_text = 20;
 }
 
 message BenchDevice {

@@ -38,7 +38,12 @@ class BenchServicer(service.InspectorServicer):  # type: ignore[misc]
         devices = [
             contract.BenchDevice(name="thermostat", leader=True, this_device=True),
             contract.BenchDevice(
-                name="gateway", index=1, state_text="halted", now_text="0.250 s", windows=1
+                name="gateway",
+                index=1,
+                state_text="halted",
+                now_text="0.250 s",
+                windows=1,
+                cost_text="needs 0.4 s of real time per simulated second",
             ),
         ]
         bus = contract.JoinedBus(bus_id=1, label="CAN1", join="CAN1", bitrate=500_000, frames=4)
@@ -50,6 +55,9 @@ class BenchServicer(service.InspectorServicer):  # type: ignore[misc]
             devices=devices,
             buses=[bus],
             marks=[mark],
+            speed_text="×4.2 real time · 2 devices · barriers every 310 µs on average",
+            traffic_text="bench ⇄ gateway · waits 38 %",
+            waiting_share_text="thermostat waited for gateway 38 % of the last 10 s of real time.",
         )
 
     def DescribeJoinCandidates(self, request: Any, context: Any) -> contract.JoinCandidates:
@@ -117,6 +125,16 @@ def test_the_bench_comes_with_its_devices_buses_and_marks(inspector: GrpcInspect
     assert state.device("gateway").windows == 1
     assert (state.buses[0].label, state.buses[0].frames) == ("CAN1", 4)
     assert (state.marks[0].device, state.marks[0].life) == ("gateway", 2)
+
+
+def test_the_bench_says_its_speed_and_what_each_device_costs(inspector: GrpcInspector) -> None:
+    state = inspector.read_bench()
+
+    assert state.speed_text.startswith("×4.2 real time")
+    assert state.traffic_text == "bench ⇄ gateway · waits 38 %"
+    assert state.waiting_share_text.startswith("thermostat waited for gateway 38 %")
+    assert state.device("gateway").cost_text == "needs 0.4 s of real time per simulated second"
+    assert state.device("thermostat").cost_text == ""
 
 
 def test_a_join_names_both_buses_and_the_peer(

@@ -32,6 +32,8 @@ def bench_state_of(state: contract.BenchState) -> BenchState:
         restart_text=state.restart_text,
         marks=tuple(BenchMark(one.sim_us, one.device, one.life, one.text) for one in state.marks),
         file_path=state.file_path,
+        speed_text=state.speed_text,
+        traffic_text=state.traffic_text,
     )
 
 
@@ -56,6 +58,7 @@ def device_of(device: contract.BenchDevice) -> BenchDevice:
         fault=device.fault,
         hover_text=device.hover_text,
         windows=device.windows,
+        cost_text=device.cost_text,
     )
 
 
