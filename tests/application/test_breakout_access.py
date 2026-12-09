@@ -125,3 +125,11 @@ def test_can_over_tcp_asks_for_slcan(inspector: ScriptedInspector) -> None:
     assert inspector.breakout_requests == [
         BreakoutRequest(bus_id=2, kind=BreakoutKind.TCP, protocol=BreakoutProtocol.SLCAN)
     ]
+
+
+def test_socketcan_names_its_interface(inspector: ScriptedInspector) -> None:
+    Simulation(inspector).open_breakout("CAN1", as_="socketcan", port="vcan0")
+
+    assert inspector.breakout_requests == [
+        BreakoutRequest(bus_id=2, kind=BreakoutKind.SOCKETCAN, port="vcan0")
+    ]

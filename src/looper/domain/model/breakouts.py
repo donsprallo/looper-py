@@ -24,6 +24,9 @@ class BreakoutKind(StrEnum):
     PTY = "pty"
     #: A socketcand server in rawmode on 127.0.0.1, for CAN: python-can, SavvyCAN.
     SOCKETCAND = "socketcand"
+    #: Linux: an existing SocketCAN interface, ``port="vcan0"``; a real adapter (``can0``) is Pro.
+    #: candump, Wireshark, python-can ``socketcan`` see the simulation directly.
+    SOCKETCAN = "socketcan"
     #: A transport the board code made; listed, never opened or closed by a client.
     TRANSPORT = "transport"
 

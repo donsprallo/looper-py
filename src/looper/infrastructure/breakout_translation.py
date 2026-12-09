@@ -30,6 +30,7 @@ KIND_VALUES = {
     BreakoutKind.TCP: contract.BREAKOUT_KIND_TCP,
     BreakoutKind.PTY: contract.BREAKOUT_KIND_PTY,
     BreakoutKind.SOCKETCAND: contract.BREAKOUT_KIND_SOCKETCAND,
+    BreakoutKind.SOCKETCAN: contract.BREAKOUT_KIND_SOCKETCAN,
     BreakoutKind.TRANSPORT: contract.BREAKOUT_KIND_TRANSPORT,
 }
 OVERFLOW_VALUES = {

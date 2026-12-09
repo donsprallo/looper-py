@@ -69,7 +69,8 @@ class BreakoutAccess:
         `as_` is ``tcp`` or ``pty`` (or ``com`` on Windows) for a UART,
         ``socketcand`` for CAN, or ``tcp``/``pty``/``com`` with
         ``protocol="slcan"`` for CAN as SLCAN (python-can ``slcan`` with
-        ``socket://127.0.0.1:<number>``, SavvyCAN, slcand). `port` is a COM
+        ``socket://127.0.0.1:<number>``, SavvyCAN, slcand), or ``socketcan``
+        on Linux with `port` the interface (``"vcan0"``). `port` is a COM
         port's name (``"COM5"``), a
         pty's link, or the TCP number of ``tcp`` and ``socketcand``; left
         out, any free number (socketcand: 29536) or the default link. The
