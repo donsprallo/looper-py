@@ -254,6 +254,12 @@ what drives it in the applied signal graph (`.driven_by_text`,
 board has a `revision` and a `revision_text` that says what changed since the
 one before.
 
+A pin that a chip registered in board code (blinky's MCP23008: `BTN_MCP`,
+`LED_MCP`, `MCP_2` to `MCP_7`) names that chip's node in `.owner_key`, as
+`parent_key` stays `mcu` for older windows; `.owner_key` is empty for the MCU's
+own pins, and the MCU's subtitle counts those only. A chip wired by hand has its
+lines as edges, like a `[[devices]]` device's, when the runtime reports them.
+
 `simulation.board_state()` reads its live state: `state.pin("ZC")` and
 `state.channel("POT")` a port's `.state_text` and `.value`,
 `state.tap("device:SPI1:0")` a chip's `.exchanges` and `.unanswered`,
@@ -314,7 +320,7 @@ with looper.run("looper-schematic-faults.toml", virtual=True) as simulation:
     findings = simulation.schematic_findings()
     for finding in findings.defects:
         print(finding.check, finding.text)
-    # S1 MCP23008: U7 is not in the schematic blinky.kicad_sch.
+    # S1 MCP23008: U7 is not in the schematic blinky.kicad_sch; did you mean U2 (MCP23008-xSO)?
     # S3 converter: CS lies at PA4 in the schematic, looper.toml says PA3.
     # ...
 ```

@@ -127,6 +127,9 @@ class BoardNode:
         part_text: The reference and the schematic's value, ``U3 · AS8510``;
             empty when the schematic lacks it.
         pin_number: A port of the MCU: its pin on the package, ``57``.
+        owner_key: A pin a chip registered (a port expander's): that chip's key,
+            ``device:I2C1:0x20``; empty for the MCU's own. ``parent_key`` stays
+            ``mcu`` for such a pin.
     """
 
     key: str
@@ -166,6 +169,7 @@ class BoardNode:
     part_ref: str = ""
     part_text: str = ""
     pin_number: str = ""
+    owner_key: str = ""
 
     @property
     def is_port(self) -> bool:

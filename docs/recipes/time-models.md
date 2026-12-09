@@ -90,7 +90,8 @@ def test_the_tick_leaves_the_cpu_to_the_main_loop():
         assert load.load_permille < 100, load.load_text
 ```
 
-The parameters are `core_clock_hz`, `block_cycles_milli` (4000 is 4 cycles a
+The parameters are `core_clock_hz` (default: `[target] core_clock_hz` of
+`looper.toml`, else 16 000 000), `block_cycles_milli` (4000 is 4 cycles a
 block) and `max_step_us`. `restart(time_model="cycles")` builds the counting
 variant first; a restart onto another model builds without counts. See
 {learn}`Time and time models <manual/time.html#cycles>`.

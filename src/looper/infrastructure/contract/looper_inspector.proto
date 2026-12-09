@@ -6467,7 +6467,8 @@ message BoardNode {
   string unregistered_text = 9;
   // A chip the board code attached by hand.
   bool hand_wired = 10;
-  // "wired in board code – its lines are not known"
+  // "wired in board code – its lines are not known"; "wired in board code"
+  // once the runtime reports its lines (CAPABILITY_BOARD_WIRING).
   string hand_wired_text = 11;
   // A port the firmware reads: an input pin or channel, drawn on the MCU's
   // left; false for an output, drawn on its right.
