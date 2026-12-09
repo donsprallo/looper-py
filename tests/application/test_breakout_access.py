@@ -10,6 +10,7 @@ from looper import (
     Breakout,
     BreakoutKind,
     BreakoutOverflow,
+    BreakoutProtocol,
     Breakouts,
     Bus,
     Simulation,
@@ -116,3 +117,11 @@ def test_the_listing_finds_a_bus_s_breakout_by_its_label(inspector: ScriptedInsp
     assert listing.on("UART1", uart_port=1) == uart
     with pytest.raises(KeyError, match="UART1 has no breakout"):
         listing.on("UART1")
+
+
+def test_can_over_tcp_asks_for_slcan(inspector: ScriptedInspector) -> None:
+    Simulation(inspector).open_breakout("CAN1", as_="tcp", protocol="slcan")
+
+    assert inspector.breakout_requests == [
+        BreakoutRequest(bus_id=2, kind=BreakoutKind.TCP, protocol=BreakoutProtocol.SLCAN)
+    ]

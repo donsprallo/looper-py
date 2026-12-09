@@ -14,6 +14,7 @@ from looper import (
     BreakoutKind,
     BreakoutOrigin,
     BreakoutOverflow,
+    BreakoutProtocol,
     ProFeatureLockedError,
     SimulationRefusedError,
 )
@@ -174,3 +175,14 @@ def test_an_exchange_from_the_host_is_marked_and_keeps_its_sentence() -> None:
     read = translation.event_page_of(batch).exchanges[0]
 
     assert (read.from_host, read.sender_text, read.host_text) == (True, "host", "From the host.")
+
+
+def test_slcan_goes_out_as_the_contract_s_protocol(
+    inspector: GrpcInspector, servicer: BreakoutServicer
+) -> None:
+    request = BreakoutRequest(bus_id=2, kind=BreakoutKind.TCP, protocol=BreakoutProtocol.SLCAN)
+
+    opened = inspector.open_breakout(request)
+
+    assert servicer.requests[0].protocol == contract.BREAKOUT_PROTOCOL_SLCAN
+    assert (opened.protocol, opened.listen_only) == (BreakoutProtocol.RAW, False)

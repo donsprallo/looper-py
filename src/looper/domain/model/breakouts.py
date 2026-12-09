@@ -37,6 +37,16 @@ class BreakoutOverflow(StrEnum):
     DROP = "drop"
 
 
+class BreakoutProtocol(StrEnum):
+    """What a breakout speaks on the host side."""
+
+    #: A UART's bytes as they are; socketcand speaks its own.
+    RAW = "raw"
+    #: CAN as Lawicel ASCII over a COM port, a pty or TCP: CANHacker, SavvyCAN,
+    #: python-can ``slcan``, Linux's ``slcand``.
+    SLCAN = "slcan"
+
+
 class BreakoutOrigin(StrEnum):
     """Who made a breakout."""
 
@@ -182,6 +192,10 @@ class Breakout:
             connects to ``127.0.0.1`` at this number.
         link: The pty's link.
         opened_at_us: When it opened; 0 while it never did.
+        protocol: What it speaks on the host side: ``slcan`` for CAN over
+            ``com``, ``pty`` or ``tcp``.
+        listen_only: SLCAN: the tool opened the channel listen-only; it sends
+            nothing and acknowledges nothing.
         notice_text: What the server said when the call that returned this
             view opened or changed it, ``UART1 is on the host as
             127.0.0.1:27000. …``; empty in a listing.
@@ -220,6 +234,8 @@ class Breakout:
     link: str = ""
     opened_at_us: int = 0
     notice_text: str = ""
+    protocol: BreakoutProtocol = BreakoutProtocol.RAW
+    listen_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -261,6 +277,8 @@ class BreakoutRequest:
         link: pty: the link; empty for the default.
         overflow: The overflow rule.
         breakout_id: The breakout to change; 0 to open one.
+        protocol: What it speaks on the host side; raw lets the server take
+            the one the bus and the kind need (SLCAN for CAN over a byte port).
     """
 
     bus_id: int
@@ -271,6 +289,7 @@ class BreakoutRequest:
     link: str = ""
     overflow: BreakoutOverflow = BreakoutOverflow.HOLD
     breakout_id: int = 0
+    protocol: BreakoutProtocol = BreakoutProtocol.RAW
 
 
 @dataclass(frozen=True)

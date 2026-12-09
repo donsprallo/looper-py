@@ -18,6 +18,7 @@ from looper.domain.model.breakouts import (
     BreakoutKind,
     BreakoutKinds,
     BreakoutOverflow,
+    BreakoutProtocol,
     BreakoutRequest,
     Breakouts,
 )
@@ -61,11 +62,15 @@ class BreakoutAccess:
         port: int | str | None = None,
         uart_port: int = 0,
         overflow: BreakoutOverflow | str = BreakoutOverflow.HOLD,
+        protocol: BreakoutProtocol | str = BreakoutProtocol.RAW,
     ) -> Breakout:
         """Open `bus` on the host, as ``[[breakouts]]`` in looper.toml would.
 
         `as_` is ``tcp`` or ``pty`` (or ``com`` on Windows) for a UART,
-        ``socketcand`` for CAN. `port` is a COM port's name (``"COM5"``), a
+        ``socketcand`` for CAN, or ``tcp``/``pty``/``com`` with
+        ``protocol="slcan"`` for CAN as SLCAN (python-can ``slcan`` with
+        ``socket://127.0.0.1:<number>``, SavvyCAN, slcand). `port` is a COM
+        port's name (``"COM5"``), a
         pty's link, or the TCP number of ``tcp`` and ``socketcand``; left
         out, any free number (socketcand: 29536) or the default link. The
         breakout returned says where the host reaches it: ``number`` for a
@@ -87,6 +92,7 @@ class BreakoutAccess:
             kind=kind,
             uart_port=uart_port,
             overflow=BreakoutOverflow(overflow),
+            protocol=BreakoutProtocol(protocol),
         )
         return self._inspector.open_breakout(_placed(request, port))
 

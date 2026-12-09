@@ -14,6 +14,7 @@ from looper.domain.model.breakouts import (
     BreakoutKinds,
     BreakoutOrigin,
     BreakoutOverflow,
+    BreakoutProtocol,
     Breakouts,
     HostPort,
     RunBreakouts,
@@ -147,6 +148,12 @@ def breakout_of(view: contract.BreakoutView, notice_text: str = "") -> Breakout:
         link=view.link,
         opened_at_us=view.opened_at_us,
         notice_text=notice_text,
+        protocol=(
+            BreakoutProtocol.SLCAN
+            if view.protocol == contract.BREAKOUT_PROTOCOL_SLCAN
+            else BreakoutProtocol.RAW
+        ),
+        listen_only=view.listen_only,
     )
 
 
