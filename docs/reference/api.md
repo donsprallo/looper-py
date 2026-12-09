@@ -497,7 +497,8 @@ and shrinks.
 the joins as `BenchRail`s with a `BenchTap` for every device on them, and the
 pin wires as `BenchPinWire`s with their delay. `simulation.change_bench(wire="HEAT_IGN",
 delay_us=80)` gives a wire another delay from the next barrier on, without a
-restart; `simulation.remove_from_bench("HEAT_IGN")` removes a join or wire and
+restart, and keeps it in a bench file the window wrote (`.looper/bench/<bench>.toml`);
+a bench file you wrote is not rewritten, and the wire's `hover_text` says so; `simulation.remove_from_bench("HEAT_IGN")` removes a join or wire and
 restarts the bench at 0 s (the last one removed ends the bench).
 
 A bench runs **exact** by default. `simulation.change_bench(mode="loose",
