@@ -384,6 +384,72 @@ with the server's sentence; a join that did not go through raises
 .. autoclass:: looper.JoinBusChoice
 ```
 
+### UART joins, pin wires, more devices, the Bench page and loose mode
+
+A bench joins more than CAN buses. The kind follows what you name.
+`simulation.join_bus("UART2", gateway, "UART1")` wires this device's UART2 to
+the gateway's UART1, TX to RX both ways (`uart_port=` names this device's
+port when it is not 0; `join_candidates("UART2")` lists the other servers'
+UARTs with their baud rates). A bench file does the same with `kind = "uart"`
+in `[[joins]]`, and `[[wires]]` wires pins (see the example `bench.toml` of
+looper-docs). `JoinedBus.kind` (a `looper.JoinKind`) and `.uart_port` say
+which a join is; on a UART join `bus_records("UART2", sender="gateway")` reads
+the bytes the other device sent.
+
+`simulation.wire("HEAT_REQ", peer=gateway, peer_pin="IGN", delay_us=50)` wires
+an output pin of this device to an input of another one with a declared delay
+(2 µs or more; an edge made at t lands at t + delay). `wire_candidates(pin,
+delay_us=...)` lists what fits, each pin with the reason when it does not, and
+the price in `speed_text`. A wire's edges are recorded with
+`PinChange.sender_device`; `Pin.drive_text` says that a wired input follows
+another device.
+
+A third device joins like the second: when the peer is already on a bench
+(`candidate.bench_name`), `dashboard.join_bus("CAN1", peer=row,
+peer_bus="CAN1")` adds the device to that bench, which restarts at 0 s with
+the leader in the lead. A bench has at most eight devices, four joins and 16
+wires. `Bench.members` and `Bench.member_names` follow the bench as it grows
+and shrinks.
+
+`simulation.bench_board()` is what the window's Bench page shows, as data: a
+`BenchBoard` with one `BenchCard` per device (`card("gateway").state_text`),
+the joins as `BenchRail`s with a `BenchTap` for every device on them, and the
+pin wires as `BenchPinWire`s with their delay. `simulation.change_bench(wire="HEAT_IGN",
+delay_us=80)` gives a wire another delay from the next barrier on, without a
+restart; `simulation.remove_from_bench("HEAT_IGN")` removes a join or wire and
+restarts the bench at 0 s (the last one removed ends the bench).
+
+A bench runs **exact** by default. `simulation.change_bench(mode="loose",
+quantum_us=1000)` lets it step 1 ms at a time (50 µs to 100 ms): what should
+land inside a step lands at its end, and says so: `Exchange.late_us`,
+`PinChange.late_us` and `JoinedBus.late_text` (`40 frames late, at most 810 µs`).
+`mode="exact"` goes back. `BenchState.mode`, `.quantum_us` and `.mode_text`
+say which one runs, and `speed_text` and `traffic_text` say how fast and how
+busy (empty while the bench is held or has run less than a second);
+`BenchDevice.cost_text` is what each device costs. Everything above is Pro,
+like the bench itself.
+
+```{eval-rst}
+.. autoclass:: looper.JoinKind
+
+.. autoclass:: looper.BenchMode
+
+.. autoclass:: looper.BenchBoard
+   :members: card, rail
+
+.. autoclass:: looper.BenchCard
+
+.. autoclass:: looper.BenchCardPort
+
+.. autoclass:: looper.BenchRail
+
+.. autoclass:: looper.BenchTap
+
+.. autoclass:: looper.BenchPinWire
+
+.. autoclass:: looper.JoinPinChoice
+```
+
 ## Breakouts: a bus out to the host
 
 A breakout opens a UART port or a CAN bus of the simulation on the computer
@@ -464,6 +530,32 @@ server's sentence.
 .. autoclass:: looper.RunBreakouts
 ```
 
+### SLCAN, SocketCAN and a breakout on a bench
+
+CAN has more ways out than socketcand. `open_breakout("CAN1", as_="tcp",
+protocol="slcan")` carries CAN as SLCAN (Lawicel ASCII) over TCP; `com` (a COM
+pair, Windows) and `pty` (Linux, macOS) do the same. Point python-can at it with
+`interface="slcan", channel=f"socket://127.0.0.1:{breakout.number}"`, or open it
+in SavvyCAN or slcand; any bitrate the tool sets is answered, and the bus keeps
+the firmware's rate. `Breakout.protocol` (`looper.BreakoutProtocol`) and
+`.listen_only` (the tool opened the channel listen-only and sends nothing) say
+what the host side speaks. SLCAN is free.
+
+On Linux, `open_breakout("CAN1", as_="socketcan", port="vcan0")` puts the bus
+on an existing SocketCAN interface that you made yourself (`sudo ip link add
+vcan0 type vcan && sudo ip link set up vcan0`); `candump vcan0`, Wireshark and
+python-can's `socketcan` see the simulation. looper never creates the
+interface, and it is Linux only (`BreakoutKind.SOCKETCAN`). A virtual interface
+is free; a real adapter such as `can0` is Pro (`breakout-real-port`) and raises
+`ProFeatureLockedError` in the free download.
+
+On a bench, a breakout on a joined CAN bus is one node more on the shared
+wire: what the host sends reaches every device, and it receives every frame on
+the wire. One breakout per joined bus. `Breakout.hosting_device` names the
+device whose server holds it, `Breakout.via_text` says so in words, and
+`JoinedBus.host_text` is the line in the joined bus. It needs a bench, so it is
+Pro.
+
 ## Interrupts and DMA
 
 `simulation.interrupts()` reads the interrupt sources and the lock,
@@ -538,7 +630,7 @@ switches the stream recorded, and `simulation.chain_groups()` and
 
 ```{eval-rst}
 .. autoclass:: looper.SignalGraph
-   :members: generator, channel, pin, watch, value, operation, sum, compare, select, sample_hold, limit, slew_rate, model, label, set_signal, read_signal, switched_off, title, drive, drive_pin, probe
+   :members: generator, channel, pin, watch, value, operation, sum, compare, select, sample_hold, unit_delay, sample, limit, slew_rate, model, label, set_signal, read_signal, switched_off, title, drive, drive_pin, probe
 
 .. autoclass:: looper.SignalNodeKind
    :members:
@@ -600,6 +692,45 @@ switches the stream recorded, and `simulation.chain_groups()` and
    :members: output
 
 .. autoclass:: looper.ModelParameter
+```
+
+### Feedback, phase, sampling on an event, open-drain, edge outputs
+
+`SignalGraph.unit_delay(key, reads, step_us=0, initial=0.0, group="")` is
+the memory that lets a graph close a loop: it gives what it took one step ago
+(`y[k] = x[k-1]`; `UnitDelaySettings`; `step_us=0` is Auto, the smallest step of a
+stepped model in the loop, else 100 µs). A loop without one is refused. A
+counter: `.unit_delay("z", "sum").value("one", 1.0).operation("sum", ADD, "z", "one")`.
+`GraphNodeState.resolution_text` says which step it took.
+
+`generator(..., phase="phi")` takes the phase in degrees from another node (a
+sine, square, triangle, sawtooth, pulse or rectified sine); "phase" is in
+`LINKABLE_FIELDS`. A jump of `phi` moves the wave at that microsecond; the
+frequency never changes by it.
+
+`sample_hold(key, reads, trigger=None, mode=SampleMode.EVENT)` is sampled by a chain
+action instead of an edge: `.sample("take", "h")` (`SampleAction`) samples it at
+the moment of the chain's event. The trigger is required except on `EVENT`
+(a `ValueError` both ways). `GraphNodeState.sampled_by_text` names the chains.
+
+`drive_pin(pin_id, node, open_drain=True, pull=PinPull.UP)` makes the graph one
+more driver on a wired-AND line: it pulls the pin low below 0.5 and lets go from
+0.5 up. `PinPull` is `FIRMWARE`, `UP` or `DOWN` (the board's pull when the
+firmware names none). `Pin.open_drain`, `.pull_text`, `.drivers_text` and
+`.floating` say how the line stands, and `sim.drive_pin(pin, False)` pulls an
+open-drain line, `True` lets go.
+
+A model of your own may name outputs that switch within a step
+(`edges = ("zero_cross",)`, see looper-docs "Write a model"); `list_models()`
+gives them as `SignalModel.edge_outputs` and `.edges_text`. A comparator or a
+pin target behind one gets its edge to the microsecond.
+
+```{eval-rst}
+.. autoclass:: looper.UnitDelaySettings
+
+.. autoclass:: looper.SampleAction
+
+.. autoclass:: looper.PinPull
 ```
 
 ### Chains
