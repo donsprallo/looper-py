@@ -10,7 +10,7 @@ import grpc
 import pytest
 
 from looper import SimulationRefusedError
-from looper.domain.model.bench import JoinKind
+from looper.domain.model.bench import BenchMode, JoinKind
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 from looper.infrastructure.grpc_inspector import GrpcInspector
@@ -40,6 +40,16 @@ class BoardServicer(service.InspectorServicer):  # type: ignore[misc]
 
     def ChangeBench(self, request: Any, context: Any) -> contract.BenchState:
         self.changes.append(request)
+        if not request.join:
+            return contract.BenchState(
+                revision=4,
+                mode=request.mode,
+                quantum_us=request.loose_quantum_us,
+                mode_text="loose · every 1 ms · frames and edges up to 1 ms late",
+                buses=[
+                    contract.JoinedBus(label="CAN1", late_frames=84, late_text="84 frames late")
+                ],
+            )
         if not request.remove and request.delay_us < 2:
             context.abort(grpc.StatusCode.FAILED_PRECONDITION, SHORT)
         return contract.BenchState(revision=3, phase=contract.BENCH_PHASE_ON_BENCH)
@@ -83,3 +93,14 @@ def test_a_change_is_asked_and_a_refusal_carries_the_server_s_sentence(
 
     asked = [(change.join, change.delay_us, change.remove) for change in servicer.changes]
     assert asked == [("HEAT_IGN", 80, False), ("CONSOLE", 0, True), ("HEAT_IGN", 1, False)]
+
+
+def test_a_mode_is_a_change_without_a_join(
+    inspector: GrpcInspector, servicer: BoardServicer
+) -> None:
+    state = inspector.change_bench_mode(BenchMode.LOOSE, 1000)
+
+    asked = servicer.changes[0]
+    assert (asked.join, asked.mode, asked.loose_quantum_us) == ("", contract.BENCH_MODE_LOOSE, 1000)
+    assert (state.mode, state.quantum_us, state.buses[0].late_frames) == (BenchMode.LOOSE, 1000, 84)
+    assert state.mode_text.startswith("loose")

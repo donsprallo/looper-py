@@ -5,6 +5,7 @@ from __future__ import annotations
 from looper.domain.model.bench import (
     BenchDevice,
     BenchMark,
+    BenchMode,
     BenchPhase,
     BenchState,
     JoinBusChoice,
@@ -44,6 +45,9 @@ def bench_state_of(state: contract.BenchState) -> BenchState:
         speed_text=state.speed_text,
         traffic_text=state.traffic_text,
         wires=tuple(wire_of(wire) for wire in state.wires),
+        mode=BenchMode.LOOSE if state.mode == contract.BENCH_MODE_LOOSE else BenchMode.EXACT,
+        quantum_us=state.quantum_us,
+        mode_text=state.mode_text,
     )
 
 
@@ -84,6 +88,8 @@ def joined_bus_of(bus: contract.JoinedBus) -> JoinedBus:
         text=bus.text,
         kind=join_kind_of(bus.kind),
         uart_port=bus.uart_port,
+        late_frames=bus.late_frames,
+        late_text=bus.late_text,
     )
 
 

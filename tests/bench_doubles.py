@@ -7,6 +7,7 @@ from dataclasses import replace
 from looper.application.ports import ProFeatureLockedError, SimulationRefusedError
 from looper.domain.model.bench import (
     BenchDevice,
+    BenchMode,
     BenchPhase,
     BenchState,
     JoinBusChoice,
@@ -110,6 +111,11 @@ class ScriptedBench:
         if self.bench.phase is not BenchPhase.ON_BENCH:
             return BenchBoard(revision=1, empty_text=OFF_BENCH)
         return BOARD
+
+    def change_bench_mode(self, mode: BenchMode, quantum_us: int = 0) -> BenchState:
+        self._refuse_bench_if_asked()
+        self.bench_changes.append((mode.value, quantum_us, False))
+        return self.bench
 
     def change_bench(self, join: str, *, delay_us: int = 0, remove: bool = False) -> BenchState:
         self._refuse_bench_if_asked()

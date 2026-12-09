@@ -6,7 +6,7 @@ import pytest
 
 from bench_doubles import OFF_BENCH, ON_BENCH
 from doubles import ScriptedInspector
-from looper import ProFeatureLockedError, Simulation, SimulationRefusedError
+from looper import BenchMode, ProFeatureLockedError, Simulation, SimulationRefusedError
 
 
 def on_a_bench() -> tuple[ScriptedInspector, Simulation]:
@@ -51,3 +51,14 @@ def test_the_server_s_refusal_and_the_free_download_say_their_sentence() -> None
     inspector.bench_locked = True
     with pytest.raises(ProFeatureLockedError):
         thermostat.bench_board()
+
+
+def test_the_bench_runs_loose_and_exact_again_as_asked() -> None:
+    inspector, thermostat = on_a_bench()
+
+    thermostat.change_bench(mode="loose", quantum_us=1000)
+    thermostat.change_bench(mode=BenchMode.EXACT)
+
+    assert inspector.bench_changes == [("loose", 1000, False), ("exact", 0, False)]
+    with pytest.raises(ValueError, match="a wire and its delay_us, or a mode"):
+        thermostat.change_bench(wire="HEAT_IGN", delay_us=80, mode="loose")

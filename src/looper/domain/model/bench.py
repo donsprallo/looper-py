@@ -103,6 +103,15 @@ class BenchDevice:
     cost_text: str = ""
 
 
+class BenchMode(StrEnum):
+    """How the bench keeps its devices in step."""
+
+    #: Every frame, byte and edge at its own microsecond.
+    EXACT = "exact"
+    #: Steps of a declared quantum; what lands inside one lands at its end, late.
+    LOOSE = "loose"
+
+
 @dataclass(frozen=True)
 class JoinedBus:
     """One of this device's buses, joined with other devices' on the bench.
@@ -118,6 +127,9 @@ class JoinedBus:
             ``UART2 ⇄ gateway · UART1 · 115 200 baud · 3 messages``.
         kind: Whether it is a CAN bus or a UART port joined with another's.
         uart_port: A UART's port on this device's bus.
+        late_frames: On a loose bench, the frames that reached this device
+            after their end.
+        late_text: ``84 frames late, at most 912 µs``; empty while none was.
     """
 
     bus_id: int
@@ -129,6 +141,8 @@ class JoinedBus:
     text: str = ""
     kind: JoinKind = JoinKind.CAN
     uart_port: int = 0
+    late_frames: int = 0
+    late_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -176,6 +190,11 @@ class BenchState:
             38 %``, whose long form is `waiting_share_text`; empty as
             `speed_text` is.
         wires: The pin wires of the bench at this device, outgoing and incoming.
+        mode: Exact or loose.
+        quantum_us: The quantum in force: exact the shortest lookahead,
+            loose the declared one; 0 before the host said it.
+        mode_text: ``exact · in step every 92 µs (shortest frame on CAN1)``,
+            ``loose · every 1 ms · frames and edges up to 1 ms late``.
     """
 
     revision: int = 0
@@ -195,6 +214,9 @@ class BenchState:
     speed_text: str = ""
     traffic_text: str = ""
     wires: tuple[BenchPinWire, ...] = ()
+    mode: BenchMode = BenchMode.EXACT
+    quantum_us: int = 0
+    mode_text: str = ""
 
     def device(self, name: str) -> BenchDevice:
         """The device of that name.

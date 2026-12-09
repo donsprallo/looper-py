@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from looper.domain.model.bench import BenchState, JoinCandidates, JoinPorts
+from looper.domain.model.bench import BenchMode, BenchState, JoinCandidates, JoinPorts
 from looper.domain.model.bench_board import BenchBoard
 
 
@@ -64,6 +64,15 @@ class BenchInspector(ABC):
 
         Raises:
             SimulationRefusedError: If the server answers no bench here.
+        """
+
+    @abstractmethod
+    def change_bench_mode(self, mode: BenchMode, quantum_us: int = 0) -> BenchState:
+        """Run the bench exact, or loose with `quantum_us` (0 for 1 ms), from the next barrier on.
+
+        Raises:
+            SimulationRefusedError: If the quantum is out of range; the
+                message is the server's sentence.
         """
 
     @abstractmethod

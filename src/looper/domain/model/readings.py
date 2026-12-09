@@ -111,6 +111,10 @@ class Exchange:
             ``From the host through 127.0.0.1:27000 · entered at 1.1000 s.``
         call_site: The firmware's line that sent it, as a link-time address;
             0 when nobody knows, and for every frame the firmware did not send.
+        late_us: On a loose bench, how much later than its end it reached
+            this device; 0 on time.
+        late_text: ``arrived 412 µs late: the bench runs loose (1 ms).``;
+            empty on time.
     """
 
     bus_id: int
@@ -130,6 +134,8 @@ class Exchange:
     from_host: bool = False
     host_text: str = ""
     call_site: int = 0
+    late_us: int = 0
+    late_text: str = ""
 
     @property
     def was_refused(self) -> bool:

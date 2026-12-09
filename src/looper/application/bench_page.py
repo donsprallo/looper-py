@@ -8,7 +8,7 @@ carries it out. This only asks.
 from __future__ import annotations
 
 from looper.application.ports import Inspector
-from looper.domain.model.bench import BenchState
+from looper.domain.model.bench import BenchMode, BenchState
 from looper.domain.model.bench_board import BenchBoard
 
 
@@ -30,19 +30,35 @@ class BenchPage:
         """
         return self._inspector.read_bench_board()
 
-    def change_bench(self, *, wire: str, delay_us: int) -> BenchState:
-        """Give `wire` a new delay from the next barrier on, without a restart.
+    def change_bench(
+        self,
+        *,
+        wire: str | None = None,
+        delay_us: int = 0,
+        mode: BenchMode | str | None = None,
+        quantum_us: int = 0,
+    ) -> BenchState:
+        """Give `wire` a new delay, or run the bench exact or loose, from the next barrier on.
 
-        ``sim.change_bench(wire="HEAT_IGN", delay_us=80)``. The server's
-        texts follow within a look or two; ``bench_board().wires`` says
-        ``+80 µs`` then.
+        ``sim.change_bench(wire="HEAT_IGN", delay_us=80)``; the server's texts
+        follow within a look or two, ``bench_board().wires`` says ``+80 µs``
+        then. ``sim.change_bench(mode="loose", quantum_us=1000)`` lets the
+        bench step a millisecond at a time: what should land inside a step
+        lands at its end, and ``Exchange.late_us`` says by how much;
+        ``mode="exact"`` goes back. Neither restarts the bench.
 
         Raises:
             ProFeatureLockedError: In the free download.
-            SimulationRefusedError: If the bench has no such wire or the
-                delay is under 2 µs; the message is the server's sentence.
+            SimulationRefusedError: If the bench has no such wire, the delay is
+                under 2 µs, or the quantum is outside 50 µs to 100 ms; the
+                message is the server's sentence.
+            ValueError: If neither or both of `wire` and `mode` are given.
         """
-        return self._inspector.change_bench(wire, delay_us=delay_us)
+        if (wire is None) == (mode is None):
+            raise ValueError("give a wire and its delay_us, or a mode")
+        if mode is not None:
+            return self._inspector.change_bench_mode(BenchMode(mode), quantum_us)
+        return self._inspector.change_bench(str(wire), delay_us=delay_us)
 
     def remove_from_bench(self, join: str) -> BenchState:
         """Remove the join or wire `join`; the bench restarts at 0 s, and the last one gone ends it.

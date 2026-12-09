@@ -30,6 +30,7 @@ def pin_changes_of(batch: contract.EventBatch) -> tuple[PinChange, ...]:
             call_site=event.pin.call_site,
             event_seq=event.event_seq,
             sender_device=event.pin.sender_device,
+            late_us=event.pin.late_us,
         )
         for event in batch.events
         if event.HasField("pin")

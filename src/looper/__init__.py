@@ -167,6 +167,7 @@ from looper.domain.model import (
 from looper.domain.model.bench import (
     BenchDevice,
     BenchMark,
+    BenchMode,
     BenchPhase,
     BenchState,
     JoinBusChoice,
@@ -229,6 +230,7 @@ __all__ = [
     "Bench",
     "BenchDevice",
     "BenchMark",
+    "BenchMode",
     "BenchPhase",
     "BenchProLockedError",
     "BenchState",

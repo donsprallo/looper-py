@@ -14,7 +14,7 @@ from functools import partial
 from typing import Any
 
 from looper.application.bench_port import BenchInspector
-from looper.domain.model.bench import BenchState, JoinCandidates, JoinKind, JoinPorts
+from looper.domain.model.bench import BenchMode, BenchState, JoinCandidates, JoinKind, JoinPorts
 from looper.domain.model.bench_board import BenchBoard
 from looper.infrastructure import bench_translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
@@ -79,6 +79,14 @@ class GrpcBenchCalls(BenchInspector):
         """The Bench page as the server answers it."""
         observe = partial(self._stub.ObserveBenchBoard, timeout=READ_TIMEOUT_SECONDS)
         return bench_translation.bench_board_of(self._call(observe, EMPTY))
+
+    def change_bench_mode(self, mode: BenchMode, quantum_us: int = 0) -> BenchState:
+        """Ask the bench to run so; a change without a join is the mode's."""
+        wire_mode = (
+            contract.BENCH_MODE_LOOSE if mode is BenchMode.LOOSE else contract.BENCH_MODE_EXACT
+        )
+        request = contract.BenchChange(mode=wire_mode, loose_quantum_us=quantum_us)
+        return bench_translation.bench_state_of(self._call(self._stub.ChangeBench, request))
 
     def change_bench(self, join: str, *, delay_us: int = 0, remove: bool = False) -> BenchState:
         """Ask the bench for the change; the server answers with the bench as it stands."""

@@ -55,6 +55,8 @@ class PinChange:
         event_seq: Its place in the event stream.
         sender_device: On a bench, for a ``link`` change: the device whose
             pin drove it through a wire, ``thermostat``; empty otherwise.
+        late_us: On a loose bench, how much later than its moment the edge
+            down a wire reached this device; 0 on time.
     """
 
     pin_id: int
@@ -64,6 +66,7 @@ class PinChange:
     call_site: int = UNKNOWN_CALL_SITE
     event_seq: int = 0
     sender_device: str = ""
+    late_us: int = 0
 
     @property
     def by_firmware(self) -> bool:

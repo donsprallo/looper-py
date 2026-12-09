@@ -315,6 +315,8 @@ def _exchange_of(event: contract.Event) -> Exchange:
         from_host=exchange.source == contract.SOURCE_HOST,
         host_text=exchange.host_text,
         call_site=exchange.call_site,
+        late_us=exchange.late_us,
+        late_text=exchange.late_text,
     )
 
 
