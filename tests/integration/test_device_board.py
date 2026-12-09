@@ -48,7 +48,10 @@ def test_the_mcp23008_hangs_on_i2c1_at_0x20(simulation: looper.Simulation) -> No
     tap = board.bus("I2C1").tap("MCP23008")
 
     assert tap.text == "0x20"
-    assert any(note.node_key == tap.device.key for note in board.notes)
+    # the runtime reports the chip's lines: it is wired by hand, and nothing is left to note
+    assert tap.device.hand_wired_text == "wired in board code"
+    assert not any(note.node_key == tap.device.key for note in board.notes)
+    assert simulation.board().port("LED_MCP").owner_key == tap.device.key
 
 
 def test_a_bus_without_a_device_says_so(simulation: looper.Simulation) -> None:
