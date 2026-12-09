@@ -175,6 +175,8 @@ def _model_of(message: contract.ModelView) -> SignalModel:
         problem=message.problem,
         group=message.group,
         keywords=tuple(message.keywords),
+        edge_outputs=tuple(message.edge_outputs),
+        edges_text=message.edges_text,
     )
 
 

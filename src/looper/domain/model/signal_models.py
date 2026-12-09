@@ -48,6 +48,10 @@ class SignalModel:
         group: The heading a library lists it under, such as ``Power
             switches``; empty for none.
         keywords: Words a search finds it by besides its name, such as ``dimmer``.
+        edge_outputs: The outputs that say when within a step they switched,
+            such as ``("zero_cross",)``: a comparator or a pin the graph drives
+            from one gets its edge to the microsecond, not on the step.
+        edges_text: What that means, in the server's words; empty for none.
     """
 
     name: str
@@ -60,6 +64,8 @@ class SignalModel:
     problem: str = ""
     group: str = ""
     keywords: tuple[str, ...] = ()
+    edge_outputs: tuple[str, ...] = ()
+    edges_text: str = ""
 
     def output(self, name: str) -> int:
         """The position of an output, for `SignalGraph.drive` and `SignalGraph.drive_pin`.
