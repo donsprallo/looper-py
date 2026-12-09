@@ -14,10 +14,11 @@ from typing import Any
 import grpc
 import pytest
 
-from looper import Polarity, SampleMode, Signal, SignalGraph
+from looper import PinPull, Polarity, SampleMode, Signal, SignalGraph
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 from looper.infrastructure.grpc_inspector import GrpcInspector
+from looper.infrastructure.translation import pins_of
 
 DELAY_TEXT = "BUTTON_MODE↑ → MCP_2↑ 7.50 ms, 4 delays"
 
@@ -47,7 +48,10 @@ class LogicServicer(service.InspectorServicer):  # type: ignore[misc]
         hold = contract.SignalNodeView(
             node="sh", summary_text="on rising trigger", samples=4, sampled_us=17_500
         )
-        return contract.SignalGraphView(nodes=[select, hold])
+        held = contract.SignalNodeView(
+            node="ev", samples=12, sampled_by_text="sampled by ZC sync · 12 times"
+        )
+        return contract.SignalGraphView(nodes=[select, hold, held])
 
     def MeasurePin(self, request: Any, context: Any) -> contract.PinMeasurement:
         self.measured = request
@@ -173,6 +177,68 @@ def test_a_select_and_a_sample_and_hold_come_back_with_what_they_give(
     select, hold = state.node("sel"), state.node("sh")
     assert (select.passing_port, select.value, select.value_text) == ("when 1", 3.3, "3.3")
     assert (hold.value, hold.samples, hold.sampled_us) == (None, 4, 17_500)
+
+
+def test_a_sample_and_hold_on_a_chain_event_and_its_sample_go_out(
+    servicer: LogicServicer, inspector: GrpcInspector
+) -> None:
+    graph = (
+        SignalGraph()
+        .sample_hold("ev", "mains", mode=SampleMode.EVENT, initial=1.0)
+        .sample("take", "ev")
+    )
+
+    inspector.apply_signal_graph(graph)
+
+    hold, take = _sent(servicer).nodes
+    assert (hold.sample.mode, [one.node for one in hold.inputs]) == ("event", ["mains"])
+    assert (take.kind, take.block.action.sample.node_key) == ("sample", "ev")
+    assert inspector.read_signal_graph().node("ev").sampled_by_text == (
+        "sampled by ZC sync · 12 times"
+    )
+
+
+def test_an_open_drain_pin_target_goes_out_with_its_pull(
+    servicer: LogicServicer, inspector: GrpcInspector
+) -> None:
+    graph = SignalGraph().value("pull", 1.0).drive_pin(1, "pull", open_drain=True, pull=PinPull.UP)
+
+    inspector.apply_signal_graph(graph)
+
+    assert servicer.graph is not None
+    target = servicer.graph.pin_targets[0]
+    assert (target.pin_id, target.open_drain, target.pull) == (1, True, contract.PIN_PULL_UP)
+
+
+def test_a_wired_pin_comes_back_with_its_line() -> None:
+    view = contract.SimulationView(
+        pins=[
+            contract.PinView(
+                pin_id=1,
+                name="RESET_LINE",
+                level="low",
+                is_drivable=True,
+                open_drain=True,
+                pull_text="pull-up",
+                drivers_text="the firmware and the graph pull it low",
+            )
+        ]
+    )
+
+    (pin,) = pins_of(view)
+
+    assert pin.open_drain and not pin.floating
+    assert (pin.pull_text, pin.drivers_text) == (
+        "pull-up",
+        "the firmware and the graph pull it low",
+    )
+
+
+def test_a_trigger_goes_with_every_mode_but_on_a_chain_event() -> None:
+    with pytest.raises(ValueError, match="has no trigger"):
+        SignalGraph().sample_hold("ev", "mains", "gate", mode=SampleMode.EVENT)
+    with pytest.raises(ValueError, match="needs a trigger"):
+        SignalGraph().sample_hold("sh", "mains")
 
 
 def test_a_pin_delay_asks_for_its_reference_and_edges_and_reads_the_delay(

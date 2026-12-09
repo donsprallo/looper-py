@@ -3047,7 +3047,7 @@ class LifeDumpView(_message.Message):
     def __init__(self, life: _Optional[_Union[LifeView, _Mapping]] = ..., memory: _Optional[_Union[MemoryView, _Mapping]] = ..., profile: _Optional[_Union[ProfileView, _Mapping]] = ..., note: _Optional[str] = ...) -> None: ...
 
 class PinView(_message.Message):
-    __slots__ = ("pin_id", "name", "direction", "level", "is_active", "is_drivable", "polarity", "drive_text", "last_writer_text", "last_written_us", "last_writer_node_key", "is_driven_by_graph", "set_by_text", "open_drain", "pull_text", "drivers_text")
+    __slots__ = ("pin_id", "name", "direction", "level", "is_active", "is_drivable", "polarity", "drive_text", "last_writer_text", "last_written_us", "last_writer_node_key", "is_driven_by_graph", "set_by_text", "open_drain", "pull_text", "drivers_text", "floating")
     PIN_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     DIRECTION_FIELD_NUMBER: _ClassVar[int]
@@ -3064,6 +3064,7 @@ class PinView(_message.Message):
     OPEN_DRAIN_FIELD_NUMBER: _ClassVar[int]
     PULL_TEXT_FIELD_NUMBER: _ClassVar[int]
     DRIVERS_TEXT_FIELD_NUMBER: _ClassVar[int]
+    FLOATING_FIELD_NUMBER: _ClassVar[int]
     pin_id: int
     name: str
     direction: str
@@ -3080,7 +3081,8 @@ class PinView(_message.Message):
     open_drain: bool
     pull_text: str
     drivers_text: str
-    def __init__(self, pin_id: _Optional[int] = ..., name: _Optional[str] = ..., direction: _Optional[str] = ..., level: _Optional[str] = ..., is_active: _Optional[bool] = ..., is_drivable: _Optional[bool] = ..., polarity: _Optional[str] = ..., drive_text: _Optional[str] = ..., last_writer_text: _Optional[str] = ..., last_written_us: _Optional[int] = ..., last_writer_node_key: _Optional[str] = ..., is_driven_by_graph: _Optional[bool] = ..., set_by_text: _Optional[str] = ..., open_drain: _Optional[bool] = ..., pull_text: _Optional[str] = ..., drivers_text: _Optional[str] = ...) -> None: ...
+    floating: bool
+    def __init__(self, pin_id: _Optional[int] = ..., name: _Optional[str] = ..., direction: _Optional[str] = ..., level: _Optional[str] = ..., is_active: _Optional[bool] = ..., is_drivable: _Optional[bool] = ..., polarity: _Optional[str] = ..., drive_text: _Optional[str] = ..., last_writer_text: _Optional[str] = ..., last_written_us: _Optional[int] = ..., last_writer_node_key: _Optional[str] = ..., is_driven_by_graph: _Optional[bool] = ..., set_by_text: _Optional[str] = ..., open_drain: _Optional[bool] = ..., pull_text: _Optional[str] = ..., drivers_text: _Optional[str] = ..., floating: _Optional[bool] = ...) -> None: ...
 
 class SimulationView(_message.Message):
     __slots__ = ("sim_us", "pins")
@@ -8826,7 +8828,7 @@ class BenchTap(_message.Message):
     def __init__(self, device: _Optional[str] = ..., port_key: _Optional[str] = ..., text: _Optional[str] = ..., host: _Optional[bool] = ..., hover_text: _Optional[str] = ...) -> None: ...
 
 class BenchState(_message.Message):
-    __slots__ = ("revision", "revision_text", "phase", "name", "title", "devices", "buses", "waiting_for_text", "waiting_share_text", "failed_text", "step_text", "restart_text", "marks", "file_path", "mode", "quantum_us", "mode_text", "speed_text", "wires")
+    __slots__ = ("revision", "revision_text", "phase", "name", "title", "devices", "buses", "waiting_for_text", "waiting_share_text", "failed_text", "step_text", "restart_text", "marks", "file_path", "mode", "quantum_us", "mode_text", "speed_text", "wires", "traffic_text")
     REVISION_FIELD_NUMBER: _ClassVar[int]
     REVISION_TEXT_FIELD_NUMBER: _ClassVar[int]
     PHASE_FIELD_NUMBER: _ClassVar[int]
@@ -8846,6 +8848,7 @@ class BenchState(_message.Message):
     MODE_TEXT_FIELD_NUMBER: _ClassVar[int]
     SPEED_TEXT_FIELD_NUMBER: _ClassVar[int]
     WIRES_FIELD_NUMBER: _ClassVar[int]
+    TRAFFIC_TEXT_FIELD_NUMBER: _ClassVar[int]
     revision: int
     revision_text: str
     phase: BenchPhase
@@ -8865,7 +8868,8 @@ class BenchState(_message.Message):
     mode_text: str
     speed_text: str
     wires: _containers.RepeatedCompositeFieldContainer[BenchPinWire]
-    def __init__(self, revision: _Optional[int] = ..., revision_text: _Optional[str] = ..., phase: _Optional[_Union[BenchPhase, str]] = ..., name: _Optional[str] = ..., title: _Optional[str] = ..., devices: _Optional[_Iterable[_Union[BenchDevice, _Mapping]]] = ..., buses: _Optional[_Iterable[_Union[JoinedBus, _Mapping]]] = ..., waiting_for_text: _Optional[str] = ..., waiting_share_text: _Optional[str] = ..., failed_text: _Optional[str] = ..., step_text: _Optional[str] = ..., restart_text: _Optional[str] = ..., marks: _Optional[_Iterable[_Union[BenchMark, _Mapping]]] = ..., file_path: _Optional[str] = ..., mode: _Optional[_Union[BenchMode, str]] = ..., quantum_us: _Optional[int] = ..., mode_text: _Optional[str] = ..., speed_text: _Optional[str] = ..., wires: _Optional[_Iterable[_Union[BenchPinWire, _Mapping]]] = ...) -> None: ...
+    traffic_text: str
+    def __init__(self, revision: _Optional[int] = ..., revision_text: _Optional[str] = ..., phase: _Optional[_Union[BenchPhase, str]] = ..., name: _Optional[str] = ..., title: _Optional[str] = ..., devices: _Optional[_Iterable[_Union[BenchDevice, _Mapping]]] = ..., buses: _Optional[_Iterable[_Union[JoinedBus, _Mapping]]] = ..., waiting_for_text: _Optional[str] = ..., waiting_share_text: _Optional[str] = ..., failed_text: _Optional[str] = ..., step_text: _Optional[str] = ..., restart_text: _Optional[str] = ..., marks: _Optional[_Iterable[_Union[BenchMark, _Mapping]]] = ..., file_path: _Optional[str] = ..., mode: _Optional[_Union[BenchMode, str]] = ..., quantum_us: _Optional[int] = ..., mode_text: _Optional[str] = ..., speed_text: _Optional[str] = ..., wires: _Optional[_Iterable[_Union[BenchPinWire, _Mapping]]] = ..., traffic_text: _Optional[str] = ...) -> None: ...
 
 class BenchDevice(_message.Message):
     __slots__ = ("name", "mcu", "where_text", "state_text", "now_us", "now_text", "leader", "this_device", "address", "index", "fault", "hover_text", "windows", "cost_text")

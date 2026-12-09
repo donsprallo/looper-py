@@ -44,6 +44,7 @@ from looper.domain.model.signal_parts import (
     InputSpec,
     LimitSettings,
     NodeOutput,
+    PinPull,
     SampleMode,
     SampleSettings,
     SignalNode,
@@ -52,6 +53,7 @@ from looper.domain.model.signal_parts import (
     SignalProbe,
     SignalTarget,
     SlewSettings,
+    UnitDelaySettings,
     outputs_of,
 )
 from looper.domain.model.signal_starters import Starter
@@ -72,9 +74,11 @@ __all__ = [
     "SignalNode",
     "SignalNodeKind",
     "SignalPinTarget",
+    "PinPull",
     "SignalProbe",
     "SignalTarget",
     "SlewSettings",
+    "UnitDelaySettings",
 ]
 
 
@@ -99,7 +103,7 @@ class SignalGraph(OperationBuilding, LimitBuilding, LabelBuilding, ChainBuilding
     pin_targets: tuple[SignalPinTarget, ...] = ()
     labels: tuple[SignalLabel, ...] = ()
 
-    def generator(
+    def generator(  # noqa: PLR0913 -- every field a link may replace, by name, as the export writes them
         self,
         key: str,
         signal: Signal,
@@ -108,15 +112,25 @@ class SignalGraph(OperationBuilding, LimitBuilding, LabelBuilding, ChainBuilding
         frequency: InputSpec | None = None,
         duty: InputSpec | None = None,
         group: str = "",
+        phase: InputSpec | None = None,
     ) -> SignalGraph:
         """Add a node that produces a generated waveform, some of its fields from other nodes.
 
         A field named here takes its value from that node instead of from
         `signal`: ``frequency="ramp"`` is the ramp in Hz, integrated into the
-        phase so that the wave never jumps (FM); ``amplitude`` is AM. Which
-        fields a waveform lets be linked is the server's to say; phase never.
+        phase so that the wave never jumps (FM); ``amplitude`` is AM;
+        ``phase="phi"`` is the phase in degrees, replacing the signal's (PM;
+        capability ``signal_feedback``) -- a value switched by a chain jumps
+        the wave at that microsecond. Which fields a waveform lets be linked
+        is the server's to say.
         """
-        named = {"offset": offset, "amplitude": amplitude, "frequency": frequency, "duty": duty}
+        named = {
+            "offset": offset,
+            "amplitude": amplitude,
+            "frequency": frequency,
+            "duty": duty,
+            "phase": phase,
+        }
         links = {LINKABLE_FIELDS[word]: read for word, read in named.items() if read is not None}
         node = SignalNode(
             key,
@@ -184,14 +198,24 @@ class SignalGraph(OperationBuilding, LimitBuilding, LabelBuilding, ChainBuilding
         """Drive an analog input from one output of a node."""
         return replace(self, targets=(*self.targets, SignalTarget(channel_id, node, output)))
 
-    def drive_pin(self, pin_id: int, node: str, output: int = 0) -> SignalGraph:
+    def drive_pin(
+        self,
+        pin_id: int,
+        node: str,
+        output: int = 0,
+        open_drain: bool = False,  # noqa: FBT001, FBT002 -- the export writes it by name
+        pull: PinPull = PinPull.FIRMWARE,
+    ) -> SignalGraph:
         """Drive a digital input pin from one output of a node: high from 0.5, low below.
 
         The edges reach the firmware as a real pin's would, its EXTI
         included. Only an input pin can be driven; the server refuses an
-        output with a sentence.
+        output with a sentence. With `open_drain` the node pulls the pin
+        low below 0.5 and lets go from 0.5 up, wired-AND with the
+        firmware's open-drain output, which it may share, and with a test's
+        drives; `pull` is the board's pull where the firmware names none.
         """
-        target = SignalPinTarget(pin_id, node, output)
+        target = SignalPinTarget(pin_id, node, output, open_drain, PinPull(pull))
         return replace(self, pin_targets=(*self.pin_targets, target))
 
     def add_part(self, starter: Starter, name: str, ports: Sequence[int]) -> SignalGraph:

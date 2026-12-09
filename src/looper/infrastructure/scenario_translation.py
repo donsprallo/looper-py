@@ -8,13 +8,14 @@ from looper.domain.model.chain_scenarios import (
     GroupDo,
     RaiseInterrupt,
     ResetFirmware,
+    SampleAction,
     Sequence,
     SwitchGroup,
     SwitchSignal,
 )
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 
-ScenarioAction = SwitchSignal | SwitchGroup | Fault | RaiseInterrupt | ResetFirmware
+ScenarioAction = SwitchSignal | SwitchGroup | SampleAction | Fault | RaiseInterrupt | ResetFirmware
 
 #: What a Switch group does, by the contract's numbers.
 GROUP_DOES = {
@@ -25,7 +26,7 @@ GROUP_DOES = {
 
 
 def scenario_action_of(action: ScenarioAction) -> contract.ChainAction:
-    """A Switch signal or group, an Inject fault, a Pend interrupt or a Reset as the contract's."""
+    """A Switch signal or group, a Sample, an Inject fault, a Pend interrupt or a Reset."""
     match action:
         case SwitchSignal(node, channel_id, do, to, over_us):
             switch = contract.SignalSwitchAction(
@@ -39,6 +40,8 @@ def scenario_action_of(action: ScenarioAction) -> contract.ChainAction:
         case SwitchGroup(group_key, do):
             group = contract.GroupSwitchAction(group_key=group_key, action=GROUP_DOES[do])
             return contract.ChainAction(group=group)
+        case SampleAction(node_key):
+            return contract.ChainAction(sample=contract.SampleAction(node_key=node_key))
         case Fault():
             return contract.ChainAction(fault=_fault_of(action))
         case RaiseInterrupt(source_id):

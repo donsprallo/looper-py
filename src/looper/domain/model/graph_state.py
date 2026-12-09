@@ -77,7 +77,8 @@ class GraphNodeState:
     """One node of the applied graph whose block shows more than its symbol.
 
     A comparator, a generator with a linked field (or one the runtime
-    stopped), a select, a sample and hold node, a limit or a slew rate.
+    stopped), a select, a sample and hold node, a limit, a slew rate or a
+    unit delay.
 
     Attributes:
         node: The key the graph gave it.
@@ -100,6 +101,11 @@ class GraphNodeState:
         fault_text: Why it does not do what it is drawn to, as the runtime
             finds it now: ``The low limit 2 is above the high limit 1: it
             gives the low limit.``; empty while it does.
+        resolution_text: A unit delay: its step as a sentence, ``delays by
+            one step of 20 µs (Triac's step)``; empty for every other node.
+        sampled_by_text: A sample and hold node on a chain event: which
+            chains sample it and how often, ``sampled by ZC sync · 12
+            times``; empty for every other node.
     """
 
     node: str
@@ -111,6 +117,8 @@ class GraphNodeState:
     samples: int = 0
     sampled_us: int = 0
     fault_text: str = ""
+    resolution_text: str = ""
+    sampled_by_text: str = ""
 
 
 @dataclass(frozen=True)

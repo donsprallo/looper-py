@@ -184,6 +184,11 @@ def pins_of(message: contract.SimulationView) -> tuple[Pin, ...]:
             is_drivable=one.is_drivable,
             is_driven_by_graph=one.is_driven_by_graph,
             set_by_text=one.set_by_text,
+            open_drain=one.open_drain,
+            pull_text=one.pull_text,
+            drivers_text=one.drivers_text,
+            floating=one.floating,
+            drive_text=one.drive_text,
         )
         for one in message.pins
     )
@@ -312,6 +317,8 @@ def _exchange_of(event: contract.Event) -> Exchange:
         from_host=exchange.source == contract.SOURCE_HOST,
         host_text=exchange.host_text,
         call_site=exchange.call_site,
+        late_us=exchange.late_us,
+        late_text=exchange.late_text,
     )
 
 

@@ -6,6 +6,12 @@ host lets every device run to the furthest time any client waits for, and
 the other servers follow a halt within a quarter of a second -- so the bench
 moves its clock through the leader and waits, where it matters, until every
 device says it followed.
+
+The devices are the leader's server's word: a device that joins the bench
+from its own window (bench stage 2, L2-4) restarts the bench with the next
+generation, and the bench here asks the leader again whenever its devices
+are asked for, so that it grows with the bench and lets go of a device that
+left.
 """
 
 from __future__ import annotations
@@ -14,9 +20,10 @@ import time
 from collections.abc import Callable, Mapping
 from types import TracebackType
 
+from looper.application.ports import SimulationUnreachableError
 from looper.application.simulation import Simulation
 from looper.domain.model import ClockMode
-from looper.domain.model.bench import BenchState
+from looper.domain.model.bench import BenchDevice, BenchPhase, BenchState
 
 #: How long the other servers take at most to follow an order: they look five times a second.
 FOLLOW_TIMEOUT_SECONDS = 5.0
@@ -37,19 +44,40 @@ class Bench:
         members: Mapping[str, Simulation],
         leader: str,
         on_close: Callable[[], None] | None = None,
+        attach: Callable[[str], Simulation] | None = None,
     ) -> None:
-        """A bench of `members` by their names on it, `leader` among them."""
+        """A bench of `members` by their names on it, `leader` among them.
+
+        `attach` connects to the server at an address; with it the bench
+        attaches to a device that joins later. Without it the bench keeps
+        the members it was given.
+        """
         if leader not in members:
             raise ValueError(f"the leader {leader!r} is no member of {sorted(members)}")
         self._members = dict(members)
+        self._addresses: dict[str, str] = {}
         self._leader = leader
         self._on_close = on_close
+        self._attach = attach
         self._closed = False
 
     @property
     def member_names(self) -> tuple[str, ...]:
-        """The devices' names, the leader first."""
-        return (self._leader, *(name for name in self._members if name != self._leader))
+        """The devices' names, the leader first, as the leader's server says them now."""
+        return tuple(self.members)
+
+    @property
+    def members(self) -> Mapping[str, Simulation]:
+        """Every device on the bench now by its name, the leader first.
+
+        Asked of the leader's server each time: a device that joined since
+        is attached to, one that left is let go, one whose server moved is
+        attached to again. While the bench restarts the members stay those
+        seen last.
+        """
+        self._follow_the_bench()
+        ordered = (self._leader, *(name for name in self._members if name != self._leader))
+        return {name: self._members[name] for name in ordered}
 
     @property
     def leader(self) -> Simulation:
@@ -62,9 +90,10 @@ class Bench:
         Raises:
             KeyError: If no member is called so; the message names those there are.
         """
-        if name not in self._members:
-            raise KeyError(f"no member {name!r} on the bench; it has {list(self.member_names)}")
-        return self._members[name]
+        members = self.members
+        if name not in members:
+            raise KeyError(f"no member {name!r} on the bench; it has {list(members)}")
+        return members[name]
 
     def state(self) -> BenchState:
         """The bench as the leader's server sees it: its devices, joined buses and marks.
@@ -110,11 +139,54 @@ class Bench:
     def _followed(self, mode: ClockMode) -> None:
         """Wait until every device's clock goes as `mode`."""
         deadline = time.monotonic() + FOLLOW_TIMEOUT_SECONDS
-        for name, simulation in self._members.items():
+        for name, simulation in self.members.items():
             while simulation.clock_mode != mode:
                 if time.monotonic() > deadline:
                     raise TimeoutError(f"{name} did not follow the bench to {mode.value}")
                 time.sleep(FOLLOW_POLL_SECONDS)
+
+    def _follow_the_bench(self) -> None:
+        """Bring the members up to the devices the leader's server lists now."""
+        devices = self._devices_now()
+        if devices is None:
+            return
+        listed = {device.name for device in devices}
+        for name in [name for name in self._members if name not in listed]:
+            self._let_go(name)
+        for device in devices:
+            self._take_in(device)
+
+    def _devices_now(self) -> tuple[BenchDevice, ...] | None:
+        """The leader's devices, or None while the bench is not standing to say them."""
+        try:
+            state = self.leader.bench_state()
+        except SimulationUnreachableError:
+            return None
+        if state.phase is not BenchPhase.ON_BENCH or not state.devices:
+            return None
+        return state.devices
+
+    def _take_in(self, device: BenchDevice) -> None:
+        """Attach to a device not attached yet, or again when its server moved."""
+        if device.name == self._leader or not device.address:
+            return
+        known = self._addresses.get(device.name)
+        if device.name in self._members and known in (None, device.address):
+            self._addresses[device.name] = device.address
+            return
+        if self._attach is None:
+            return
+        if device.name in self._members:
+            self._let_go(device.name)
+        self._members[device.name] = self._attach(device.address)
+        self._addresses[device.name] = device.address
+
+    def _let_go(self, name: str) -> None:
+        """Close the connection to a device that left the bench, or whose server moved."""
+        self._addresses.pop(name, None)
+        if name == self._leader:
+            return
+        self._members.pop(name).close()
 
     def close(self) -> None:
         """Let go of every device and stop a bench that was started for the test."""

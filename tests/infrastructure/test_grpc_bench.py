@@ -10,12 +10,17 @@ import grpc
 import pytest
 
 from looper import BenchPhase, BoardNodeKind, ProFeatureLockedError, SimulationRefusedError
+from looper.domain.model.bench import JoinKind, JoinPorts
 from looper.infrastructure import board_translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 from looper.infrastructure.grpc_inspector import GrpcInspector
 
 FREE = "Bench is part of looper Pro - this is the free download."
+JOINS_LAB = (
+    "thermostat joins the bench lab (gateway, dashboard) as a third device. "
+    "The bench restarts at 0 s; lab's leader gateway stays in the lead."
+)
 ON_A_PROBE = "A board at a probe is on no bench – a bench is for simulations."
 
 
@@ -26,6 +31,7 @@ class BenchServicer(service.InspectorServicer):  # type: ignore[misc]
         self.refuse = ""
         self.locked = False
         self.joined: list[Any] = []
+        self.asked: list[Any] = []
 
     def _refuse_if_told(self, context: Any) -> None:
         if self.locked:
@@ -38,7 +44,12 @@ class BenchServicer(service.InspectorServicer):  # type: ignore[misc]
         devices = [
             contract.BenchDevice(name="thermostat", leader=True, this_device=True),
             contract.BenchDevice(
-                name="gateway", index=1, state_text="halted", now_text="0.250 s", windows=1
+                name="gateway",
+                index=1,
+                state_text="halted",
+                now_text="0.250 s",
+                windows=1,
+                cost_text="needs 0.4 s of real time per simulated second",
             ),
         ]
         bus = contract.JoinedBus(bus_id=1, label="CAN1", join="CAN1", bitrate=500_000, frames=4)
@@ -50,13 +61,22 @@ class BenchServicer(service.InspectorServicer):  # type: ignore[misc]
             devices=devices,
             buses=[bus],
             marks=[mark],
+            speed_text="×4.2 real time · 2 devices · barriers every 310 µs on average",
+            traffic_text="bench ⇄ gateway · waits 38 %",
+            waiting_share_text="thermostat waited for gateway 38 % of the last 10 s of real time.",
         )
 
     def DescribeJoinCandidates(self, request: Any, context: Any) -> contract.JoinCandidates:
         self._refuse_if_told(context)
+        self.asked.append(request)
         choice = contract.JoinBusChoice(bus_id=5, label="CAN1", bitrate=500_000, preselected=True)
         candidate = contract.JoinCandidate(
-            instance_id="gw-1", firmware_name="gateway", joinable=True, buses=[choice]
+            instance_id="gw-1",
+            firmware_name="gateway",
+            joinable=True,
+            buses=[choice],
+            bench_name="lab",
+            joining_text=JOINS_LAB,
         )
         return contract.JoinCandidates(title=f"bus {request.bus_id}", candidates=[candidate])
 
@@ -119,19 +139,42 @@ def test_the_bench_comes_with_its_devices_buses_and_marks(inspector: GrpcInspect
     assert (state.marks[0].device, state.marks[0].life) == ("gateway", 2)
 
 
+def test_the_bench_says_its_speed_and_what_each_device_costs(inspector: GrpcInspector) -> None:
+    state = inspector.read_bench()
+
+    assert state.speed_text.startswith("×4.2 real time")
+    assert state.traffic_text == "bench ⇄ gateway · waits 38 %"
+    assert state.waiting_share_text.startswith("thermostat waited for gateway 38 %")
+    assert state.device("gateway").cost_text == "needs 0.4 s of real time per simulated second"
+    assert state.device("thermostat").cost_text == ""
+
+
 def test_a_join_names_both_buses_and_the_peer(
     inspector: GrpcInspector, servicer: BenchServicer
 ) -> None:
-    candidates = inspector.read_join_candidates(1)
+    candidates = inspector.read_join_candidates(1, JoinPorts())
     peer = candidates.running("gateway")
 
-    answered = inspector.join_bus(1, peer.instance_id, peer.buses[0].bus_id)
+    answered = inspector.join_bus(1, peer.instance_id, peer.buses[0].bus_id, JoinPorts())
 
     assert candidates.title == "bus 1"
+    assert peer.bench_name == "lab"
+    assert peer.joining_text == JOINS_LAB
     assert answered.phase is BenchPhase.JOINING
     joined = servicer.joined[0]
     assert (joined.bus_id, joined.peer_instance_id, joined.peer_bus_id) == (1, "gw-1", 5)
     assert inspector.leave_bench().phase is BenchPhase.LEAVING
+
+
+def test_a_uart_join_names_its_kind_and_both_ports(
+    inspector: GrpcInspector, servicer: BenchServicer
+) -> None:
+    inspector.read_join_candidates(3, JoinPorts(JoinKind.UART, 1))
+    inspector.join_bus(3, "gw-1", 5, JoinPorts(JoinKind.UART, 1, 2))
+
+    asked, joined = servicer.asked[0], servicer.joined[0]
+    assert (asked.kind, asked.uart_port) == (contract.JOIN_KIND_UART, 1)
+    assert (joined.kind, joined.uart_port, joined.peer_uart_port) == (contract.JOIN_KIND_UART, 1, 2)
 
 
 def test_the_free_download_is_a_pro_lock_with_its_sentence(
@@ -150,7 +193,7 @@ def test_a_board_at_a_probe_is_refused_with_its_sentence(
     servicer.refuse = ON_A_PROBE
 
     with pytest.raises(SimulationRefusedError) as refused:
-        inspector.join_bus(1, "gw-1", 5)
+        inspector.join_bus(1, "gw-1", 5, JoinPorts())
     assert str(refused.value) == ON_A_PROBE
 
 

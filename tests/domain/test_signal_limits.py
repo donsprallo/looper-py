@@ -10,6 +10,7 @@ from looper.domain.model import (
     SignalGraph,
     SignalNodeKind,
     SlewSettings,
+    UnitDelaySettings,
 )
 
 
@@ -69,3 +70,33 @@ def test_the_calls_the_server_s_export_writes_build_the_limit_and_slew_rate_it_m
     assert clamp.limit == LimitSettings(low=0.0, high_linked=True)
     assert clamp.inputs == (NodeOutput("sine"), NodeOutput("ref"))
     assert (ramp.kind, ramp.slew) == (SignalNodeKind.SLEW_RATE, SlewSettings(2000.0, 0.0))
+
+
+def test_a_unit_delay_may_read_what_reads_it_and_keeps_its_step() -> None:
+    graph = (
+        SignalGraph()
+        .unit_delay("z", "sum", step_us=20, initial=-1.0)
+        .value("one", 1.0)
+        .operation("sum", SignalNodeKind.ADD, "z", "one")
+    )
+
+    delay = graph.nodes[0]
+    assert (delay.kind, delay.inputs) == (SignalNodeKind.UNIT_DELAY, (NodeOutput("sum"),))
+    assert delay.delay == UnitDelaySettings(step_us=20, initial=-1.0)
+
+
+def test_a_unit_delay_as_looper_srv_exports_it() -> None:
+    graph = _built("SignalGraph().unit_delay('z', 'sum', step_us=0, initial=0.0)")
+
+    (delay,) = graph.nodes
+    assert delay.delay == UnitDelaySettings()
+
+
+def test_a_generator_takes_its_phase_from_a_node_as_looper_srv_exports_it() -> None:
+    graph = _built(
+        "SignalGraph().value('phi', 0.0).generator("
+        "'sine', Signal('sine', 1.0, 0.0, 50.0, 0.0), phase='phi')"
+    )
+
+    sine = graph.nodes[1]
+    assert (sine.linked_fields, sine.inputs) == (("phase_degrees",), (NodeOutput("phi"),))

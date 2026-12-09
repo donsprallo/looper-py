@@ -26,6 +26,7 @@ from looper.domain.model.chain_scenarios import (
     Fault,
     RaiseInterrupt,
     ResetFirmware,
+    SampleAction,
     Sequence,
     SwitchGroup,
     SwitchSignal,
@@ -176,6 +177,7 @@ ChainAction = (
     | Hold
     | SwitchSignal
     | SwitchGroup
+    | SampleAction
     | Fault
     | RaiseInterrupt
     | ResetFirmware

@@ -1,4 +1,4 @@
-"""A bench: devices on this PC whose CAN buses are joined, on one clock (Pro).
+"""A bench: devices on this PC whose CAN buses, UART ports and pins are joined, on one clock (Pro).
 
 Each device keeps its own server; the bench host runs them in lockstep and
 plays the bus between them. What a bench is, who leads it and what each
@@ -11,6 +11,40 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
+
+from looper.domain.model.bench_wires import BenchPinWire, JoinPinChoice
+
+
+class JoinKind(StrEnum):
+    """What a join joins: the kind of the bus it starts from decides."""
+
+    #: A CAN bus shared by every member of the join.
+    CAN = "can"
+    #: One UART port of two devices, TX to RX both ways.
+    UART = "uart"
+    #: One output pin to one input pin, after a declared delay.
+    PIN = "pin"
+
+
+@dataclass(frozen=True)
+class JoinPorts:
+    """What a join asks besides the buses: its kind, on a UART the two ports, on a pin the wire.
+
+    Attributes:
+        kind: CAN or UART, the kind of this device's bus; PIN for a wire.
+        uart_port: This device's port on its UART.
+        peer_uart_port: The other device's port on its UART.
+        pin_id: A wire's pin on this device.
+        peer_pin_id: A wire's pin on the other device.
+        delay_us: A wire's declared delay; what it costs the bench follows it.
+    """
+
+    kind: JoinKind = JoinKind.CAN
+    uart_port: int = 0
+    peer_uart_port: int = 0
+    pin_id: int = 0
+    peer_pin_id: int = 0
+    delay_us: int = 0
 
 
 class BenchPhase(StrEnum):
@@ -48,6 +82,9 @@ class BenchDevice:
         hover_text: The device in one line with its bus and frames.
         windows: How many windows are attached to that device's server now;
             for this device, those attached to the answering server.
+        cost_text: What it costs in real time, ``needs 0.4 s of real time
+            per simulated second``; empty while the bench is held or has run
+            less than a second.
     """
 
     name: str
@@ -63,6 +100,16 @@ class BenchDevice:
     fault: bool = False
     hover_text: str = ""
     windows: int = 0
+    cost_text: str = ""
+
+
+class BenchMode(StrEnum):
+    """How the bench keeps its devices in step."""
+
+    #: Every frame, byte and edge at its own microsecond.
+    EXACT = "exact"
+    #: Steps of a declared quantum; what lands inside one lands at its end, late.
+    LOOSE = "loose"
 
 
 @dataclass(frozen=True)
@@ -76,7 +123,15 @@ class JoinedBus:
         peers_text: The other ends, ``gateway · CAN1``.
         bitrate: Bits per second.
         frames: Every frame this device recorded on it, its own and the others'.
-        text: ``CAN1 ⇄ gateway · CAN1 · 500 kbit/s · 1 240 frames``.
+        text: ``CAN1 ⇄ gateway · CAN1 · 500 kbit/s · 1 240 frames``; a UART's
+            ``UART2 ⇄ gateway · UART1 · 115 200 baud · 3 messages``.
+        kind: Whether it is a CAN bus or a UART port joined with another's.
+        uart_port: A UART's port on this device's bus.
+        late_frames: On a loose bench, the frames that reached this device
+            after their end.
+        late_text: ``84 frames late, at most 912 µs``; empty while none was.
+        host_text: The breakout on it, ``⇱ socketcand :29536 via thermostat ·
+            1 client``; empty while none is open there.
     """
 
     bus_id: int
@@ -86,6 +141,11 @@ class JoinedBus:
     bitrate: int = 0
     frames: int = 0
     text: str = ""
+    kind: JoinKind = JoinKind.CAN
+    uart_port: int = 0
+    late_frames: int = 0
+    late_text: str = ""
+    host_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -126,6 +186,18 @@ class BenchState:
         restart_text: The tooltip of Restart.
         marks: The other devices' resets, oldest first.
         file_path: The bench file the devices run from.
+        speed_text: How fast the bench runs, ``×4.2 real time · 3 devices ·
+            barriers every 310 µs on average``; empty while it is held or has
+            run less than a second.
+        traffic_text: The traffic line's part, ``bench ⇄ gateway · waits
+            38 %``, whose long form is `waiting_share_text`; empty as
+            `speed_text` is.
+        wires: The pin wires of the bench at this device, outgoing and incoming.
+        mode: Exact or loose.
+        quantum_us: The quantum in force: exact the shortest lookahead,
+            loose the declared one; 0 before the host said it.
+        mode_text: ``exact · in step every 92 µs (shortest frame on CAN1)``,
+            ``loose · every 1 ms · frames and edges up to 1 ms late``.
     """
 
     revision: int = 0
@@ -142,6 +214,12 @@ class BenchState:
     restart_text: str = ""
     marks: tuple[BenchMark, ...] = ()
     file_path: str = ""
+    speed_text: str = ""
+    traffic_text: str = ""
+    wires: tuple[BenchPinWire, ...] = ()
+    mode: BenchMode = BenchMode.EXACT
+    quantum_us: int = 0
+    mode_text: str = ""
 
     def device(self, name: str) -> BenchDevice:
         """The device of that name.
@@ -181,6 +259,8 @@ class JoinBusChoice:
         bitrate: Bits per second; 0 while its firmware has set none.
         preselected: The one that fits: the same label, else the same bit rate.
         mismatch_text: A bit-rate mismatch in a sentence; it does not block.
+        uart_port: A UART's port on the other device.
+        format_text: A UART's ``UART1 · 115 200 baud``; empty for CAN.
     """
 
     bus_id: int
@@ -189,6 +269,8 @@ class JoinBusChoice:
     bitrate: int = 0
     preselected: bool = False
     mismatch_text: str = ""
+    uart_port: int = 0
+    format_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -200,10 +282,19 @@ class JoinCandidate:
         address: Where it listens.
         firmware_name: The firmware it runs.
         definition_path: Its ``looper.toml``.
-        joinable: Whether it can be joined.
-        reason_text: Why not, ``has no CAN bus``; empty when it can be.
+        joinable: Whether it can be joined; the server's word, also for
+            one on a bench.
+        reason_text: Why not, ``has no CAN bus``, ``gateway is on the bench
+            lab, thermostat on the bench desk; leave one bench first.``;
+            empty when it can be.
         buses: Its buses of this bus's kind, the one that fits first.
-        joining_text: What joining does, in one or two sentences.
+        joining_text: What joining does, in one or two sentences; for one on
+            a bench ``thermostat joins the bench lab (gateway, dashboard) as
+            a third device. The bench restarts at 0 s; lab's leader gateway
+            stays in the lead.``
+        pins: For a wire, every pin of it and why one does not fit.
+        bench_name: The bench it is on, ``lab``; empty when it runs alone.
+            Joining one on a bench adds this device to that bench.
     """
 
     instance_id: str
@@ -214,6 +305,14 @@ class JoinCandidate:
     reason_text: str = ""
     buses: tuple[JoinBusChoice, ...] = ()
     joining_text: str = ""
+    pins: tuple[JoinPinChoice, ...] = ()
+    bench_name: str = ""
+
+    @property
+    def preselected_pin(self) -> JoinPinChoice | None:
+        """The pin the server preselected, else the first that fits; None without one."""
+        chosen = next((pin for pin in self.pins if pin.preselected), None)
+        return chosen or next((pin for pin in self.pins if pin.fits), None)
 
     @property
     def preselected_bus(self) -> JoinBusChoice | None:
@@ -227,12 +326,17 @@ class JoinCandidates:
     """What the Join dialog shows: the other servers on this PC.
 
     Attributes:
-        title: ``Join CAN1 of thermostat with another device``.
+        title: ``Join CAN1 of thermostat with another device``; for a wire
+            ``Wire HEAT_REQ of thermostat to another device``.
         candidates: Every other server, simulations first, joinable or not.
+        speed_text: For a wire, what its delay costs the bench, before the
+            join: ``The bench steps every 9 µs while this wire is on: about
+            111× slower than without it.``; empty when nothing.
     """
 
     title: str = ""
     candidates: tuple[JoinCandidate, ...] = ()
+    speed_text: str = ""
 
     def running(self, firmware_name: str) -> JoinCandidate:
         """The candidate that runs a firmware of that name.

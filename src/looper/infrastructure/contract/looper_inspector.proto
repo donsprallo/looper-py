@@ -2341,6 +2341,9 @@ message PinView {
   // Every driver that pulls it low now, or who let it go: "the firmware and
   // the graph pull it low", "released · pulled up".
   string drivers_text = 26;
+  // A wired-AND line nobody pulls low and nothing pulls: it keeps its last
+  // level, which `level` says (CAPABILITY_OPEN_DRAIN; signals stage 3, S3-5).
+  bool floating = 27;
 }
 
 message SimulationView {
@@ -6421,7 +6424,9 @@ message BoardNode {
     DMA = 7;
     PWM = 8;
     // Another device of the bench on a joined bus (CAPABILITY_BENCH), drawn
-    // as a dashed card at the end of the rail: key "peer:gateway",
+    // as a dashed card at the end of the rail: key "peer:gateway" (on a
+    // joined UART "peer:gateway@UART2", CAPABILITY_BENCH_UART: a device on
+    // two joins has a node on each; the name ends at '@'),
     // parent_key the bus's key, title "gateway · STM32G474", subtitle
     // "this PC", hover_text "gateway · STM32G474 on this PC · CAN1 at 500
     // kbit/s". Its tap is a BoardEdge ON_BUS with the text "⇄ gateway"; its
@@ -6873,7 +6878,7 @@ message BenchState {
   // CLOCK while the bench waits for another device: "waiting for gateway";
   // and the traffic line's hover: "thermostat waited for gateway 38 % of
   // the last 10 s of real time." Empty while it does not wait, and the share
-  // until the bench host reports what each device costs.
+  // while the bench is held or has run less than a second (L2-1).
   string waiting_for_text = 8;
   string waiting_share_text = 9;
   // Why the last JoinBus or LeaveBench did not go through; empty otherwise.
@@ -6898,6 +6903,10 @@ message BenchState {
   // while the bench is held or has run less than a second (L2-1).
   string speed_text = 18;
   repeated BenchPinWire wires = 19;  // CAPABILITY_BENCH_PINS
+  // The traffic line's part, whose hover is waiting_share_text: "bench ⇄
+  // gateway · waits 38 %", "bench · 3 devices · waits 50 %" with more; empty
+  // while the bench is held or has run less than a second (L2-1).
+  string traffic_text = 20;
 }
 
 message BenchDevice {

@@ -14,7 +14,13 @@ from collections.abc import Callable
 from typing import Any
 
 from looper.application.breakout_port import BreakoutInspector
-from looper.domain.model.breakouts import Breakout, BreakoutKinds, BreakoutRequest, Breakouts
+from looper.domain.model.breakouts import (
+    Breakout,
+    BreakoutKinds,
+    BreakoutProtocol,
+    BreakoutRequest,
+    Breakouts,
+)
 from looper.infrastructure import breakout_translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
@@ -77,4 +83,9 @@ def _request_of(request: BreakoutRequest) -> contract.BreakoutRequest:
         number=request.number,
         link=request.link,
         overflow=breakout_translation.overflow_value(request.overflow),
+        protocol=(
+            contract.BREAKOUT_PROTOCOL_SLCAN
+            if request.protocol is BreakoutProtocol.SLCAN
+            else contract.BREAKOUT_PROTOCOL_RAW
+        ),
     )

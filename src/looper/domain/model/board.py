@@ -60,6 +60,9 @@ class BoardEdgeKind(StrEnum):
     PART_READS = "part_reads"
     #: An IC only the schematic has, on a pin or bus of the MCU, by their net.
     NET = "net"
+    #: A pin to the stub of the other device's pin a wire of the bench joins
+    #: it to, dashed: ``→ gateway · IGN · +50 µs`` (bench stage 2, L2-3).
+    PIN_TO_PEER = "pin_to_peer"
 
 
 #: The kinds a port is: what the firmware and the signal graph meet at.

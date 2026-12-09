@@ -112,6 +112,10 @@ class Exchange:
             ``From the host through 127.0.0.1:27000 · entered at 1.1000 s.``
         call_site: The firmware's line that sent it, as a link-time address;
             0 when nobody knows, and for every frame the firmware did not send.
+        late_us: On a loose bench, how much later than its end it reached
+            this device; 0 on time.
+        late_text: ``arrived 412 µs late: the bench runs loose (1 ms).``;
+            empty on time.
     """
 
     bus_id: int
@@ -131,6 +135,8 @@ class Exchange:
     from_host: bool = False
     host_text: str = ""
     call_site: int = 0
+    late_us: int = 0
+    late_text: str = ""
 
     @property
     def was_refused(self) -> bool:
@@ -298,6 +304,20 @@ class Pin:
             it; the graph then comes first, and a drive does nothing.
         set_by_text: Who sets it, in the server's words: ``signal graph``
             while the graph drives it; empty otherwise.
+        open_drain: Whether it is a wired-AND line: the firmware drives it
+            open-drain, or an open-drain pin target is on it. A drive low
+            pulls it, a drive high lets go (signals stage 3, S3-5).
+        pull_text: Its pull in the server's words: ``pull-up``,
+            ``no pull · floating``.
+        drivers_text: Who pulls the line low now, or where it went when
+            they let go: ``the firmware and the graph pull it low``,
+            ``released · pulled up``.
+        floating: Nobody pulls the line low and nothing pulls it: it keeps
+            its last level.
+        drive_text: Why a test cannot drive it, in the server's words:
+            ``the firmware drives this output``; on a bench an input a wire
+            drives ``gateway's IGN follows thermostat's HEAT_REQ on the
+            bench``. Empty when it can be driven.
     """
 
     pin_id: int
@@ -306,6 +326,11 @@ class Pin:
     is_drivable: bool
     is_driven_by_graph: bool = False
     set_by_text: str = ""
+    open_drain: bool = False
+    pull_text: str = ""
+    drivers_text: str = ""
+    floating: bool = False
+    drive_text: str = ""
 
 
 @dataclass(frozen=True)

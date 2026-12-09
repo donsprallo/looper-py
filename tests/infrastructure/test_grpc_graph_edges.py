@@ -83,7 +83,10 @@ class EdgesServicer(service.InspectorServicer):  # type: ignore[misc]
         triac = contract.ModelView(
             name="Triac", parameters=[load], group="Power switches", keywords=["dimmer", "tri"]
         )
-        return contract.ModelList(models=[triac])
+        opto = contract.ModelView(
+            name="OptoZeroCross", edge_outputs=["zero_cross"], edges_text="zero_cross switches."
+        )
+        return contract.ModelList(models=[triac, opto])
 
 
 @pytest.fixture
@@ -181,7 +184,9 @@ def test_a_toggle_the_graph_overrides_is_refused_with_the_server_s_sentence(
 def test_a_model_comes_with_its_group_its_keywords_and_what_a_parameter_does(
     inspector: GrpcInspector,
 ) -> None:
-    (triac,) = inspector.list_models()
+    triac, opto = inspector.list_models()
 
     assert (triac.group, triac.keywords) == ("Power switches", ("dimmer", "tri"))
     assert triac.parameters[0].description == "The load's resistance."
+    assert (triac.edge_outputs, triac.edges_text) == ((), "")
+    assert (opto.edge_outputs, opto.edges_text) == (("zero_cross",), "zero_cross switches.")

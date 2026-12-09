@@ -12,6 +12,7 @@ from looper.domain.model import (
     EventLink,
     ModelParameter,
     NodeOutput,
+    PinPull,
     SignalGraph,
     SignalLabel,
     SignalModel,
@@ -22,6 +23,13 @@ from looper.domain.model import (
 from looper.infrastructure.chain_translation import block_request_of
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.signal_translation import signal_view_of
+
+#: A pin target's pull, by the contract's numbers.
+PULLS = {
+    PinPull.FIRMWARE: contract.PIN_PULL_NONE,
+    PinPull.UP: contract.PIN_PULL_UP,
+    PinPull.DOWN: contract.PIN_PULL_DOWN,
+}
 
 
 def signal_graph_request_of(graph: SignalGraph) -> contract.SignalGraphRequest:
@@ -50,7 +58,13 @@ def signal_graph_request_of(graph: SignalGraph) -> contract.SignalGraphRequest:
         ],
         probes=[_probe_request_of(one) for one in graph.probes],
         pin_targets=[
-            contract.SignalPinTargetRequest(pin_id=one.pin_id, node=one.node, output=one.output)
+            contract.SignalPinTargetRequest(
+                pin_id=one.pin_id,
+                node=one.node,
+                output=one.output,
+                open_drain=one.open_drain,
+                pull=PULLS[one.pull],
+            )
             for one in graph.pin_targets
         ],
         labels=[_label_request_of(one) for one in graph.labels],
@@ -100,7 +114,7 @@ def _node_request_of(node: SignalNode) -> contract.SignalNodeRequest:
 
 
 def _add_limit_settings(request: contract.SignalNodeRequest, node: SignalNode) -> None:
-    """A limit's limits or a slew rate's rates; every other node leaves both unset."""
+    """A limit's limits, a slew rate's rates, a unit delay's step; others leave them unset."""
     if node.kind is SignalNodeKind.LIMIT:
         limit = node.limit
         request.limit.CopyFrom(
@@ -113,6 +127,9 @@ def _add_limit_settings(request: contract.SignalNodeRequest, node: SignalNode) -
         )
     if node.kind is SignalNodeKind.SLEW_RATE:
         request.slew.CopyFrom(contract.SlewSettings(rise=node.slew.rise, fall=node.slew.fall))
+    if node.kind is SignalNodeKind.UNIT_DELAY:
+        delay = contract.UnitDelaySettings(step_us=node.delay.step_us, initial=node.delay.initial)
+        request.delay.CopyFrom(delay)
 
 
 def _plain_node_request_of(node: SignalNode) -> contract.SignalNodeRequest:
@@ -164,6 +181,8 @@ def _model_of(message: contract.ModelView) -> SignalModel:
         problem=message.problem,
         group=message.group,
         keywords=tuple(message.keywords),
+        edge_outputs=tuple(message.edge_outputs),
+        edges_text=message.edges_text,
     )
 
 

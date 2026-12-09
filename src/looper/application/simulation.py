@@ -14,6 +14,8 @@ from types import TracebackType
 
 from looper.application import pulses
 from looper.application.bench_membership import BenchMembership
+from looper.application.bench_page import BenchPage
+from looper.application.bench_wiring import BenchWiring
 from looper.application.board_debugging import BoardDebugging
 from looper.application.board_reading import BoardReading
 from looper.application.bootloader import Otp
@@ -75,6 +77,8 @@ class Simulation(
     GraphSwitching,
     BoardReading,
     BenchMembership,
+    BenchWiring,
+    BenchPage,
     BreakoutAccess,
     BoardDebugging,
 ):

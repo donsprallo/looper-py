@@ -22,6 +22,7 @@ from looper.domain.model.chain_scenarios import (
     Fault,
     RaiseInterrupt,
     ResetFirmware,
+    SampleAction,
     Sequence,
     SwitchGroup,
     SwitchSignal,
@@ -37,7 +38,9 @@ def block_request_of(block: EventBlock) -> contract.SignalNodeRequest:
     request = contract.SignalNodeRequest(key=block.key, kind=block.kind, group_key=block.group)
     request.block.min_gap_us = block.min_gap_us
     settings = block.settings
-    if isinstance(settings, SwitchSignal | SwitchGroup | Fault | RaiseInterrupt | ResetFirmware):
+    if isinstance(
+        settings, SwitchSignal | SwitchGroup | SampleAction | Fault | RaiseInterrupt | ResetFirmware
+    ):
         request.block.action.CopyFrom(scenario_action_of(settings))
     elif isinstance(settings, Sequence):
         request.block.logic.CopyFrom(sequence_of(settings))
