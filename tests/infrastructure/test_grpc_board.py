@@ -30,6 +30,13 @@ ZC = contract.BoardNode(
     endpoint_node_keys=["zc_in"],
 )
 AS8510 = contract.BoardNode(key="device:SPI1:0", kind=contract.BoardNode.DEVICE, title="AS8510")
+LED_MCP = contract.BoardNode(
+    key="pin:LED_MCP",
+    kind=contract.BoardNode.PIN,
+    parent_key="mcu",
+    owner_key="device:I2C1:0x20",
+    title="LED_MCP",
+)
 SPI1 = contract.BoardNode(key="bus:SPI1", kind=contract.BoardNode.BUS, title="SPI1", bus_kind="spi")
 TAP = contract.BoardEdge(
     from_key="device:SPI1:0", to_key="bus:SPI1", kind=contract.BoardEdge.ON_BUS, text="CS 0"
@@ -50,7 +57,7 @@ class BoardServicer(service.InspectorServicer):  # type: ignore[misc]
             context.abort(grpc.StatusCode.FAILED_PRECONDITION, NO_BOARD)
         notes = [contract.BoardNote(text="AS8510 is wired in board code.", node_key=AS8510.key)]
         return contract.BoardView(
-            title="blinky", nodes=[ZC, SPI1, AS8510], edges=[TAP], notes=notes, revision=3
+            title="blinky", nodes=[ZC, SPI1, AS8510, LED_MCP], edges=[TAP], notes=notes, revision=3
         )
 
     def ObserveBoard(self, request: Any, context: Any) -> contract.BoardState:
@@ -111,6 +118,14 @@ def test_a_device_hangs_on_its_bus_at_its_tap(inspector: GrpcInspector) -> None:
     assert board.edges[0].kind == BoardEdgeKind.ON_BUS
     assert board.bus("SPI1").tap("AS8510").text == "CS 0"
     assert board.notes[0].node_key == "device:SPI1:0"
+
+
+def test_a_pin_a_chip_registered_names_its_owner(inspector: GrpcInspector) -> None:
+    board = inspector.read_board()
+
+    led = board.port("LED_MCP")
+    assert (led.parent_key, led.owner_key) == ("mcu", "device:I2C1:0x20")
+    assert board.port("ZC").owner_key == ""
 
 
 def test_the_state_keeps_an_unset_value_apart_from_zero(inspector: GrpcInspector) -> None:
