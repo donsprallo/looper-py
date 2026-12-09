@@ -130,6 +130,8 @@ class JoinedBus:
         late_frames: On a loose bench, the frames that reached this device
             after their end.
         late_text: ``84 frames late, at most 912 µs``; empty while none was.
+        host_text: The breakout on it, ``⇱ socketcand :29536 via thermostat ·
+            1 client``; empty while none is open there.
     """
 
     bus_id: int
@@ -143,6 +145,7 @@ class JoinedBus:
     uart_port: int = 0
     late_frames: int = 0
     late_text: str = ""
+    host_text: str = ""
 
 
 @dataclass(frozen=True)

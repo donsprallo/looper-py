@@ -47,7 +47,12 @@ class BoardServicer(service.InspectorServicer):  # type: ignore[misc]
                 quantum_us=request.loose_quantum_us,
                 mode_text="loose · every 1 ms · frames and edges up to 1 ms late",
                 buses=[
-                    contract.JoinedBus(label="CAN1", late_frames=84, late_text="84 frames late")
+                    contract.JoinedBus(
+                        label="CAN1",
+                        late_frames=84,
+                        late_text="84 frames late",
+                        host_text="⇱ socketcand :29536 via thermostat · 1 client",
+                    )
                 ],
             )
         if not request.remove and request.delay_us < 2:
@@ -104,3 +109,4 @@ def test_a_mode_is_a_change_without_a_join(
     assert (asked.join, asked.mode, asked.loose_quantum_us) == ("", contract.BENCH_MODE_LOOSE, 1000)
     assert (state.mode, state.quantum_us, state.buses[0].late_frames) == (BenchMode.LOOSE, 1000, 84)
     assert state.mode_text.startswith("loose")
+    assert state.buses[0].host_text == "⇱ socketcand :29536 via thermostat · 1 client"

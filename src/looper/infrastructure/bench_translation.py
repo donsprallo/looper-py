@@ -90,6 +90,7 @@ def joined_bus_of(bus: contract.JoinedBus) -> JoinedBus:
         uart_port=bus.uart_port,
         late_frames=bus.late_frames,
         late_text=bus.late_text,
+        host_text=bus.host_text,
     )
 
 

@@ -155,6 +155,7 @@ def breakout_of(view: contract.BreakoutView, notice_text: str = "") -> Breakout:
             else BreakoutProtocol.RAW
         ),
         listen_only=view.listen_only,
+        hosting_device=view.hosting_device,
     )
 
 

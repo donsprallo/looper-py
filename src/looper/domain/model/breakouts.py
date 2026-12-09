@@ -199,6 +199,9 @@ class Breakout:
             ``com``, ``pty`` or ``tcp``.
         listen_only: SLCAN: the tool opened the channel listen-only; it sends
             nothing and acknowledges nothing.
+        hosting_device: On a bench, the device whose server holds it: on a
+            joined CAN bus the host program is a node of the shared wire,
+            and every device of the bench sees its frames; empty off a bench.
         notice_text: What the server said when the call that returned this
             view opened or changed it, ``UART1 is on the host as
             127.0.0.1:27000. …``; empty in a listing.
@@ -239,6 +242,7 @@ class Breakout:
     notice_text: str = ""
     protocol: BreakoutProtocol = BreakoutProtocol.RAW
     listen_only: bool = False
+    hosting_device: str = ""
 
 
 @dataclass(frozen=True)

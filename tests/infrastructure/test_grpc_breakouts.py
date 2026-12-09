@@ -19,7 +19,7 @@ from looper import (
     SimulationRefusedError,
 )
 from looper.domain.model.breakouts import BreakoutRequest
-from looper.infrastructure import translation
+from looper.infrastructure import breakout_translation, translation
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 from looper.infrastructure.grpc_inspector import GrpcInspector
@@ -186,3 +186,18 @@ def test_slcan_goes_out_as_the_contract_s_protocol(
 
     assert servicer.requests[0].protocol == contract.BREAKOUT_PROTOCOL_SLCAN
     assert (opened.protocol, opened.listen_only) == (BreakoutProtocol.RAW, False)
+
+
+def test_a_breakout_on_a_bench_names_the_device_that_holds_it() -> None:
+    view = contract.BreakoutView(
+        breakout_id=3,
+        bus_id=2,
+        bus_label="CAN1",
+        kind=contract.BREAKOUT_KIND_SOCKETCAND,
+        hosting_device="thermostat",
+        via_text="via thermostat",
+    )
+
+    read = breakout_translation.breakout_of(view)
+
+    assert (read.hosting_device, read.via_text) == ("thermostat", "via thermostat")
