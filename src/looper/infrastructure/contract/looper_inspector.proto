@@ -84,7 +84,8 @@ message ImageScope {
 
 // The order a server accepted a change in, and what happened to it.
 message Ack {
-  // Global, assigned by the server in arrival order; never reused.
+  // Global, assigned by the server in arrival order; never reused: a
+  // restart's new simulation goes on from the last one's next number.
   uint64 command_seq = 1;
   // Simulated time of the boundary the change took effect at, or, when
   // `pending`, will take effect at (exact: events cut idle waits). Zero and
