@@ -234,7 +234,7 @@ FAIL USART2_RX       expected not accessed while the channel ran                
 ```
 
 A finding that has no expectation of its own – `IRQ_STORM`, `DMA_UNCLAIMED`,
-`DMA_BUFFER_ON_STACK`, `DMA_GUARD_DOWNGRADED` – is caught by
+`DMA_BUFFER_ON_STACK`, `DMA_GUARD_DOWNGRADED`, `DMA_GUARD_SHARED` – is caught by
 `check.run_findings().none()`, or by `none(["IRQ_STORM"])` for one kind; the
 finding's `check_text` says so. `IRQ_NEVER_HANDLED` is `check.interrupt(name).handled_at_least(1)`. Every
 finding names a function in the window, not a line.
