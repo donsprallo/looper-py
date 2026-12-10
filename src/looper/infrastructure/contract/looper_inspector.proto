@@ -6656,8 +6656,8 @@ message BoardNodeState {
   // first.
   uint64 exchanges = 9;
   uint64 last_us = 10;
-  // A PEER node: the frames it put on the joined bus, "312 frames · last 4
-  // ms ago", "no frames yet". Its state_text is its state as a word:
+  // A PEER node: the frames it put on the joined bus, "sent 312 frames ·
+  // last 4 ms ago", "sent no frames yet". Its state_text is its state as a word:
   // "runs", "held", "held · at a breakpoint", "stopped · HardFault",
   // "reset · life 2", "not answering"; fault is set for the last two.
   // A HOST node: its traffic in the bus's unit with the notes that are not
