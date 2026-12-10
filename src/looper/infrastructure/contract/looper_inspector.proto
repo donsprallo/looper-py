@@ -93,7 +93,8 @@ message Ack {
   // Accepted but not applied yet: `when` lies ahead, or a HELD run is under
   // way. The CommandApplied event reports the application.
   bool pending = 7;
-  // The recording epoch after the call. Bumped by ClearRecordings only.
+  // The recording epoch after the call. Bumped by ClearRecordings, and by a
+  // restart, whose new simulation records from the next event_seq.
   uint64 epoch = 3;
   Refusal refusal = 4;
   // Why, in words a person is shown, when refused; empty otherwise.
@@ -1402,7 +1403,9 @@ message TriggerView {
   string description = 8;          // "BUTTON falls" -- the server's words
   uint64 command_seq = 9;          // of the arming
   string disarmed_by = 10;
-  uint64 hold_at_us = 11;          // SINGLE, fired: when the simulation holds
+  // SINGLE, fired: when the simulation holds. HELD only while it stands
+  // there; let go on, the trigger is FIRED again (spent, holding nothing).
+  uint64 hold_at_us = 11;
   string group_key = 12;           // "logic:<trigger_id>": its group in ObserveChains
 }
 
@@ -1602,7 +1605,10 @@ service Inspector {
   // ---- Restart ----
   // Start the simulation again from 0 s, building it first when asked. The
   // answer comes before the connection drops; a build runs while the old
-  // simulation does, and one that fails leaves it running.
+  // simulation does, and one that fails leaves it running. The new
+  // simulation records in the next epoch, its event_seq going on from the
+  // old one's: a client that resumes gets epoch_changed, as after
+  // ClearRecordings.
   rpc RestartSimulation(RestartRequest) returns (RestartView);
   rpc ObserveRestart(Empty) returns (RestartView);
 
