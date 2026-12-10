@@ -183,6 +183,7 @@ class DmaEventKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     DMA_EVENT_ACCESS: _ClassVar[DmaEventKind]
     DMA_EVENT_UNCLAIMED: _ClassVar[DmaEventKind]
     DMA_EVENT_GUARD_OFF: _ClassVar[DmaEventKind]
+    DMA_EVENT_GUARD_SHARED: _ClassVar[DmaEventKind]
 
 class DmaAccess(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -801,6 +802,7 @@ DMA_EVENT_OVERRUN: DmaEventKind
 DMA_EVENT_ACCESS: DmaEventKind
 DMA_EVENT_UNCLAIMED: DmaEventKind
 DMA_EVENT_GUARD_OFF: DmaEventKind
+DMA_EVENT_GUARD_SHARED: DmaEventKind
 DMA_ACCESS_UNSPECIFIED: DmaAccess
 DMA_ACCESS_UNWRITTEN: DmaAccess
 DMA_ACCESS_UNANNOUNCED: DmaAccess
