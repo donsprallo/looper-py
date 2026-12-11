@@ -20,6 +20,7 @@ from looper.application.server_list import running_servers
 from looper.application.simulation import Simulation
 from looper.domain.model.servers import AnnouncedServer
 from looper.infrastructure.bench_run import BenchCommand, BenchRun
+from looper.infrastructure.console import speak_utf8
 from looper.infrastructure.grpc_inspector import CONTRACT_VERSION, GrpcInspector
 from looper.infrastructure.hardware_command import HardwareCommand
 from looper.infrastructure.looper_cli import (
@@ -270,7 +271,12 @@ def _own_name(simulation: Simulation) -> str:
 
 
 def _attached(inspector: GrpcInspector, on_close: Callable[[], object] | None) -> Simulation:
-    """A simulation over the inspector, once its contract is known to match."""
+    """A simulation over the inspector, once its contract is known to match.
+
+    The standard streams speak UTF-8 from here on, so that a script prints the
+    server's sentences as they are (`looper.infrastructure.console`).
+    """
+    speak_utf8()
     simulation = _described(inspector, on_close)
     spoken = simulation.description.contract_version
     if spoken != CONTRACT_VERSION:
