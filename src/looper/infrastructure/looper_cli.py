@@ -24,6 +24,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, Protocol
 
+#: The ``state`` of a run that starts from an erased flash and OTP.
+FRESH = "fresh"
+
 #: What the server prints before the address it serves on.
 LISTENING_PREFIX = "listening on "
 
@@ -79,6 +82,8 @@ class RunCommand:
         profile: Weave every function for the profile; None for looper.toml's.
         track_allocations: Put looper in front of the allocator; None for looper.toml's.
         optimize: The optimisation level, such as ``"O2"``; None for looper.toml's.
+        state: Where the run keeps its flash and OTP: ``"fresh"`` for erased,
+            a directory to keep them in; None for looper.toml's ``persist``.
     """
 
     program: tuple[str, ...]
@@ -91,6 +96,7 @@ class RunCommand:
     profile: bool | None = None
     track_allocations: bool | None = None
     optimize: str | None = None
+    state: str | Path | None = None
 
     def arguments(self) -> list[str]:
         """The whole command line."""
@@ -107,6 +113,7 @@ class RunCommand:
         for name, value in self.time_params:
             arguments.extend(["--time-param", f"{name}={value}"])
         arguments.extend(self._instrumentation())
+        arguments.extend(state_switches(self.state))
         arguments.extend(["--started-by", "test", "--owner-pid", str(os.getpid())])
         return arguments
 
@@ -136,6 +143,18 @@ def instrumentation_switches(
     if optimize is not None:
         switches.append(f"--optimize={optimize}")
     return switches
+
+
+def state_switches(state: str | Path | None) -> list[str]:
+    """``--fresh``, or ``--state-dir=`` with the directory made absolute; nothing for None.
+
+    Only the text ``"fresh"`` asks for a fresh run; a `Path` named so is a directory.
+    """
+    if state is None:
+        return []
+    if isinstance(state, str) and state == FRESH:
+        return ["--fresh"]
+    return [f"--state-dir={Path(state).resolve()}"]
 
 
 def _switch(name: str, on: bool) -> str:  # noqa: FBT001
