@@ -69,6 +69,19 @@ def test_only_the_instrumentation_that_differs_from_looper_toml_is_passed_on() -
     ]
 
 
+def test_a_run_starts_fresh_or_keeps_its_state_in_a_directory_of_its_own(tmp_path: Path) -> None:
+    fresh = RunCommand(program=("looper-srv",), state="fresh").arguments()
+    kept = RunCommand(program=("looper-srv",), state=tmp_path / "fresh").arguments()
+    defined = RunCommand(program=("looper-srv",)).arguments()
+
+    assert "--fresh" in fresh
+    assert f"--state-dir={(tmp_path / 'fresh').resolve()}" in kept
+    assert "--fresh" not in kept
+    assert not [
+        argument for argument in defined if "state-dir" in argument or argument == "--fresh"
+    ]
+
+
 def test_looper_srv_is_told_that_a_test_started_it() -> None:
     srv = RunCommand(program=("C:/tools/looper-srv.exe",)).arguments()
 

@@ -98,6 +98,7 @@ def run(
     profile: bool | None = None,
     track_allocations: bool | None = None,
     optimize: str | None = None,
+    state: str | Path | None = None,
 ) -> Simulation:
     """Build a simulation, start it, and attach to it.
 
@@ -127,6 +128,13 @@ def run(
             ``"Og"`` or ``"Oz"``; None for looper.toml's. A run that differs
             from looper.toml in any of these is built in a folder of its own,
             so switching back and forth rebuilds neither.
+        state: Where the run keeps the flash and OTP of ``[flash]`` and
+            ``[otp]``: ``"fresh"`` starts from an erased flash -- or the
+            factory state ``[flash] initial_file`` names -- whatever the last
+            run kept, and leaves what ``build/`` keeps alone; a directory
+            keeps them there from run to run. None for looper.toml's
+            ``persist``. No environment variable is involved, so it works
+            alike on every platform.
 
     Raises:
         ServerStartError: If the server could not build, start or serve it.
@@ -145,6 +153,7 @@ def run(
         profile=profile,
         track_allocations=track_allocations,
         optimize=optimize,
+        state=state,
     )
     return _served(LooperCliRun.start(command))
 
