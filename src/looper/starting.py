@@ -98,7 +98,7 @@ def run(
     profile: bool | None = None,
     track_allocations: bool | None = None,
     optimize: str | None = None,
-    state: str | Path | None = None,
+    state: str | os.PathLike[str] | None = None,
 ) -> Simulation:
     """Build a simulation, start it, and attach to it.
 
@@ -132,9 +132,14 @@ def run(
             ``[otp]``: ``"fresh"`` starts from an erased flash -- or the
             factory state ``[flash] initial_file`` names -- whatever the last
             run kept, and leaves what ``build/`` keeps alone; a directory
-            keeps them there from run to run. None for looper.toml's
-            ``persist``. No environment variable is involved, so it works
-            alike on every platform.
+            keeps them there from run to run (a `Path`, not a string).
+            ``"keep"`` or None for looper.toml's ``persist``, which stays the
+            default: a test that needs a board as it leaves the factory says
+            so, and one that counts boots across runs keeps working. Any other
+            string -- ``""``, ``"Fresh"`` -- raises `ValueError`. No
+            environment variable is involved, so it works alike on every
+            platform. `run_bench` takes no ``state``: looper-srv does not hand
+            it on to the members of a bench yet.
 
     Raises:
         ServerStartError: If the server could not build, start or serve it.

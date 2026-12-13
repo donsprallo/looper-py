@@ -82,6 +82,15 @@ def test_a_run_starts_fresh_or_keeps_its_state_in_a_directory_of_its_own(tmp_pat
     ]
 
 
+def test_keep_is_the_definition_s_state_and_any_other_word_is_refused() -> None:
+    kept = RunCommand(program=("looper-srv",), state="keep").arguments()
+
+    assert not [argument for argument in kept if "state-dir" in argument or argument == "--fresh"]
+    for word in ["", "Fresh", "state"]:
+        with pytest.raises(ValueError, match="a directory as a Path"):
+            RunCommand(program=("looper-srv",), state=word).arguments()
+
+
 def test_looper_srv_is_told_that_a_test_started_it() -> None:
     srv = RunCommand(program=("C:/tools/looper-srv.exe",)).arguments()
 
