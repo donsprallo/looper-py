@@ -27,6 +27,9 @@ from typing import IO, Protocol
 #: The ``state`` of a run that starts from an erased flash and OTP.
 FRESH = "fresh"
 
+#: The ``state`` of a run that keeps them as ``[flash] persist`` says, as without one.
+KEEP = "keep"
+
 #: What the server prints before the address it serves on.
 LISTENING_PREFIX = "listening on "
 
@@ -83,7 +86,8 @@ class RunCommand:
         track_allocations: Put looper in front of the allocator; None for looper.toml's.
         optimize: The optimisation level, such as ``"O2"``; None for looper.toml's.
         state: Where the run keeps its flash and OTP: ``"fresh"`` for erased,
-            a directory to keep them in; None for looper.toml's ``persist``.
+            a directory (a path, not a string) to keep them in; ``"keep"`` or
+            None for looper.toml's ``persist``.
     """
 
     program: tuple[str, ...]
@@ -96,7 +100,7 @@ class RunCommand:
     profile: bool | None = None
     track_allocations: bool | None = None
     optimize: str | None = None
-    state: str | Path | None = None
+    state: str | os.PathLike[str] | None = None
 
     def arguments(self) -> list[str]:
         """The whole command line."""
@@ -145,15 +149,24 @@ def instrumentation_switches(
     return switches
 
 
-def state_switches(state: str | Path | None) -> list[str]:
-    """``--fresh``, or ``--state-dir=`` with the directory made absolute; nothing for None.
+def state_switches(state: str | os.PathLike[str] | None) -> list[str]:
+    """``--fresh``, ``--state-dir=`` with the directory made absolute, or nothing.
 
-    Only the text ``"fresh"`` asks for a fresh run; a `Path` named so is a directory.
+    A string is a word, never a directory: ``"fresh"`` or ``"keep"``. Any other
+    -- ``""`` from an empty environment variable, ``"Fresh"``, a directory
+    written as text -- would put the flash somewhere nobody asked for, so it
+    is refused; a directory is given as a path.
+
+    Raises:
+        ValueError: For a string that is neither ``"fresh"`` nor ``"keep"``.
     """
-    if state is None:
+    if state is None or state == KEEP:
         return []
-    if isinstance(state, str) and state == FRESH:
+    if state == FRESH:
         return ["--fresh"]
+    if isinstance(state, str):
+        message = f'state is "fresh", "keep" or a directory as a Path, not {state!r}'
+        raise ValueError(message)
     return [f"--state-dir={Path(state).resolve()}"]
 
 
