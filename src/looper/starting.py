@@ -31,6 +31,7 @@ from looper.infrastructure.looper_cli import (
 )
 from looper.infrastructure.process_table import OsProcessTable
 from looper.infrastructure.registry_dir import RegistryDir
+from looper.infrastructure.secure_channel import NetworkCredentials
 
 #: Where the command that runs the server can be given without code, for
 #: example ``C:/looper/looper-srv.exe``.
@@ -57,30 +58,61 @@ def servers(directory: str | Path | None = None) -> list[AnnouncedServer]:
     return running_servers(registry, OsProcessTable())
 
 
-def connect(address: str | AnnouncedServer) -> Simulation:
+def connect(
+    address: str | AnnouncedServer,
+    *,
+    token: str | None = None,
+    token_file: str | os.PathLike[str] | None = None,
+    fingerprint: str | None = None,
+) -> Simulation:
     """Attach to a `looper-srv run` that is already serving at `address`.
+
+    A server on this PC alone takes plain gRPC. A server in the network (``--listen
+    0.0.0.0:7000``) takes only TLS and its token: give `token` (or `token_file`, the file
+    ``--token-file`` gave the server) and `fingerprint`, the SHA-256 of its certificate that
+    ``looper-srv fingerprint`` prints on its machine. Without `fingerprint` the certificate it
+    presents is trusted as it is, which a closed network may accept.
 
     Args:
         address: ``host:port``, or a server `servers` found.
+        token: The server's token.
+        token_file: A file that holds the token, instead of `token`.
+        fingerprint: The SHA-256 of the server's certificate, grouped in any way.
 
     Raises:
         SimulationUnreachableError: If nothing answers there.
+        CertificateMismatchError: If the server presents another certificate than `fingerprint`.
         ContractMismatchError: If it speaks another contract version.
-        ValueError: For a found server that wants TLS or a token, which this
-            library does not speak.
+        ValueError: For a found server that wants TLS or a token, and none was given.
     """
-    inspector = GrpcInspector(_dialled(address))
+    credentials = _credentials(token, token_file, fingerprint)
+    inspector = GrpcInspector(_dialled(address, credentials), credentials=credentials)
     return _attached(inspector, on_close=None)
 
 
-def _dialled(address: str | AnnouncedServer) -> str:
-    """The address to dial, once a found server is known to take plain gRPC."""
+def _credentials(
+    token: str | None, token_file: str | os.PathLike[str] | None, fingerprint: str | None
+) -> NetworkCredentials | None:
+    """What the caller gave for a server in the network, or none for one on this PC alone."""
+    if token is not None and token_file is not None:
+        raise ValueError("give token or token_file, not both")
+    if token_file is not None:
+        token = Path(token_file).read_text(encoding="utf-8").strip()
+    if token is None:
+        if fingerprint is not None:
+            raise ValueError("a fingerprint needs the server's token too")
+        return None
+    return NetworkCredentials(token=token, fingerprint=fingerprint)
+
+
+def _dialled(address: str | AnnouncedServer, credentials: NetworkCredentials | None) -> str:
+    """The address to dial, once a found server is known to take what the caller has."""
     if isinstance(address, str):
         return address
-    if not address.reachable_without_credentials:
+    if not address.reachable_without_credentials and credentials is None:
         raise ValueError(
-            f"the server at {address.address} wants TLS or a token, "
-            "which looper-py does not speak yet"
+            f"the server at {address.address} wants TLS and a token: "
+            "give token (or token_file) and fingerprint"
         )
     return address.address
 

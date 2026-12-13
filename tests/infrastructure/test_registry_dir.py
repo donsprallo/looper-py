@@ -100,5 +100,5 @@ def test_a_found_server_that_wants_tls_is_not_dialled(tmp_path: Path) -> None:
     write(tmp_path, "tls.json", entry(tls=True))
     [server] = looper.servers(tmp_path)
 
-    with pytest.raises(ValueError, match="TLS or a token"):
+    with pytest.raises(ValueError, match="wants TLS and a token: give token"):
         looper.connect(server)
