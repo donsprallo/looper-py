@@ -97,6 +97,27 @@ point the window at the same address (`looper-gui --server 127.0.0.1:50051`),
 and step through the test. Remember that `evaluate` clears the recordings for
 the window too.
 
+### A server in the network
+
+A server that listens in the network (`--listen 0.0.0.0:7000`) speaks only TLS,
+with a certificate it signed itself, and serves only calls that carry its
+token. Give `connect` the token, or the file `--token-file` gave the server,
+and the certificate's SHA-256, which `looper-srv fingerprint` prints on the
+server's machine:
+
+```python
+>>> simulation = looper.connect(
+...     "lab-pc:7000",
+...     token_file="/run/secrets/simulation_token",
+...     fingerprint="14ED 5734 3AC8 363B 518E 06FE 7833 7773 BB93 728D 9246 B5CA 5578 FD66 75E8 BBE3",
+... )
+```
+
+The fingerprint pins the certificate: a server that presents another one is
+refused with `looper.infrastructure.secure_channel.CertificateMismatchError`.
+Without a fingerprint, the certificate the server presents is trusted as it
+is, which a closed network, such as a Docker network, may accept.
+
 ## What a `Simulation` tells you about itself
 
 ```python
