@@ -138,8 +138,9 @@ def run(
             so, and one that counts boots across runs keeps working. Any other
             string -- ``""``, ``"Fresh"`` -- raises `ValueError`. No
             environment variable is involved, so it works alike on every
-            platform. `run_bench` takes no ``state``: looper-srv does not hand
-            it on to the members of a bench yet.
+            platform. `run_bench` takes no ``state`` yet; looper-srv hands
+            ``--fresh`` on to every member of a bench and gives each member a
+            directory of its own under ``--state-dir``.
 
     Raises:
         ServerStartError: If the server could not build, start or serve it.
