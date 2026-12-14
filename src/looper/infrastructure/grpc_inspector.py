@@ -11,6 +11,7 @@ Anything else means the simulation can no longer be read.
 
 from __future__ import annotations
 
+import ssl
 import time
 from collections.abc import Callable
 from typing import Any
@@ -68,6 +69,11 @@ from looper.infrastructure.grpc_interrupts import GrpcInterruptCalls
 from looper.infrastructure.grpc_pwm import GrpcPwmCalls
 from looper.infrastructure.grpc_restart import GrpcRestartCalls
 from looper.infrastructure.grpc_target_views import GrpcTargetViewCalls
+from looper.infrastructure.secure_channel import (
+    CertificateMismatchError,
+    NetworkCredentials,
+    secure_channel,
+)
 
 #: How long reaching a server may take before it counts as absent.
 CONNECT_TIMEOUT_SECONDS = 5.0
@@ -103,6 +109,18 @@ EVENT_KINDS = [
 ]
 
 
+def _secure_channel(
+    address: str, credentials: NetworkCredentials, options: list[tuple[str, Any]]
+) -> grpc.Channel:
+    """The TLS channel, or unreachable when the server does not even present a certificate."""
+    try:
+        return secure_channel(address, credentials, options)
+    except (OSError, ssl.SSLError) as error:
+        if isinstance(error, CertificateMismatchError):
+            raise
+        raise SimulationUnreachableError(f"no TLS server at {address}: {error}") from error
+
+
 class GrpcInspector(
     GrpcBootCalls,
     GrpcInterruptCalls,
@@ -122,14 +140,26 @@ class GrpcInspector(
 ):
     """The inspector contract, spoken to a server at one address."""
 
-    def __init__(self, address: str, timeout_seconds: float = CONNECT_TIMEOUT_SECONDS) -> None:
+    def __init__(
+        self,
+        address: str,
+        timeout_seconds: float = CONNECT_TIMEOUT_SECONDS,
+        credentials: NetworkCredentials | None = None,
+    ) -> None:
         """Connect to a server listening at `address`, such as ``127.0.0.1:50051``.
+
+        With `credentials`, the server is one in the network: TLS to its pinned certificate,
+        and its token on every call (`looper.infrastructure.secure_channel`).
 
         Raises:
             SimulationUnreachableError: If nothing answers there in time.
+            CertificateMismatchError: If the server presents another certificate than pinned.
         """
-        self._channel = grpc.insecure_channel(
-            address, options=[("grpc.max_receive_message_length", MAX_MESSAGE_BYTES)]
+        options = [("grpc.max_receive_message_length", MAX_MESSAGE_BYTES)]
+        self._channel = (
+            grpc.insecure_channel(address, options=options)
+            if credentials is None
+            else _secure_channel(address, credentials, options)
         )
         try:
             grpc.channel_ready_future(self._channel).result(timeout=timeout_seconds)
