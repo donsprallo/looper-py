@@ -1911,7 +1911,7 @@ class Call(_message.Message):
     def __init__(self, function: _Optional[str] = ..., peripheral: _Optional[str] = ..., call_site: _Optional[int] = ...) -> None: ...
 
 class Exchange(_message.Message):
-    __slots__ = ("bus_id", "start_us", "end_us", "direction", "address_value", "payload", "response", "payload_length", "response_length", "accepted", "refusal", "source", "source_name", "source_id", "requested_at_us", "command_seq", "can", "uart", "i2c", "spi", "sender_text", "sender_device", "acknowledged_by_text", "refused_text", "host_text", "call_site", "late_us", "late_text", "register_accesses")
+    __slots__ = ("bus_id", "start_us", "end_us", "direction", "address_value", "payload", "response", "payload_length", "response_length", "accepted", "refusal", "source", "source_name", "source_id", "requested_at_us", "command_seq", "can", "uart", "i2c", "spi", "sender_text", "sender_device", "acknowledged_by_text", "refused_text", "host_text", "call_site", "late_us", "late_text", "register_accesses", "register_access_count")
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     START_US_FIELD_NUMBER: _ClassVar[int]
     END_US_FIELD_NUMBER: _ClassVar[int]
@@ -1941,6 +1941,7 @@ class Exchange(_message.Message):
     LATE_US_FIELD_NUMBER: _ClassVar[int]
     LATE_TEXT_FIELD_NUMBER: _ClassVar[int]
     REGISTER_ACCESSES_FIELD_NUMBER: _ClassVar[int]
+    REGISTER_ACCESS_COUNT_FIELD_NUMBER: _ClassVar[int]
     bus_id: int
     start_us: int
     end_us: int
@@ -1970,7 +1971,8 @@ class Exchange(_message.Message):
     late_us: int
     late_text: str
     register_accesses: _containers.RepeatedCompositeFieldContainer[RegisterAccess]
-    def __init__(self, bus_id: _Optional[int] = ..., start_us: _Optional[int] = ..., end_us: _Optional[int] = ..., direction: _Optional[_Union[Direction, str]] = ..., address_value: _Optional[int] = ..., payload: _Optional[bytes] = ..., response: _Optional[bytes] = ..., payload_length: _Optional[int] = ..., response_length: _Optional[int] = ..., accepted: _Optional[bool] = ..., refusal: _Optional[_Union[Refusal, str]] = ..., source: _Optional[_Union[Source, str]] = ..., source_name: _Optional[str] = ..., source_id: _Optional[int] = ..., requested_at_us: _Optional[int] = ..., command_seq: _Optional[int] = ..., can: _Optional[_Union[CanDetail, _Mapping]] = ..., uart: _Optional[_Union[UartDetail, _Mapping]] = ..., i2c: _Optional[_Union[I2cDetail, _Mapping]] = ..., spi: _Optional[_Union[SpiDetail, _Mapping]] = ..., sender_text: _Optional[str] = ..., sender_device: _Optional[str] = ..., acknowledged_by_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., host_text: _Optional[str] = ..., call_site: _Optional[int] = ..., late_us: _Optional[int] = ..., late_text: _Optional[str] = ..., register_accesses: _Optional[_Iterable[_Union[RegisterAccess, _Mapping]]] = ...) -> None: ...
+    register_access_count: int
+    def __init__(self, bus_id: _Optional[int] = ..., start_us: _Optional[int] = ..., end_us: _Optional[int] = ..., direction: _Optional[_Union[Direction, str]] = ..., address_value: _Optional[int] = ..., payload: _Optional[bytes] = ..., response: _Optional[bytes] = ..., payload_length: _Optional[int] = ..., response_length: _Optional[int] = ..., accepted: _Optional[bool] = ..., refusal: _Optional[_Union[Refusal, str]] = ..., source: _Optional[_Union[Source, str]] = ..., source_name: _Optional[str] = ..., source_id: _Optional[int] = ..., requested_at_us: _Optional[int] = ..., command_seq: _Optional[int] = ..., can: _Optional[_Union[CanDetail, _Mapping]] = ..., uart: _Optional[_Union[UartDetail, _Mapping]] = ..., i2c: _Optional[_Union[I2cDetail, _Mapping]] = ..., spi: _Optional[_Union[SpiDetail, _Mapping]] = ..., sender_text: _Optional[str] = ..., sender_device: _Optional[str] = ..., acknowledged_by_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., host_text: _Optional[str] = ..., call_site: _Optional[int] = ..., late_us: _Optional[int] = ..., late_text: _Optional[str] = ..., register_accesses: _Optional[_Iterable[_Union[RegisterAccess, _Mapping]]] = ..., register_access_count: _Optional[int] = ...) -> None: ...
 
 class CanDetail(_message.Message):
     __slots__ = ("extended", "remote", "dlc", "fd", "brs", "esi", "error_frame")
@@ -9778,16 +9780,20 @@ class ScenarioText(_message.Message):
     def __init__(self, text: _Optional[str] = ...) -> None: ...
 
 class RegisterAccess(_message.Message):
-    __slots__ = ("register_id", "value", "write", "text")
-    REGISTER_ID_FIELD_NUMBER: _ClassVar[int]
+    __slots__ = ("address", "value", "write", "layout", "register_id", "text")
+    ADDRESS_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
     WRITE_FIELD_NUMBER: _ClassVar[int]
+    LAYOUT_FIELD_NUMBER: _ClassVar[int]
+    REGISTER_ID_FIELD_NUMBER: _ClassVar[int]
     TEXT_FIELD_NUMBER: _ClassVar[int]
-    register_id: int
+    address: int
     value: int
     write: bool
+    layout: int
+    register_id: int
     text: str
-    def __init__(self, register_id: _Optional[int] = ..., value: _Optional[int] = ..., write: _Optional[bool] = ..., text: _Optional[str] = ...) -> None: ...
+    def __init__(self, address: _Optional[int] = ..., value: _Optional[int] = ..., write: _Optional[bool] = ..., layout: _Optional[int] = ..., register_id: _Optional[int] = ..., text: _Optional[str] = ...) -> None: ...
 
 class RegisterHistoryRequest(_message.Message):
     __slots__ = ("register_ids", "from_us", "to_us")

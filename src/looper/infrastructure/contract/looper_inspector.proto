@@ -1118,11 +1118,16 @@ message Exchange {
   // (1 ms)." (CAPABILITY_BENCH_LOOSE).
   uint64 late_us = 40;
   string late_text = 41;
+  // 42-49: kept free.
   // The registers of a simulated chip this transfer read or wrote, in the
   // order of its bytes, with the register pointer's auto-increment taken
   // into account (CAPABILITY_DEVICE_REGISTERS). They share the exchange's
-  // sim_us and call_site.
-  repeated RegisterAccess register_accesses = 42;
+  // sim_us and call_site. The runtime records them under these numbers
+  // (looper-rt EventExchange 50/51), so that they pass through unchanged.
+  repeated RegisterAccess register_accesses = 50;
+  // How many accesses the transfer made; more than register_accesses holds
+  // means the runtime cut the list (it keeps 24 a transfer).
+  uint32 register_access_count = 51;
 }
 
 enum Direction { DIRECTION_UNSPECIFIED = 0; DIRECTION_OUTBOUND = 1; DIRECTION_INBOUND = 2; }
@@ -7681,11 +7686,17 @@ message ScenarioText { string text = 1; }
 // ---- Registers of simulated chips (CAPABILITY_DEVICE_REGISTERS; stage F) ----
 
 // One register a bus transfer read or wrote (Exchange.register_accesses).
+// Fields 1 to 4 are the runtime's record (looper-rt EventRegisterAccess);
+// the server adds 5 and 6.
 message RegisterAccess {
-  uint32 register_id = 1;                // as DescribeRegisters numbers it
+  uint32 address = 1;                    // the chip's register address in the layout it had then
   uint64 value = 2;
   bool write = 3;
-  string text = 4;                       // "OLATA ← 0x40"
+  // The chip's register layout at the access: 0 as its SVD lays it out;
+  // MCP23x17: 1 = IOCON.BANK set.
+  uint32 layout = 4;
+  uint32 register_id = 5;                // as DescribeRegisters numbers it
+  string text = 6;                       // "OLATA ← 0x40"
 }
 
 message RegisterHistoryRequest {
