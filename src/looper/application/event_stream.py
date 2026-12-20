@@ -19,6 +19,7 @@ from collections.abc import Iterator
 from looper.application.event_window import DEADLINE_SECONDS, POLL_SECONDS
 from looper.application.ports import Inspector, SimulationRefusedError, SimulationUnreachableError
 from looper.domain.model import EventPage, Exchange, GraphSwitchMark
+from looper.domain.model.switching_marks import SwitchingMark
 
 
 class EventStream:
@@ -86,6 +87,15 @@ class EventStream:
         """
         for page in self._pages(since):
             yield from page.graph_switches
+
+    def switching_marks(self, since: int = 0) -> Iterator[SwitchingMark]:
+        """Every recorded switching event from event number `since` on (stage D).
+
+        Raises:
+            SimulationRefusedError: If another client cleared the recording.
+        """
+        for page in self._pages(since):
+            yield from page.switching_marks
 
     def _pages(self, since: int) -> Iterator[EventPage]:
         """Page after page, until the stream has been read to its present end."""

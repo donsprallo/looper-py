@@ -21,6 +21,7 @@ from looper.domain.model.marks import FlashMark, ResetMark
 from looper.domain.model.profile import Profile
 from looper.domain.model.pwm import PinDelay, PinMeasurement, PwmOutputs, PwmWindow
 from looper.domain.model.readings import CallTiming, Exchange, MemoryUsage, Sample
+from looper.domain.model.switching_marks import SwitchingRecord
 
 
 @dataclass(frozen=True)
@@ -69,6 +70,8 @@ class Observation:
         pin_ids: The pins the firmware registered, by name, read with the pin changes.
         call_sites: The lines of the pin changes' call sites, by call site;
             one the server could not name is missing.
+        switching: What the switch networks did over the window; read only
+            when an expectation is about them.
     """
 
     samples: tuple[Sample, ...]
@@ -96,6 +99,7 @@ class Observation:
     pin_changes: tuple[PinChange, ...] = ()
     pin_ids: dict[str, int] = field(default_factory=dict)
     call_sites: dict[int, CallSite] = field(default_factory=dict)
+    switching: SwitchingRecord | None = None
 
     @property
     def lost_events(self) -> int:

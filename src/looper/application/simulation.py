@@ -32,6 +32,7 @@ from looper.application.race import Race
 from looper.application.restarting import restart_simulation
 from looper.application.scenarios import Scenarios
 from looper.application.signal_library import SignalLibrary
+from looper.application.switching import Switching
 from looper.application.triggers import Triggers
 from looper.domain.model import (
     ActiveTimeModel,
@@ -276,6 +277,16 @@ class Simulation(
         without a simulation of the test's own.
         """
         return Scenarios(self._inspector)
+
+    @property
+    def switching(self) -> Switching:
+        """The switch networks of looper.toml: their state, paths, faults and events (stage D).
+
+        ``simulation.switching.set_fault("SW1", "K12", "STUCK_CLOSED")``
+        welds a relay for the session; ``simulation.expect().path("IN3",
+        "OUT4").connected()`` judges a window as a scenario's run is judged.
+        """
+        return Switching(self._inspector, self._events)
 
     def expect(self) -> Expectations:
         """Begin declaring what should be true of the next stretch of the run."""

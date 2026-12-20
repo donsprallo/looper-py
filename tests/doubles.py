@@ -51,6 +51,7 @@ from looper.domain.model.rtt import RttBytes
 from pwm_doubles import ScriptedPwms
 from restart_doubles import ScriptedRestarts
 from scenario_doubles import ScriptedScenarios
+from switching_doubles import ScriptedSwitching
 from target_view_doubles import ScriptedTargetViews
 
 #: How many events one page of the stream holds, so that paging is exercised.
@@ -71,6 +72,7 @@ class ScriptedInspector(
     ScriptedBoardDebug,
     ScriptedScenarios,
     ScriptedChipRegisters,
+    ScriptedSwitching,
     Inspector,
 ):
     """Answers from fixed state and writes down every request."""
@@ -89,6 +91,7 @@ class ScriptedInspector(
         ScriptedBoardDebug.__init__(self)
         ScriptedScenarios.__init__(self)
         ScriptedChipRegisters.__init__(self)
+        ScriptedSwitching.__init__(self)
         self.description = Description(
             contract_version=3, firmware_name="blinky", capabilities=("pwm", "pin_measure")
         )
@@ -159,6 +162,7 @@ class ScriptedInspector(
             pwm_changes=self.pwm_changes if self.reads == 1 else (),
             pin_changes=self.pin_changes if self.reads == 1 else (),
             rtt=tuple(one for one in events if isinstance(one, RttBytes)),
+            switching_marks=self.switching_marks if self.reads == 1 else (),
         )
 
     def read_timings(self) -> tuple[CallTiming, ...]:
