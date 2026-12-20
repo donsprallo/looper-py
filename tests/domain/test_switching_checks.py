@@ -68,14 +68,16 @@ def test_a_path_too_late_for_its_limit_is_not_met() -> None:
 
     assert not outcome.met
     assert outcome.expected == "connected within 5 ms"
-    assert outcome.observed == "connected at 21 ms"
+    assert outcome.observed == "connected after 21 ms (at 21 ms)"
 
 
 def test_a_path_standing_when_the_window_began_counts_from_its_start() -> None:
     welded = SwitchingRecord(("SW1",), 7_000, (("SW1", NetGroup(("IN3", "OUT4"))),), ())
 
     assert welded.connected_at("OUT4", "IN3") == 7_000
-    assert PathConnected("IN3", "OUT4", within_us=0).evaluate(observed(welded)).met
+    standing = PathConnected("IN3", "OUT4", within_us=0).evaluate(observed(welded))
+    assert standing.met
+    assert standing.observed == "connected after 0 µs (at 7 ms)", "the limit counts from the start"
 
 
 def test_two_nets_never_joined_keep_the_never_connected_path() -> None:
