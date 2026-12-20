@@ -357,6 +357,12 @@ enum ProFeature {
   // --schematic`); its name in ProPartView is "schematic". Reading and
   // showing the schematic stays free (plans/device/stage-2.md, K4).
   PRO_FEATURE_SCHEMATIC = 8;
+  // What comes from the schematic in the circuit simulation: an analog
+  // front end read from it, SolveCircuit, and a switch network whose chains
+  // are traced in it; its name in ProPartView is "circuits". Reading and
+  // showing a circuit (DescribeCircuit), a switch network from looper.toml,
+  // scenarios, reports and the registers of simulated chips stay free.
+  PRO_FEATURE_CIRCUITS = 9;
 }
 
 message LicenseView {
@@ -532,6 +538,22 @@ enum Capability {
   // Pin targets of the graph as open drain with a pull, firmware outputs in
   // open-drain mode, PinView.open_drain/pull_text, wired-AND (S3-5).
   CAPABILITY_OPEN_DRAIN = 63;
+
+  // ---- Circuit simulation (looper-gui/plans/circuit-simulation-architecture.md) ----
+  // Analog front ends in ListModels (kind "circuit"), DescribeCircuit,
+  // SolveCircuit and ObserveCircuit (stage C).
+  CAPABILITY_CIRCUITS = 64;
+  // DescribeSwitching, ObserveSwitching, SetSwitchingFault,
+  // QuerySwitchingPath and SwitchingEvent in the stream; needs a runtime
+  // with the switch network (stage D).
+  CAPABILITY_SWITCH_NETWORKS = 65;
+  // ListScenarios, RunScenario, StopScenarioRun, ObserveScenarioRuns,
+  // GetReport and DescribeScenarioText (stage E).
+  CAPABILITY_SCENARIOS = 66;
+  // DescribeRegisters and ReadRegisters in a simulation for the registers
+  // of simulated chips, Exchange.register_accesses, ReadRegisterHistory and
+  // WriteDeviceRegister (stage F).
+  CAPABILITY_DEVICE_REGISTERS = 67;
 }
 
 enum ServerMode {
@@ -742,6 +764,7 @@ enum EventKind {
   EVENT_KIND_GRAPH_SWITCH = 18; // a group or a block of the graph switched (GraphSwitchEvent)
   EVENT_KIND_BREAKOUT = 19;  // something at a breakout: input from the host, a client, a failure (BreakoutEvent)
   EVENT_KIND_RTT = 20;       // bytes on an RTT channel of a board (RttEvent, CAPABILITY_RTT)
+  EVENT_KIND_SWITCHING = 21; // a switch network commanded, switched, broke a rule (SwitchingEvent, CAPABILITY_SWITCH_NETWORKS)
 }
 
 message EventBatch {
@@ -809,6 +832,11 @@ message Event {
     BreakoutEvent breakout = 24;
     // Bytes on an RTT channel of a board at a probe (CAPABILITY_RTT).
     RttEvent rtt = 25;
+    // Something in a switch network (CAPABILITY_SWITCH_NETWORKS): an
+    // element commanded, a contact closed or opened (a bounce marked), a
+    // group of nets that changed, a rule broken, a short, the control
+    // budget crossed, a fault set or cleared.
+    SwitchingEvent switching = 26;
   }
   // 13 is the simulation's record of a call between lifelines, which the
   // server keeps for ObserveSequence and does not serve as a body.
@@ -1090,6 +1118,11 @@ message Exchange {
   // (1 ms)." (CAPABILITY_BENCH_LOOSE).
   uint64 late_us = 40;
   string late_text = 41;
+  // The registers of a simulated chip this transfer read or wrote, in the
+  // order of its bytes, with the register pointer's auto-increment taken
+  // into account (CAPABILITY_DEVICE_REGISTERS). They share the exchange's
+  // sim_us and call_site.
+  repeated RegisterAccess register_accesses = 42;
 }
 
 enum Direction { DIRECTION_UNSPECIFIED = 0; DIRECTION_OUTBOUND = 1; DIRECTION_INBOUND = 2; }
@@ -1896,6 +1929,54 @@ service Inspector {
   // the stream as RttEvent (CAPABILITY_RTT; BD5).
   rpc ObserveRtt(Empty) returns (RttView);
   rpc WriteRtt(RttWrite) returns (Ack);
+
+  // ---- Circuits: analog front ends (CAPABILITY_CIRCUITS; stage C) ----
+  // An analog front end as looper.toml cuts it from the schematic: parts,
+  // nets, inputs, outputs and findings. Free: reading and showing.
+  rpc DescribeCircuit(CircuitChoice) returns (CircuitView);
+  // Its operating point for the given inputs and parameters, solved by the
+  // server without a run (PRO_FEATURE_CIRCUITS).
+  rpc SolveCircuit(CircuitSolveRequest) returns (CircuitSolution);
+  // Its operating point now, inner nets included, as the simulation drives
+  // it (PRO_FEATURE_CIRCUITS).
+  rpc ObserveCircuit(CircuitChoice) returns (CircuitSolution);
+
+  // ---- Switch networks (CAPABILITY_SWITCH_NETWORKS; stage D) ----
+  // The switch networks of looper.toml: elements, contacts, profiles,
+  // chains and findings; without a simulation without state.
+  rpc DescribeSwitching(Empty) returns (SwitchingView);
+  // The same with the state now: commanded, contacts, groups, budget.
+  rpc ObserveSwitching(Empty) returns (SwitchingView);
+  // Set or clear a fault of an element, a contact or a control stage; in
+  // the session only, never written to the project.
+  rpc SetSwitchingFault(SwitchingFault) returns (Ack);
+  // Whether two nets are connected now, and through what.
+  rpc QuerySwitchingPath(SwitchingPathRequest) returns (SwitchingPathView);
+
+  // ---- Scenarios and reports (CAPABILITY_SCENARIOS; stage E) ----
+  // The project's scenarios (scenarios/*.toml) with their findings.
+  rpc ListScenarios(Empty) returns (ScenarioList);
+  // Run a scenario headless in an instance of its own; the user's
+  // simulation is left alone. A file of the project or TOML text (an
+  // ad-hoc sweep).
+  rpc RunScenario(ScenarioRunRequest) returns (ScenarioRunStarted);
+  rpc StopScenarioRun(ScenarioRunChoice) returns (ScenarioRunView);
+  // Every run of this server, running or done, newest last.
+  rpc ObserveScenarioRuns(Empty) returns (ScenarioRunList);
+  // A finished run's report as HTML, JSON or JUnit XML.
+  rpc GetReport(ReportRequest) returns (ReportDocument);
+  // A scenario as text to copy: the scenario file or a pytest calling it.
+  rpc DescribeScenarioText(ScenarioTextRequest) returns (ScenarioText);
+
+  // ---- Registers of simulated chips (CAPABILITY_DEVICE_REGISTERS; stage F) ----
+  // DescribeRegisters and ReadRegisters above serve them too.
+  // Every access to the given registers in a window of simulated time,
+  // from the event log.
+  rpc ReadRegisterHistory(RegisterHistoryRequest) returns (RegisterHistory);
+  // Write a register of a simulated chip as a bus transfer would, with
+  // every effect on the chip; the firmware does not know of it. A fault
+  // injection, in a simulation only.
+  rpc WriteDeviceRegister(DeviceRegisterWrite) returns (Ack);
 
   // ---- Server ----
   // Trade a pairing code for a token. Only over TLS, on a server that
@@ -2821,6 +2902,10 @@ message ModelParameterView {
   // What it does, in the model's words, as a tooltip shows it; empty where
   // the model says nothing.
   string description = 6;
+  // A part's value of an analog front end, with its unit: "200 mΩ",
+  // "1 kΩ ±0.1 %" (CAPABILITY_CIRCUITS); empty for other models.
+  string value_text = 7;
+  string tolerance_text = 8;     // "±0.1 %"; empty without a tolerance
 }
 
 // One model a project offers, or one file that offers nothing usable.
@@ -7265,3 +7350,361 @@ message BreakoutEvent {
   // connected; 0 for the others.
   uint32 client = 12;
 }
+
+// ======== Circuit simulation (looper-gui/plans/circuit-simulation-architecture.md §9) ========
+// The circuit between a sensor and the ADC is an analog front end; a switch
+// network is generic, its parts are described by profiles in looper.toml.
+
+// ---- Circuits: analog front ends (CAPABILITY_CIRCUITS; stage C) ----
+
+// An analog front end by its name in looper.toml [[analog_front_ends]].
+message CircuitChoice { string name = 1; }
+
+message CircuitView {
+  string name = 1;
+  string source_text = 2;         // "Sheet /Thermo/ of board.kicad_sch · 14 parts"
+  repeated CircuitPart parts = 3;
+  repeated CircuitNet nets = 4;
+  repeated string inputs = 5;     // the model node's inputs, in port order
+  repeated string outputs = 6;    // the model node's outputs, in port order
+  repeated SchematicFinding findings = 7;
+  bool installable = 8;           // it can be a model of the signal graph
+  string solver_text = 9;         // "built-in linear DC solver · 9 unknowns"
+  string state_text = 10;         // "cannot solve: …"; empty when it can
+}
+
+// One part of an analog front end.
+message CircuitPart {
+  string reference = 1;           // "R20", "NT1", "U5"
+  string category = 2;            // "Resistor", "Net tie", "Op amp"
+  string value_text = 3;          // "200 mΩ", "1 kΩ ±0.1 %"
+  bool parameter = 4;             // its value is a parameter of the model
+  string input = 5;               // the model's input that sets its value; empty for none
+  // What the server says of it: "R20 is the common return: a parameter
+  // from looper.toml:42." or why it is left out.
+  string text = 6;
+}
+
+enum CircuitNetRole {
+  CIRCUIT_NET_ROLE_INNER = 0;
+  CIRCUIT_NET_ROLE_GROUND = 1;
+  CIRCUIT_NET_ROLE_SUPPLY = 2;
+  CIRCUIT_NET_ROLE_INPUT = 3;
+  CIRCUIT_NET_ROLE_OUTPUT = 4;
+}
+
+message CircuitNet {
+  string name = 1;                // "TC_IN"
+  CircuitNetRole role = 2;
+  string hover_text = 3;          // "TC_IN · output tc against ADC_REF · R10, R11, U5.3"
+}
+
+message CircuitSolveRequest {
+  string name = 1;
+  map<string, double> inputs = 2;      // by input name, in its unit
+  map<string, double> parameters = 3;  // by part reference, in its unit
+}
+
+message CircuitSolution {
+  repeated NetValue nets = 1;
+  repeated BranchValue branches = 2;
+  repeated NetValue outputs = 3;
+  uint64 sim_us = 4;              // ObserveCircuit: when; SolveCircuit: 0
+}
+
+// A net's voltage, or an output (a voltage, a difference to a reference
+// net, or a branch current).
+message NetValue {
+  string name = 1;
+  double value = 2;
+  string unit = 3;                // "V", "A"
+  string value_text = 4;          // "20.41 mV"
+}
+
+// The current through a part.
+message BranchValue {
+  string name = 1;                // the part's reference
+  double amps = 2;
+  string value_text = 3;          // "1.003 mA"
+}
+
+// ---- Switch networks (CAPABILITY_SWITCH_NETWORKS; stage D) ----
+
+message SwitchingView {
+  repeated SwitchNetworkView networks = 1;
+  // Without [[switch_networks]]: "Describe a switch network in looper.toml
+  // [[switch_networks]] to see it here."
+  string empty_text = 2;
+  uint64 sim_us = 3;              // when the state was read; 0 without a simulation
+}
+
+message SwitchNetworkView {
+  string name = 1;                       // "SW1"
+  string summary_text = 2;               // "8 × 12 · 96 elements · driven by U5–U16 ULN2803"
+  repeated string rows = 3;              // from grid; empty: no grid view
+  repeated string columns = 4;
+  repeated SwitchElementView elements = 5;
+  repeated NetGroup groups = 6;
+  repeated SwitchingFinding findings = 7;   // a rule, a timing rule, a short, the budget -- each with its sentence
+  string budget_text = 8;                // "7 on · 238 mA of 500 mA"
+  double budget_ma = 9;
+  double budget_limit_ma = 10;
+  repeated SwitchElementView not_mapped = 11;  // parts without a profile (NOT MAPPED)
+}
+
+message SwitchElementView {
+  string reference = 1;                  // "K3", "U9 ch 3"
+  string kind_text = 2;                  // from the profile: "Signal relay", "Analog multiplexer"
+  bool commanded = 3;
+  bool control_current = 4;              // its control draws current now
+  repeated ContactView contacts = 5;
+  SwitchingFaultKind fault = 6;
+  string fault_text = 7;                 // the profile's name of the fault: "Contact welded"
+  string chain_text = 8;                 // "PB2 → U4 GPA6 → U7 ch 7 → K3.7"
+  string described_in_text = 9;          // "looper.toml:42" | "catalogue"
+  string timing_text = 10;               // "operate 3 ms · release 3 ms · bounce 0.4 ms"
+  uint64 operations = 11;                // switching cycles so far
+}
+
+// A fault of a switch network. (The architecture names it FaultKind; that
+// name belongs to the board's fault analysis.)
+enum SwitchingFaultKind {
+  SWITCHING_FAULT_NONE = 0;
+  SWITCHING_FAULT_STUCK_CLOSED = 1;
+  SWITCHING_FAULT_STUCK_OPEN = 2;
+  SWITCHING_FAULT_CONTROL_DEAD = 3;
+  SWITCHING_FAULT_BOUNCING = 4;
+}
+
+enum ContactForm {
+  CONTACT_FORM_UNSPECIFIED = 0;
+  CONTACT_FORM_NO = 1;                   // normally open
+  CONTACT_FORM_NC = 2;                   // normally closed
+  CONTACT_FORM_CO = 3;                   // changeover: common, NO and NC
+}
+
+enum ContactState {
+  CONTACT_STATE_OPEN = 0;
+  CONTACT_STATE_CLOSED = 1;
+  CONTACT_STATE_MOVING = 2;              // between command and operate/release
+  CONTACT_STATE_BOUNCING = 3;
+}
+
+message ContactView {
+  uint32 contact = 1;                    // numbered from 1
+  ContactForm form = 2;
+  repeated string nets = 3;              // NO/NC: two; CO: common, NO, NC
+  ContactState state = 4;                // CO: closed means common to NO
+  uint64 since_us = 5;
+  string state_text = 6;                 // "closed since 1.204 s"
+}
+
+// Nets that are connected now, the full list of members.
+message NetGroup {
+  uint32 group_id = 1;                   // stable while the group stands
+  repeated string nets = 2;
+  string driver_text = 3;                // "driven by SRC_A (high)"; empty when nothing drives it
+  bool shorted = 4;                      // two drivers of different levels
+}
+
+enum SwitchingFindingKind {
+  SWITCHING_FINDING_UNSPECIFIED = 0;
+  SWITCHING_FINDING_RULE = 1;            // never_connected broken
+  SWITCHING_FINDING_TIMING_RULE = 2;     // break_before_make broken
+  SWITCHING_FINDING_SHORT = 3;
+  SWITCHING_FINDING_BUDGET = 4;
+  SWITCHING_FINDING_SCHEMATIC = 5;       // static: no control traced, no flyback diode, no net
+}
+
+message SwitchingFinding {
+  SwitchingFindingKind kind = 1;
+  string text = 2;                       // the server's sentence
+  uint64 at_us = 3;                      // when it happened; 0 for a static finding
+  string rule = 4;                       // the rule's text, for RULE and TIMING_RULE
+  repeated string elements = 5;
+  CodePlace definition_place = 6;        // where looper.toml describes it
+}
+
+message SwitchingFault {
+  string network = 1;
+  string element = 2;
+  uint32 contact = 3;                    // 0: every contact
+  string stage = 4;                      // instead of element: a control stage "U7 ch 5"
+  SwitchingFaultKind kind = 5;
+  bool set = 6;                          // false: clear it
+  optional uint64 at_us = 7;             // unset: now
+  bool until_restart = 8;                // false: until cleared
+}
+
+message SwitchingPathRequest { string network = 1; string from_net = 2; string to_net = 3; }
+
+message SwitchingPathView {
+  bool connected = 1;
+  string text = 2;                       // "IN3 → K12.1 → OUT7"; or why not
+  repeated string through = 3;           // the elements on the way
+}
+
+// Something in a switch network, at Event.sim_us.
+message SwitchingEvent {
+  string network = 1;
+  enum Kind {
+    KIND_UNSPECIFIED = 0;
+    COMMAND = 1;                         // an element commanded or released
+    CONTACT = 2;                         // a contact closed or opened
+    GROUP = 3;                           // a group of nets changed
+    RULE = 4;                            // never_connected broken
+    TIMING = 5;                          // break_before_make or a latching pulse too short
+    SHORT = 6;                           // two drivers of different levels in one group
+    BUDGET = 7;                          // the control budget crossed, either way
+    FAULT = 8;                           // a fault set or cleared
+  }
+  Kind kind = 2;
+  string element = 3;
+  uint32 contact = 4;
+  bool commanded = 5;                    // COMMAND
+  ContactState contact_state = 6;        // CONTACT
+  bool bounce = 7;                       // CONTACT: part of a bounce
+  NetGroup group = 8;                    // GROUP, SHORT
+  string rule = 9;                       // RULE, TIMING
+  double budget_ma = 10;                 // BUDGET
+  double budget_limit_ma = 11;
+  SwitchingFaultKind fault = 12;         // FAULT
+  bool fault_set = 13;
+  bool paused = 14;                      // pause_on_broken_rule held the run
+  string text = 15;                      // the server's sentence
+}
+
+// ---- Scenarios and reports (CAPABILITY_SCENARIOS; stage E) ----
+
+message ScenarioList {
+  repeated ScenarioEntry scenarios = 1;
+  string empty_text = 2;                 // "Put a scenario into scenarios/*.toml to run it here."
+}
+
+message ScenarioEntry {
+  string file = 1;                       // "scenarios/shared-return.toml"
+  string name = 2;
+  string description = 3;
+  repeated ScenarioFinding findings = 4;
+  bool runnable = 5;                     // no finding stops it
+}
+
+message ScenarioFinding {
+  uint32 line = 1;
+  string text = 2;
+}
+
+message ScenarioRunRequest {
+  oneof source {
+    string file = 1;
+    string toml_text = 2;                // ad-hoc, e.g. a sweep of the XY plot
+  }
+  bool write_report = 3;
+}
+
+message ScenarioRunStarted {
+  uint32 run_id = 1;
+  Ack ack = 2;                           // refused: why it cannot run
+}
+
+message ScenarioRunChoice { uint32 run_id = 1; }
+
+message ScenarioRunList { repeated ScenarioRunView runs = 1; }
+
+enum RunVerdict {
+  RUN_VERDICT_UNSPECIFIED = 0;           // still running
+  RUN_VERDICT_PASSED = 1;
+  RUN_VERDICT_FAILED = 2;
+  RUN_VERDICT_ERROR = 3;
+  RUN_VERDICT_STOPPED = 4;
+}
+
+message ScenarioRunView {
+  uint32 run_id = 1;
+  string name = 2;
+  string state_text = 3;                 // "point 4 of 9 · 1.2 s simulated"
+  bool done = 4;
+  RunVerdict verdict = 5;
+  repeated SweepPoint points = 6;        // as they come
+  repeated ExpectationOutcome outcomes = 7;
+  repeated string report_files = 8;
+}
+
+message SweepPoint {
+  uint32 index = 1;
+  repeated SweepCoordinate at = 2;       // one per axis
+  repeated MeasuredValue measures = 3;
+}
+
+message SweepCoordinate {
+  string target = 1;                     // "tc_front_end.NT1"
+  double value = 2;
+  string value_text = 3;                 // "200 mΩ"
+}
+
+message MeasuredValue {
+  string name = 1;                       // the [[measure]]'s name
+  double value = 2;
+  string value_text = 3;                 // "0.49 °C"
+}
+
+message ExpectationOutcome {
+  string text = 1;                       // "tc_error is 0.49 °C, between 0.40 and 0.60"
+  bool met = 2;
+  string value_text = 3;
+  uint32 line = 4;                       // the [[expect]]'s line in the file
+}
+
+enum ReportFormat {
+  REPORT_FORMAT_HTML = 0;
+  REPORT_FORMAT_JSON = 1;
+  REPORT_FORMAT_JUNIT = 2;
+}
+
+message ReportRequest { uint32 run_id = 1; ReportFormat format = 2; }
+
+message ReportDocument {
+  bytes content = 1;
+  string media_type = 2;                 // "text/html"
+  string file_name = 3;                  // "shared-return-3.html"
+}
+
+enum ScenarioTextKind {
+  SCENARIO_TEXT_FILE = 0;                // the scenario file
+  SCENARIO_TEXT_PYTEST = 1;              // a pytest running it through looper-py
+}
+
+message ScenarioTextRequest { string toml_text = 1; ScenarioTextKind kind = 2; }
+
+message ScenarioText { string text = 1; }
+
+// ---- Registers of simulated chips (CAPABILITY_DEVICE_REGISTERS; stage F) ----
+
+// One register a bus transfer read or wrote (Exchange.register_accesses).
+message RegisterAccess {
+  uint32 register_id = 1;                // as DescribeRegisters numbers it
+  uint64 value = 2;
+  bool write = 3;
+  string text = 4;                       // "OLATA ← 0x40"
+}
+
+message RegisterHistoryRequest {
+  repeated uint32 register_ids = 1;
+  uint64 from_us = 2;
+  uint64 to_us = 3;                      // 0: up to now
+}
+
+message RegisterHistory { repeated RegisterAccessAt accesses = 1; }
+
+message RegisterAccessAt {
+  uint64 sim_us = 1;
+  uint32 register_id = 2;
+  uint64 value = 3;
+  bool write = 4;
+  uint64 call_site = 5;                  // the firmware's call (CAPABILITY_CALL_SITES); 0 for a poke
+  uint64 event_seq = 6;                  // the Exchange it belongs to
+  string text = 7;                       // "OLATA ← 0x40"
+  bool poked = 8;                        // written by WriteDeviceRegister
+}
+
+message DeviceRegisterWrite { uint32 register_id = 1; uint64 value = 2; }
