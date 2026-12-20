@@ -302,6 +302,123 @@ What else a board carries:
 Where the server shows no board at all, both calls raise
 `SimulationRefusedError` with the server's sentence.
 
+## Switch networks
+
+`simulation.switching` reads and drives the switch networks that `looper.toml`
+describes: relays, analog switches and the drivers and expanders in front of
+them. `describe()` and `observe()` give the state, `network(name)` one network,
+`path(from_net, to_net)` which elements join two nets now, `set_fault(network,
+element, kind, *, contact=0, at_s=None, until_restart=False)` injects a fault
+(`STUCK_CLOSED`, `STUCK_OPEN`, `CONTROL_DEAD`, `BOUNCING`) and `clear_fault`
+takes it back, and `events(since)` yields the switching events and broken rules.
+A fault belongs to the session and is never written into a file. The checks are in the
+[reference of expectations](expectations.md); the
+recipe [A switch matrix](../recipes/switch-matrix.md) uses them. Switch networks are free.
+
+```{eval-rst}
+.. autoclass:: looper.Switching
+   :members:
+
+.. autoclass:: looper.SwitchingState
+
+.. autoclass:: looper.SwitchNetwork
+
+.. autoclass:: looper.SwitchElement
+
+.. autoclass:: looper.Contact
+
+.. autoclass:: looper.NetGroup
+
+.. autoclass:: looper.SwitchingPath
+
+.. autoclass:: looper.SwitchingFinding
+
+.. autoclass:: looper.SwitchingMark
+
+.. autoclass:: looper.SwitchingFaultKind
+   :members:
+```
+
+## Scenarios
+
+A scenario is a file `scenarios/<name>.toml` of the project that says how a
+simulation starts, what is measured and swept, and what is expected;
+looper-srv runs it headless in an instance of the build of its own and writes a
+report. `looper.scenario.run(file, ...)` runs one without a simulation of the
+test's own; `simulation.scenario.run(file)` runs one beside a simulation, which
+stays where it is. `simulation.scenario.list()` lists the files, and
+`simulation.scenario.text(toml_text, as_pytest=True)` writes a scenario as a test. Both runs
+return a `ScenarioResult`. A run that takes longer than `timeout_s` raises
+`ScenarioTimeoutError`; a scenario that cannot run raises `SimulationRefusedError` with its
+first finding and its line. Scenarios are free.
+
+```python
+import looper
+
+
+def test_chopping_holds_the_error() -> None:
+    result = looper.scenario.run("scenarios/tc-compensation.toml")
+    assert result.passed, result.failures_text
+    junit = result.report(looper.ReportFormat.JUNIT).content
+```
+
+```{eval-rst}
+.. autofunction:: looper.scenario.run
+
+.. autoclass:: looper.Scenarios
+   :members:
+
+.. autoclass:: looper.ScenarioResult
+   :members:
+
+.. autoclass:: looper.ScenarioRun
+
+.. autoclass:: looper.ScenarioOutcome
+
+.. autoclass:: looper.ScenarioEntry
+
+.. autoclass:: looper.ScenarioFinding
+
+.. autoclass:: looper.SweepPoint
+
+.. autoclass:: looper.ReportFormat
+   :members:
+
+.. autoclass:: looper.ReportDocument
+
+.. autoclass:: looper.ScenarioTimeoutError
+```
+
+## Registers of simulated chips
+
+`simulation.registers()` reads the registers of the chips on a simulation's
+buses (an I/O expander, an ADC), where the chip has a register description (an
+SVD file). The microcontroller's own registers are not simulated; the server's
+`not_simulated_text` says so. `read(path)` reads a register without side effects, `history(path,
+since_s=, until_s=, writes_only=, most=)` lists who read and wrote it with the line of the firmware
+and what a write caused, and `poke(path, value)` writes it as a bus transfer would, as
+fault injection: the firmware is not told. A poke is undone by leaving its `with` block, by `undo()`
+or by a restart. A path is `CHIP.REGISTER`, for example `MCP23008.OLAT`. This is free; on a board,
+`registers()` stays read only and Pro.
+
+```python
+registers = simulation.registers()
+with registers.poke("MCP23008.OLAT", 0x00):
+    simulation.advance(0.01)
+last_write = registers.history("MCP23008.OLAT", writes_only=True).accesses[0]
+```
+
+```{eval-rst}
+.. autoclass:: looper.RegisterPoke
+   :members:
+
+.. autoclass:: looper.RegisterHistory
+
+.. autoclass:: looper.RegisterAccess
+
+.. autoclass:: looper.CausedStep
+```
+
 ## The schematic checks (Pro)
 
 `simulation.schematic_findings()` asks looper-srv to check the board's KiCad
@@ -543,8 +660,9 @@ like the bench itself.
 `looper.attach_board` starts `looper-srv hardware` for a board at a debug probe
 and returns a `Simulation` of it. Its watches are read and written through the
 probe -- RAM only -- and three calls say more about the chip: `target()`,
-`registers()` and `rtt()`, listed with `Simulation` above. They are part of looper Pro; on a simulation they
-raise `SimulationRefusedError`. The recipe
+`registers()` and `rtt()`, listed with `Simulation` above. They are part of looper Pro, except that `registers()` also answers in a
+simulation, for its simulated chips (see [Registers of simulated chips](#registers-of-simulated-chips)); `target()` and `rtt()` raise
+`SimulationRefusedError` there. The recipe
 [Testing firmware on a board](../recipes/board.md) walks through them.
 `RttChannelInfo` carries the server's own texts: `text`, `short_text` (the name
 without the byte count) and `no_down_text` (why nothing can be written, empty if
