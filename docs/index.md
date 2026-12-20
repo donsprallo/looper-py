@@ -97,6 +97,14 @@ Check that nothing on a bus is refused and that enough traffic crossed it,
 and put messages on it to provoke the firmware.
 :::
 
+:::{grid-item-card} Does a relay matrix route, keep its rules and find a welded relay?
+:link: recipes/switch-matrix
+:link-type: doc
+
+Weld a relay in the simulation, then check paths, break before make and the
+control budget of a switch network.
+:::
+
 :::{grid-item-card} Does it hold across a range of inputs?
 :link: recipes/sweeps
 :link-type: doc
@@ -192,6 +200,7 @@ recipes/reset
 recipes/update
 recipes/board
 recipes/bus
+recipes/switch-matrix
 recipes/sweeps
 recipes/property-tests
 ```
