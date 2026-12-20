@@ -29,6 +29,7 @@ from looper.application.interrupt_port import InterruptInspector
 from looper.application.life_port import LifeInspector
 from looper.application.pwm_port import PwmInspector
 from looper.application.restart_port import RestartInspector
+from looper.application.scenario_port import ScenarioInspector
 from looper.application.target_view_port import TargetViewInspector
 from looper.domain.model import (
     Bus,
@@ -89,7 +90,8 @@ class Inspector(
     CallSiteInspector,
     # board debugging: looper-srv#17
     BoardDebugInspector,
-    # circuit simulation: stage F
+    # circuit simulation: stages E and F
+    ScenarioInspector,
     ChipRegisterInspector,
     ABC,
 ):

@@ -24,6 +24,7 @@ from __future__ import annotations
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _distribution_version
 
+from looper import scenario
 from looper.application.bench import Bench
 from looper.application.bootloader import Otp, sweep_power_cuts
 from looper.application.expectations import Expectations
@@ -35,6 +36,7 @@ from looper.application.ports import (
 )
 from looper.application.registers import RegisterPoke, Registers
 from looper.application.rtt import RttChannel
+from looper.application.scenarios import Scenarios, ScenarioTimeoutError
 from looper.application.simulation import Simulation
 from looper.application.triggers import Triggers
 from looper.domain.model import (
@@ -228,6 +230,19 @@ from looper.domain.model.registers import (
     RegisterValue,
 )
 from looper.domain.model.rtt import RttBlock, RttBytes, RttChannelInfo
+from looper.domain.model.scenario_result import ScenarioResult
+from looper.domain.model.scenario_runs import (
+    MeasuredValue,
+    ReportDocument,
+    ReportFormat,
+    RunVerdict,
+    ScenarioEntry,
+    ScenarioFinding,
+    ScenarioOutcome,
+    ScenarioRun,
+    SweepCoordinate,
+    SweepPoint,
+)
 from looper.domain.model.schematic import SchematicFinding, SchematicFindings
 from looper.domain.model.servers import AnnouncedServer
 from looper.domain.model.target import BoardFault, FaultBit, Target
@@ -420,6 +435,21 @@ __all__ = [
     "RegisterAccess",
     "CausedStep",
     "RegisterPoke",
+    # circuit simulation: stage E
+    "scenario",
+    "Scenarios",
+    "ScenarioTimeoutError",
+    "ScenarioResult",
+    "ScenarioRun",
+    "ScenarioOutcome",
+    "ScenarioEntry",
+    "ScenarioFinding",
+    "RunVerdict",
+    "ReportFormat",
+    "ReportDocument",
+    "SweepPoint",
+    "SweepCoordinate",
+    "MeasuredValue",
     "RttChannel",
     "RttBlock",
     "RttBytes",

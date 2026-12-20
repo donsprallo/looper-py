@@ -50,6 +50,7 @@ from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.rtt import RttBytes
 from pwm_doubles import ScriptedPwms
 from restart_doubles import ScriptedRestarts
+from scenario_doubles import ScriptedScenarios
 from target_view_doubles import ScriptedTargetViews
 
 #: How many events one page of the stream holds, so that paging is exercised.
@@ -68,6 +69,7 @@ class ScriptedInspector(
     ScriptedTargetViews,
     ScriptedCallSites,
     ScriptedBoardDebug,
+    ScriptedScenarios,
     ScriptedChipRegisters,
     Inspector,
 ):
@@ -85,6 +87,7 @@ class ScriptedInspector(
         ScriptedTargetViews.__init__(self)
         ScriptedCallSites.__init__(self)
         ScriptedBoardDebug.__init__(self)
+        ScriptedScenarios.__init__(self)
         ScriptedChipRegisters.__init__(self)
         self.description = Description(
             contract_version=3, firmware_name="blinky", capabilities=("pwm", "pin_measure")
