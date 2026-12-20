@@ -687,6 +687,13 @@ message RunState {
   // empty when neither is.
   string pace_note_text = 30;
   string pace_hover_text = 31;
+  // While a graph with models is being applied and its models start (the
+  // model library's first start takes seconds), in the server's words: the
+  // firmware's inputs stand where nothing drives them until then, so a
+  // client says why its readings are not yet the models' (acceptance F11).
+  // Empty once the graph is applied or refused; a refusal then fills
+  // models_problem_text.
+  string models_starting_text = 32;
 }
 
 // The watchdog of the running life, as the runtime last noted it. Every
