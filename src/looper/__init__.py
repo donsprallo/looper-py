@@ -33,7 +33,7 @@ from looper.application.ports import (
     SimulationRefusedError,
     SimulationUnreachableError,
 )
-from looper.application.registers import Registers
+from looper.application.registers import RegisterPoke, Registers
 from looper.application.rtt import RttChannel
 from looper.application.simulation import Simulation
 from looper.application.triggers import Triggers
@@ -218,6 +218,7 @@ from looper.domain.model.content_conditions import (
 )
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
+from looper.domain.model.register_history import CausedStep, RegisterAccess, RegisterHistory
 from looper.domain.model.registers import (
     FieldValue,
     Peripheral,
@@ -414,6 +415,11 @@ __all__ = [
     "RegisterField",
     "RegisterValue",
     "FieldValue",
+    # circuit simulation: stage F
+    "RegisterHistory",
+    "RegisterAccess",
+    "CausedStep",
+    "RegisterPoke",
     "RttChannel",
     "RttBlock",
     "RttBytes",

@@ -1,5 +1,8 @@
 """Debugging a board at a probe from a test (board debugging, looper-srv#17).
 
+`registers` also answers in a simulation, for its simulated chips (circuit
+simulation, stage F).
+
 A mixin of `Simulation`, so that both files stay readable. A `Simulation`
 from `looper.attach_board` is a board rather than a simulation: its
 watches are read and written through the probe, and these say what its core
@@ -35,14 +38,20 @@ class BoardDebugging:
         return self._inspector.read_target()
 
     def registers(self) -> Registers:
-        """The chip's peripheral registers from its SVD file, to be read by name.
+        """The registers from SVD files, to be read by name: a board's, or a simulation's chips'.
 
-        ``board.registers().read("GPIOA.IDR").field("IDR5").value`` is the
-        level at PA5. Without ``[target] svd`` the map is empty and
+        On a board, ``board.registers().read("GPIOA.IDR").field("IDR5").value``
+        is the level at PA5. Without ``[target] svd`` the map is empty and
         `unavailable_text` says how to name one; a read then raises with it.
 
+        In a simulation every chip with a register file is a peripheral
+        (``MCP23008``, ``U3 MCP23017``): ``sim.registers().read("MCP23008.OLAT")``
+        peeks at its latch, ``history`` says who accessed a register and from
+        which line, and ``poke`` writes one as an injected fault.
+
         Raises:
-            SimulationRefusedError: If this is a simulation, not a board.
+            SimulationRefusedError: If there is neither a board nor a
+                simulation with chips (a project's code alone).
             ProFeatureLockedError: If the licence does not unlock hardware.
         """
         return Registers(self._inspector, self._inspector.describe_registers())
