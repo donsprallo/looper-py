@@ -182,12 +182,12 @@ Without the instrument it fails with `saw the build is not woven for profiling`.
 
 | Expectation | Met when | Outcome when met |
 | --- | --- | --- |
-| `path(a, b).connected(within_seconds=None)` | the two nets were joined by closed contacts (within that time) | `saw connected at 12.0 ms` |
+| `path(a, b).connected(within_seconds=None)` | the two nets were joined by closed contacts (within that time of the window's start) | `saw connected at 12 ms`; with a limit `saw connected after 2 ms (at 12 ms)` |
 | `path(a, b).never_connected()` | the two nets were never joined | `saw never connected` |
 | `break_before_make(nets, min_gap_seconds, network="*")` | each net matching `nets` (such as `OUT*`) was alone for at least the gap between two partners | `saw none broken` |
 | `switching(network="*").no_rule_broken()` | no rule of the network was broken | `saw none broken` |
 | `switching(network="*").within_budget()` | the control current stayed within `budget_ma` | `saw none broken` |
-| `switching(network="*").break_before_make(nets, min_gap_seconds)` | the same as `check.break_before_make` | `saw none broken` |
+| `switching(network="*").break_before_make(nets, min_gap_seconds)` | the same as `check.break_before_make`, for one network; the form "Copy check as test code" writes | `saw none broken` |
 
 These judge the networks of `looper.toml` (`[[switch_networks]]`) and are free.
 `check.reads_switching()` has the window read the networks at its start and their

@@ -59,8 +59,11 @@ class PathConnected(Check):
         at_us = record.connected_at(*self._nets)
         if at_us is None:
             return Outcome(subject, expected, "never connected", met=False)
-        late = self._within_us is not None and at_us - record.start_us > self._within_us
-        return Outcome(subject, expected, f"connected at {time_text(at_us)}", met=not late)
+        if self._within_us is None:
+            return Outcome(subject, expected, f"connected at {time_text(at_us)}", met=True)
+        after_us = max(at_us - record.start_us, 0)
+        seen = f"connected after {time_text(after_us)} (at {time_text(at_us)})"
+        return Outcome(subject, expected, seen, met=after_us <= self._within_us)
 
 
 class PathNeverConnected(Check):
