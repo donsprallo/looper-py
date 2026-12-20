@@ -43,6 +43,11 @@ from looper.application.subjects import (
     ResetExpectation,
     StackExpectation,
 )
+from looper.application.switching_subjects import (
+    PathExpectation,
+    SwitchingExpectation,
+    SwitchingWindow,
+)
 from looper.domain.checks import Check, FirmwareIsAlive
 from looper.domain.model import (
     ClockMode,
@@ -83,6 +88,7 @@ class Expectations:
         self._recorded_sources: list[str] = []
         self._pulses = PulseWindow(inspector)
         self._call_sites = CallSiteWindow(inspector)
+        self._switching = SwitchingWindow(inspector)
 
     def add(self, check: Check) -> Expectations:
         """Take one more expectation, and allow another to be chained."""
@@ -200,6 +206,24 @@ class Expectations:
         """Have the window measure the delay from one pin's edges to another's at its end."""
         self._pulses.wants_delay(delay)
 
+    def path(self, one: str, other: str) -> PathExpectation:
+        """Expect something of the path between two nets of the switch networks."""
+        return PathExpectation(self, one, other)
+
+    def switching(self, network: str = "*") -> SwitchingExpectation:
+        """Expect something of a switch network's rules and budget; ``*`` for every one."""
+        return SwitchingExpectation(self, network)
+
+    def break_before_make(
+        self, nets: str, min_gap_seconds: float, network: str = "*"
+    ) -> Expectations:
+        """Expect each net matching `nets` (``OUT*``) alone at least the gap between partners."""
+        return self.switching(network).break_before_make(nets, min_gap_seconds)
+
+    def reads_switching(self) -> None:
+        """Have the window read the switch networks at its start and their events."""
+        self._switching.want()
+
     def firmware_is_alive(self) -> Expectations:
         """Expect the firmware to still be reaching the adapter at all."""
         return self.add(FirmwareIsAlive())
@@ -241,7 +265,9 @@ class Expectations:
             self._inspector.set_event_recording(EventRecording(interrupts=wanted, at_least=True))
         self._inspector.clear_recordings(before.epoch)
         self._inspector.clear_measurements()
-        return self._inspector.run_state()
+        started = self._inspector.run_state()
+        self._switching.begin(started.now_us)
+        return started
 
     def _let_time_pass(self, clock_mode: ClockMode, seconds: float) -> None:
         """Run a halted clock for the span, or wait for one that runs by itself."""
@@ -278,6 +304,7 @@ class Expectations:
             footprint=self._inspector.read_footprint() if self._reads_footprint else None,
             **self._pulses.observed(start.now_us, end.now_us, events.pwm_changes),
             **self._call_sites.observed(events.pin_changes),
+            **self._switching.observed(events.switching_marks),
             **self._judged(),
         )
 

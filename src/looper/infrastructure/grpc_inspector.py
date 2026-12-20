@@ -69,6 +69,7 @@ from looper.infrastructure.grpc_interrupts import GrpcInterruptCalls
 from looper.infrastructure.grpc_pwm import GrpcPwmCalls
 from looper.infrastructure.grpc_restart import GrpcRestartCalls
 from looper.infrastructure.grpc_scenario_runs import GrpcScenarioRunCalls
+from looper.infrastructure.grpc_switching import GrpcSwitchingCalls
 from looper.infrastructure.grpc_target_views import GrpcTargetViewCalls
 
 #: How long reaching a server may take before it counts as absent.
@@ -102,6 +103,7 @@ EVENT_KINDS = [
     contract.EVENT_KIND_PWM,
     contract.EVENT_KIND_GRAPH_SWITCH,
     contract.EVENT_KIND_RTT,
+    contract.EVENT_KIND_SWITCHING,
 ]
 
 
@@ -120,7 +122,8 @@ class GrpcInspector(
     GrpcCallSiteCalls,
     # board debugging: looper-srv#17
     GrpcBoardDebugCalls,
-    # circuit simulation: stages E and F
+    # circuit simulation: stages D, E and F
+    GrpcSwitchingCalls,
     GrpcScenarioRunCalls,
     GrpcChipRegisterCalls,
     Inspector,

@@ -21,6 +21,7 @@ from looper.domain.model.call_sites import PinChange
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.interrupt_facts import InterruptMark
 from looper.domain.model.pwm import PwmChange
+from looper.domain.model.switching_marks import SwitchingMark
 
 #: How long to wait between two asks while the log is behind the clock.
 POLL_SECONDS = 0.02
@@ -42,6 +43,7 @@ class WindowEvents:
     interrupt_marks: tuple[InterruptMark, ...] = ()
     pwm_changes: tuple[PwmChange, ...] = ()
     pin_changes: tuple[PinChange, ...] = ()
+    switching_marks: tuple[SwitchingMark, ...] = ()
 
 
 class WindowReader:
@@ -59,6 +61,7 @@ class WindowReader:
         self._interrupt_marks: list[InterruptMark] = []
         self._pwm_changes: list[PwmChange] = []
         self._pin_changes: list[PinChange] = []
+        self._switching_marks: list[SwitchingMark] = []
         self._lost = EventLoss()
 
     def read(self) -> WindowEvents:
@@ -84,6 +87,7 @@ class WindowReader:
             tuple(self._interrupt_marks),
             tuple(self._pwm_changes),
             tuple(self._pin_changes),
+            tuple(self._switching_marks),
         )
 
     @staticmethod
@@ -119,6 +123,9 @@ class WindowReader:
         )
         self._pwm_changes.extend(one for one in page.pwm_changes if one.sim_us <= self._end_us)
         self._pin_changes.extend(one for one in page.pin_changes if one.sim_us <= self._end_us)
+        self._switching_marks.extend(
+            one for one in page.switching_marks if one.sim_us <= self._end_us
+        )
 
     def _has_events_beyond_the_window(self, page: EventPage) -> bool:
         """Whether the stream has gone past the window, so nothing more belongs to it."""

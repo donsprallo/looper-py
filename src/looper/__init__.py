@@ -38,6 +38,7 @@ from looper.application.registers import RegisterPoke, Registers
 from looper.application.rtt import RttChannel
 from looper.application.scenarios import Scenarios, ScenarioTimeoutError
 from looper.application.simulation import Simulation
+from looper.application.switching import Switching
 from looper.application.triggers import Triggers
 from looper.domain.model import (
     ActiveTimeModel,
@@ -245,6 +246,19 @@ from looper.domain.model.scenario_runs import (
 )
 from looper.domain.model.schematic import SchematicFinding, SchematicFindings
 from looper.domain.model.servers import AnnouncedServer
+from looper.domain.model.switching import (
+    Contact,
+    ContactForm,
+    ContactState,
+    NetGroup,
+    SwitchElement,
+    SwitchingFaultKind,
+    SwitchingFinding,
+    SwitchingPath,
+    SwitchingState,
+    SwitchNetwork,
+)
+from looper.domain.model.switching_marks import SwitchingMark, SwitchingMarkKind
 from looper.domain.model.target import BoardFault, FaultBit, Target
 from looper.infrastructure.bench_run import BenchProLockedError
 from looper.infrastructure.looper_cli import LooperCliError, ServerStartError
@@ -450,6 +464,20 @@ __all__ = [
     "SweepPoint",
     "SweepCoordinate",
     "MeasuredValue",
+    # circuit simulation: stage D
+    "Switching",
+    "SwitchingState",
+    "SwitchNetwork",
+    "SwitchElement",
+    "Contact",
+    "ContactForm",
+    "ContactState",
+    "NetGroup",
+    "SwitchingFinding",
+    "SwitchingPath",
+    "SwitchingFaultKind",
+    "SwitchingMark",
+    "SwitchingMarkKind",
     "RttChannel",
     "RttBlock",
     "RttBytes",
