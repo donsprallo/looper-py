@@ -23,6 +23,7 @@ from looper.application.boot_port import BootInspector
 from looper.application.breakout_port import BreakoutInspector
 from looper.application.call_site_port import CallSiteInspector
 from looper.application.chain_port import ChainInspector
+from looper.application.chip_register_port import ChipRegisterInspector
 from looper.application.graph_port import GraphInspector
 from looper.application.interrupt_port import InterruptInspector
 from looper.application.life_port import LifeInspector
@@ -88,6 +89,8 @@ class Inspector(
     CallSiteInspector,
     # board debugging: looper-srv#17
     BoardDebugInspector,
+    # circuit simulation: stage F
+    ChipRegisterInspector,
     ABC,
 ):
     """Everything this library asks of a running simulation."""

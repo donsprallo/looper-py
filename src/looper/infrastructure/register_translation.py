@@ -1,4 +1,4 @@
-"""A board's register map and register values, turned into the values of the domain (BD4)."""
+"""Register maps and values, a board's or a simulation's chips', as the domain's (BD4, F)."""
 
 from __future__ import annotations
 
@@ -19,6 +19,7 @@ def register_map_of(message: contract.RegisterMap) -> RegisterMap:
         source_text=message.source_text,
         peripherals=tuple(_peripheral_of(one) for one in message.peripherals),
         unavailable_text=message.unavailable_text,
+        not_simulated_text=message.not_simulated_text,
     )
 
 
@@ -29,6 +30,8 @@ def _peripheral_of(message: contract.PeripheralView) -> Peripheral:
         base_address=message.base_address,
         description=message.description,
         registers=tuple(_register_of(one) for one in message.registers),
+        place_text=message.place_text,
+        unavailable_text=message.unavailable_text,
     )
 
 
@@ -57,10 +60,15 @@ def register_values_of(message: contract.RegisterValues) -> tuple[RegisterValue,
             register_id=one.register_id,
             raw=one.raw,
             display_value=one.display_value,
-            fields=tuple(FieldValue(each.name, each.value, each.value_text) for each in one.fields),
+            fields=tuple(
+                FieldValue(each.name, each.value, each.value_text, each.chain_text)
+                for each in one.fields
+            ),
             read=one.read,
             problem_text=one.problem_text,
             note=message.note,
+            poked=one.poked,
+            poke_text=one.poke_text,
         )
         for one in message.values
     )

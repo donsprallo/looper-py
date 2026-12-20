@@ -14,6 +14,7 @@ from board_doubles import ScriptedBoard
 from breakout_doubles import ScriptedBreakouts
 from call_site_doubles import ScriptedCallSites
 from chain_doubles import ScriptedChains
+from chip_register_doubles import ScriptedChipRegisters
 from interrupt_doubles import ScriptedInterrupts
 from life_doubles import ScriptedLives
 from looper.application.ports import Inspector, SimulationRefusedError
@@ -67,6 +68,7 @@ class ScriptedInspector(
     ScriptedTargetViews,
     ScriptedCallSites,
     ScriptedBoardDebug,
+    ScriptedChipRegisters,
     Inspector,
 ):
     """Answers from fixed state and writes down every request."""
@@ -83,6 +85,7 @@ class ScriptedInspector(
         ScriptedTargetViews.__init__(self)
         ScriptedCallSites.__init__(self)
         ScriptedBoardDebug.__init__(self)
+        ScriptedChipRegisters.__init__(self)
         self.description = Description(
             contract_version=3, firmware_name="blinky", capabilities=("pwm", "pin_measure")
         )
