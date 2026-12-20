@@ -6,6 +6,7 @@ import pytest
 
 from looper import (
     MeasuredValue,
+    ReportDocument,
     ReportFormat,
     RunVerdict,
     ScenarioOutcome,
@@ -30,6 +31,17 @@ def test_a_missed_expectation_sent_as_text_has_no_line() -> None:
 
     assert ScenarioResult(run).failures_text.splitlines()[1] == "  never negative"
     assert ScenarioResult(run).failures == (missed,)
+
+
+def test_a_report_is_found_by_its_layout_or_the_layout_s_name() -> None:
+    junit = ReportDocument(ReportFormat.JUNIT, b"<junit>", "application/xml", "x.xml")
+    result = ScenarioResult(ScenarioRun(1), reports=(junit,))
+
+    assert result.report("junit") is junit
+    assert result.report(" JUnit ") is junit
+    assert result.report(ReportFormat.JUNIT) is junit
+    with pytest.raises(ValueError, match="'pdf' is no report layout"):
+        result.report("pdf")
 
 
 def test_a_report_the_server_did_not_give_is_a_key_error() -> None:

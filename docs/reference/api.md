@@ -362,6 +362,9 @@ def test_chopping_holds_the_error() -> None:
     junit = result.report(looper.ReportFormat.JUNIT).content
 ```
 
+`result.report(...)` takes a `ReportFormat` or its name (`"html"`, `"json"`, `"junit"`) and
+returns a `ReportDocument`; its `content` holds the report's bytes.
+
 ```{eval-rst}
 .. autofunction:: looper.scenario.run
 
