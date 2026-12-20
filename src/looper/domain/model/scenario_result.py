@@ -80,16 +80,32 @@ class ScenarioResult:
         lines.extend(_failure_line(outcome) for outcome in self.failures)
         return "\n".join(lines)
 
-    def report(self, format: ReportFormat = ReportFormat.HTML) -> ReportDocument:  # noqa: A002
-        """The report in one layout: ``result.report(ReportFormat.JUNIT).content``.
+    def report(self, format: ReportFormat | str = ReportFormat.HTML) -> ReportDocument:  # noqa: A002
+        """The report in one layout: ``result.report("junit").content``.
+
+        The layout is a `ReportFormat` or its name, ``"html"``, ``"json"`` or
+        ``"junit"`` in any case. The document's ``content`` is the text.
 
         Raises:
+            ValueError: If `format` names no layout.
             KeyError: If the server gave no report in that layout.
         """
-        found = next((one for one in self.reports if one.format is format), None)
+        layout = _layout(format)
+        found = next((one for one in self.reports if one.format is layout), None)
         if found is None:
-            raise KeyError(f"the run has no {format.value} report")
+            raise KeyError(f"the run has no {layout.value} report")
         return found
+
+
+def _layout(format: ReportFormat | str) -> ReportFormat:  # noqa: A002 - the parameter's name
+    """The layout a `ReportFormat` or its name stands for."""
+    if isinstance(format, ReportFormat):
+        return format
+    try:
+        return ReportFormat(format.strip().lower())
+    except ValueError:
+        names = ", ".join(one.value for one in ReportFormat)
+        raise ValueError(f"{format!r} is no report layout: use one of {names}") from None
 
 
 def _failure_line(outcome: ScenarioOutcome) -> str:
