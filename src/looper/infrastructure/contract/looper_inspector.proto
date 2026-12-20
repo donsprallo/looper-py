@@ -2054,14 +2054,25 @@ message RegisterMap {
   // Why there is none, with what to do: "Name the chip's SVD file in
   // [target] svd; it comes with the chip's CMSIS pack."
   string unavailable_text = 3;
+  // In a simulation, beside the simulated chips: why the MCU's own
+  // peripherals have no registers here, the empty state of their group
+  // ("Not simulated: the firmware runs natively against its HAL, ...").
+  // Empty on a board (CAPABILITY_DEVICE_REGISTERS).
+  string not_simulated_text = 4;
 }
 
 message PeripheralView {
-  string name = 1;               // "GPIOA"
-  string group_name = 2;         // "GPIO"
-  uint64 base_address = 3;
+  string name = 1;               // "GPIOA"; a simulated chip: "U3 MCP23017"
+  string group_name = 2;         // "GPIO"; a simulated chip: "MCP23x17"
+  uint64 base_address = 3;       // a simulated chip: its bus address (I2C 0x20), 0 on SPI
   string description = 4;
   repeated RegisterView registers = 5;
+  // A simulated chip: where it answers, "I2C1 0x20", "SPI1 CS 2".
+  string place_text = 6;
+  // A simulated chip without a register description: why it has no
+  // registers, with what to do. Its registers list is empty; a client
+  // shows the row muted.
+  string unavailable_text = 7;
 }
 
 message RegisterView {
@@ -2108,12 +2119,22 @@ message RegisterValue {
   repeated FieldValue fields = 4;
   bool read = 5;                 // false: not read (side effect, write-only)
   string problem_text = 6;       // "the peripheral's clock is off: RCC.AHBENR.GPIOAEN is 0"
+  // A simulated chip's register written by WriteDeviceRegister and not
+  // undone: the firmware does not know of it. poke_text says so: "Written
+  // by you at 12.300 s – the firmware does not know (its own copy stays
+  // 0x00)" (CAPABILITY_DEVICE_REGISTERS).
+  bool poked = 7;
+  string poke_text = 8;
 }
 
 message FieldValue {
   string name = 1;
   uint64 value = 2;
   string value_text = 3;         // "1 · output", "0x3"
+  // A simulated port expander's output field: what it drives now, as far
+  // as the server follows it: "pin GPA6 high → U7 ULN2803 ch 7 → K3.7
+  // control on". Empty where the field drives nothing.
+  string chain_text = 4;
 }
 
 // ---- RTT on a board (plans/board-debugging.md, BD5) ----
@@ -7700,12 +7721,19 @@ message RegisterAccess {
 }
 
 message RegisterHistoryRequest {
-  repeated uint32 register_ids = 1;
+  repeated uint32 register_ids = 1;      // none: every register of every simulated chip
   uint64 from_us = 2;
   uint64 to_us = 3;                      // 0: up to now
+  bool writes_only = 4;
+  uint32 most = 5;                       // the newest this many; 0: the server's default (500)
 }
 
-message RegisterHistory { repeated RegisterAccessAt accesses = 1; }
+message RegisterHistory {
+  repeated RegisterAccessAt accesses = 1;   // newest first
+  uint32 total = 2;                      // how many the window holds, beyond `most`
+  string summary_text = 3;               // "newest first · U3 · 96 of 214"
+  string empty_text = 4;                 // why there is none: "No access to OLATA since 0.000 s."
+}
 
 message RegisterAccessAt {
   uint64 sim_us = 1;
@@ -7716,6 +7744,27 @@ message RegisterAccessAt {
   uint64 event_seq = 6;                  // the Exchange it belongs to
   string text = 7;                       // "OLATA ← 0x40"
   bool poked = 8;                        // written by WriteDeviceRegister
+  // The fields the access changed, against the register's value before:
+  // "GP6 0 → 1"; empty for a read or a write that changed nothing.
+  string change_text = 9;
+  // The bus transfer it was part of: "I2C1 0x20 W 0A 40"; a poke: "poke by
+  // you (fault injection)".
+  string transfer_text = 10;
+  // What this write caused, step by step, each with its time: the pins of
+  // the chip that changed with it and, through a switch network, the
+  // elements they control. Empty for a read.
+  repeated CausedStep caused = 11;
 }
 
-message DeviceRegisterWrite { uint32 register_id = 1; uint64 value = 2; }
+// One step of what a register write caused (RegisterAccessAt.caused).
+message CausedStep {
+  uint64 sim_us = 1;
+  string text = 2;                       // "pin GPA6 high", "U7 ULN2803 ch 7 on", "K3.7 closed"
+  optional uint32 pin_id = 3;            // a pin to show in Digital
+  string network = 4;                    // with element: a switch element to show in Switches
+  string element = 5;
+}
+
+// undo: restore the value the register had before the first poke of this
+// session and drop the mark; value is ignored.
+message DeviceRegisterWrite { uint32 register_id = 1; uint64 value = 2; bool undo = 3; }

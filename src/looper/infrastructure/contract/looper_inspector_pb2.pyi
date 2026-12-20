@@ -2617,28 +2617,34 @@ class FaultRegisters(_message.Message):
     def __init__(self, cfsr: _Optional[int] = ..., hfsr: _Optional[int] = ..., dfsr: _Optional[int] = ..., mmfar: _Optional[int] = ..., bfar: _Optional[int] = ..., afsr: _Optional[int] = ..., exc_return: _Optional[int] = ..., stacked: _Optional[_Iterable[int]] = ...) -> None: ...
 
 class RegisterMap(_message.Message):
-    __slots__ = ("source_text", "peripherals", "unavailable_text")
+    __slots__ = ("source_text", "peripherals", "unavailable_text", "not_simulated_text")
     SOURCE_TEXT_FIELD_NUMBER: _ClassVar[int]
     PERIPHERALS_FIELD_NUMBER: _ClassVar[int]
     UNAVAILABLE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    NOT_SIMULATED_TEXT_FIELD_NUMBER: _ClassVar[int]
     source_text: str
     peripherals: _containers.RepeatedCompositeFieldContainer[PeripheralView]
     unavailable_text: str
-    def __init__(self, source_text: _Optional[str] = ..., peripherals: _Optional[_Iterable[_Union[PeripheralView, _Mapping]]] = ..., unavailable_text: _Optional[str] = ...) -> None: ...
+    not_simulated_text: str
+    def __init__(self, source_text: _Optional[str] = ..., peripherals: _Optional[_Iterable[_Union[PeripheralView, _Mapping]]] = ..., unavailable_text: _Optional[str] = ..., not_simulated_text: _Optional[str] = ...) -> None: ...
 
 class PeripheralView(_message.Message):
-    __slots__ = ("name", "group_name", "base_address", "description", "registers")
+    __slots__ = ("name", "group_name", "base_address", "description", "registers", "place_text", "unavailable_text")
     NAME_FIELD_NUMBER: _ClassVar[int]
     GROUP_NAME_FIELD_NUMBER: _ClassVar[int]
     BASE_ADDRESS_FIELD_NUMBER: _ClassVar[int]
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     REGISTERS_FIELD_NUMBER: _ClassVar[int]
+    PLACE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    UNAVAILABLE_TEXT_FIELD_NUMBER: _ClassVar[int]
     name: str
     group_name: str
     base_address: int
     description: str
     registers: _containers.RepeatedCompositeFieldContainer[RegisterView]
-    def __init__(self, name: _Optional[str] = ..., group_name: _Optional[str] = ..., base_address: _Optional[int] = ..., description: _Optional[str] = ..., registers: _Optional[_Iterable[_Union[RegisterView, _Mapping]]] = ...) -> None: ...
+    place_text: str
+    unavailable_text: str
+    def __init__(self, name: _Optional[str] = ..., group_name: _Optional[str] = ..., base_address: _Optional[int] = ..., description: _Optional[str] = ..., registers: _Optional[_Iterable[_Union[RegisterView, _Mapping]]] = ..., place_text: _Optional[str] = ..., unavailable_text: _Optional[str] = ...) -> None: ...
 
 class RegisterView(_message.Message):
     __slots__ = ("register_id", "name", "address", "size_bits", "description", "access_text", "read_has_side_effect", "side_effect_text", "fields", "reset_value")
@@ -2699,30 +2705,36 @@ class RegisterValues(_message.Message):
     def __init__(self, values: _Optional[_Iterable[_Union[RegisterValue, _Mapping]]] = ..., at_us: _Optional[int] = ..., note: _Optional[str] = ...) -> None: ...
 
 class RegisterValue(_message.Message):
-    __slots__ = ("register_id", "raw", "display_value", "fields", "read", "problem_text")
+    __slots__ = ("register_id", "raw", "display_value", "fields", "read", "problem_text", "poked", "poke_text")
     REGISTER_ID_FIELD_NUMBER: _ClassVar[int]
     RAW_FIELD_NUMBER: _ClassVar[int]
     DISPLAY_VALUE_FIELD_NUMBER: _ClassVar[int]
     FIELDS_FIELD_NUMBER: _ClassVar[int]
     READ_FIELD_NUMBER: _ClassVar[int]
     PROBLEM_TEXT_FIELD_NUMBER: _ClassVar[int]
+    POKED_FIELD_NUMBER: _ClassVar[int]
+    POKE_TEXT_FIELD_NUMBER: _ClassVar[int]
     register_id: int
     raw: int
     display_value: str
     fields: _containers.RepeatedCompositeFieldContainer[FieldValue]
     read: bool
     problem_text: str
-    def __init__(self, register_id: _Optional[int] = ..., raw: _Optional[int] = ..., display_value: _Optional[str] = ..., fields: _Optional[_Iterable[_Union[FieldValue, _Mapping]]] = ..., read: _Optional[bool] = ..., problem_text: _Optional[str] = ...) -> None: ...
+    poked: bool
+    poke_text: str
+    def __init__(self, register_id: _Optional[int] = ..., raw: _Optional[int] = ..., display_value: _Optional[str] = ..., fields: _Optional[_Iterable[_Union[FieldValue, _Mapping]]] = ..., read: _Optional[bool] = ..., problem_text: _Optional[str] = ..., poked: _Optional[bool] = ..., poke_text: _Optional[str] = ...) -> None: ...
 
 class FieldValue(_message.Message):
-    __slots__ = ("name", "value", "value_text")
+    __slots__ = ("name", "value", "value_text", "chain_text")
     NAME_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
     VALUE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    CHAIN_TEXT_FIELD_NUMBER: _ClassVar[int]
     name: str
     value: int
     value_text: str
-    def __init__(self, name: _Optional[str] = ..., value: _Optional[int] = ..., value_text: _Optional[str] = ...) -> None: ...
+    chain_text: str
+    def __init__(self, name: _Optional[str] = ..., value: _Optional[int] = ..., value_text: _Optional[str] = ..., chain_text: _Optional[str] = ...) -> None: ...
 
 class RttView(_message.Message):
     __slots__ = ("text", "found", "channels")
@@ -9796,23 +9808,33 @@ class RegisterAccess(_message.Message):
     def __init__(self, address: _Optional[int] = ..., value: _Optional[int] = ..., write: _Optional[bool] = ..., layout: _Optional[int] = ..., register_id: _Optional[int] = ..., text: _Optional[str] = ...) -> None: ...
 
 class RegisterHistoryRequest(_message.Message):
-    __slots__ = ("register_ids", "from_us", "to_us")
+    __slots__ = ("register_ids", "from_us", "to_us", "writes_only", "most")
     REGISTER_IDS_FIELD_NUMBER: _ClassVar[int]
     FROM_US_FIELD_NUMBER: _ClassVar[int]
     TO_US_FIELD_NUMBER: _ClassVar[int]
+    WRITES_ONLY_FIELD_NUMBER: _ClassVar[int]
+    MOST_FIELD_NUMBER: _ClassVar[int]
     register_ids: _containers.RepeatedScalarFieldContainer[int]
     from_us: int
     to_us: int
-    def __init__(self, register_ids: _Optional[_Iterable[int]] = ..., from_us: _Optional[int] = ..., to_us: _Optional[int] = ...) -> None: ...
+    writes_only: bool
+    most: int
+    def __init__(self, register_ids: _Optional[_Iterable[int]] = ..., from_us: _Optional[int] = ..., to_us: _Optional[int] = ..., writes_only: _Optional[bool] = ..., most: _Optional[int] = ...) -> None: ...
 
 class RegisterHistory(_message.Message):
-    __slots__ = ("accesses",)
+    __slots__ = ("accesses", "total", "summary_text", "empty_text")
     ACCESSES_FIELD_NUMBER: _ClassVar[int]
+    TOTAL_FIELD_NUMBER: _ClassVar[int]
+    SUMMARY_TEXT_FIELD_NUMBER: _ClassVar[int]
+    EMPTY_TEXT_FIELD_NUMBER: _ClassVar[int]
     accesses: _containers.RepeatedCompositeFieldContainer[RegisterAccessAt]
-    def __init__(self, accesses: _Optional[_Iterable[_Union[RegisterAccessAt, _Mapping]]] = ...) -> None: ...
+    total: int
+    summary_text: str
+    empty_text: str
+    def __init__(self, accesses: _Optional[_Iterable[_Union[RegisterAccessAt, _Mapping]]] = ..., total: _Optional[int] = ..., summary_text: _Optional[str] = ..., empty_text: _Optional[str] = ...) -> None: ...
 
 class RegisterAccessAt(_message.Message):
-    __slots__ = ("sim_us", "register_id", "value", "write", "call_site", "event_seq", "text", "poked")
+    __slots__ = ("sim_us", "register_id", "value", "write", "call_site", "event_seq", "text", "poked", "change_text", "transfer_text", "caused")
     SIM_US_FIELD_NUMBER: _ClassVar[int]
     REGISTER_ID_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
@@ -9821,6 +9843,9 @@ class RegisterAccessAt(_message.Message):
     EVENT_SEQ_FIELD_NUMBER: _ClassVar[int]
     TEXT_FIELD_NUMBER: _ClassVar[int]
     POKED_FIELD_NUMBER: _ClassVar[int]
+    CHANGE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    TRANSFER_TEXT_FIELD_NUMBER: _ClassVar[int]
+    CAUSED_FIELD_NUMBER: _ClassVar[int]
     sim_us: int
     register_id: int
     value: int
@@ -9829,12 +9854,31 @@ class RegisterAccessAt(_message.Message):
     event_seq: int
     text: str
     poked: bool
-    def __init__(self, sim_us: _Optional[int] = ..., register_id: _Optional[int] = ..., value: _Optional[int] = ..., write: _Optional[bool] = ..., call_site: _Optional[int] = ..., event_seq: _Optional[int] = ..., text: _Optional[str] = ..., poked: _Optional[bool] = ...) -> None: ...
+    change_text: str
+    transfer_text: str
+    caused: _containers.RepeatedCompositeFieldContainer[CausedStep]
+    def __init__(self, sim_us: _Optional[int] = ..., register_id: _Optional[int] = ..., value: _Optional[int] = ..., write: _Optional[bool] = ..., call_site: _Optional[int] = ..., event_seq: _Optional[int] = ..., text: _Optional[str] = ..., poked: _Optional[bool] = ..., change_text: _Optional[str] = ..., transfer_text: _Optional[str] = ..., caused: _Optional[_Iterable[_Union[CausedStep, _Mapping]]] = ...) -> None: ...
+
+class CausedStep(_message.Message):
+    __slots__ = ("sim_us", "text", "pin_id", "network", "element")
+    SIM_US_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    PIN_ID_FIELD_NUMBER: _ClassVar[int]
+    NETWORK_FIELD_NUMBER: _ClassVar[int]
+    ELEMENT_FIELD_NUMBER: _ClassVar[int]
+    sim_us: int
+    text: str
+    pin_id: int
+    network: str
+    element: str
+    def __init__(self, sim_us: _Optional[int] = ..., text: _Optional[str] = ..., pin_id: _Optional[int] = ..., network: _Optional[str] = ..., element: _Optional[str] = ...) -> None: ...
 
 class DeviceRegisterWrite(_message.Message):
-    __slots__ = ("register_id", "value")
+    __slots__ = ("register_id", "value", "undo")
     REGISTER_ID_FIELD_NUMBER: _ClassVar[int]
     VALUE_FIELD_NUMBER: _ClassVar[int]
+    UNDO_FIELD_NUMBER: _ClassVar[int]
     register_id: int
     value: int
-    def __init__(self, register_id: _Optional[int] = ..., value: _Optional[int] = ...) -> None: ...
+    undo: bool
+    def __init__(self, register_id: _Optional[int] = ..., value: _Optional[int] = ..., undo: _Optional[bool] = ...) -> None: ...
