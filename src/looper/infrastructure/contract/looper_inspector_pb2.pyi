@@ -1525,7 +1525,7 @@ class RunReply(_message.Message):
     def __init__(self, ack: _Optional[_Union[Ack, _Mapping]] = ..., state: _Optional[_Union[RunState, _Mapping]] = ...) -> None: ...
 
 class RunState(_message.Message):
-    __slots__ = ("now_us", "mode", "pace_ratio", "behind_us", "slipped_us", "epoch", "next_event_seq", "pass_cost_us", "target_us", "queued_commands", "hold_reason", "life", "resets", "life_text", "watchdog", "reset_loop_text", "power_cut_text", "time_model", "bench_text", "peer_stop_text", "bench_chip_text", "bench_chip_hover_text", "open_breakouts", "breakout_clock_text", "breakout_clock_hover_text", "breakout_traffic_text", "breakout_traffic_hover_text", "halt", "models_problem_text", "pace_note_text", "pace_hover_text")
+    __slots__ = ("now_us", "mode", "pace_ratio", "behind_us", "slipped_us", "epoch", "next_event_seq", "pass_cost_us", "target_us", "queued_commands", "hold_reason", "life", "resets", "life_text", "watchdog", "reset_loop_text", "power_cut_text", "time_model", "bench_text", "peer_stop_text", "bench_chip_text", "bench_chip_hover_text", "open_breakouts", "breakout_clock_text", "breakout_clock_hover_text", "breakout_traffic_text", "breakout_traffic_hover_text", "halt", "models_problem_text", "pace_note_text", "pace_hover_text", "models_starting_text")
     NOW_US_FIELD_NUMBER: _ClassVar[int]
     MODE_FIELD_NUMBER: _ClassVar[int]
     PACE_RATIO_FIELD_NUMBER: _ClassVar[int]
@@ -1557,6 +1557,7 @@ class RunState(_message.Message):
     MODELS_PROBLEM_TEXT_FIELD_NUMBER: _ClassVar[int]
     PACE_NOTE_TEXT_FIELD_NUMBER: _ClassVar[int]
     PACE_HOVER_TEXT_FIELD_NUMBER: _ClassVar[int]
+    MODELS_STARTING_TEXT_FIELD_NUMBER: _ClassVar[int]
     now_us: int
     mode: ClockMode
     pace_ratio: float
@@ -1588,7 +1589,8 @@ class RunState(_message.Message):
     models_problem_text: str
     pace_note_text: str
     pace_hover_text: str
-    def __init__(self, now_us: _Optional[int] = ..., mode: _Optional[_Union[ClockMode, str]] = ..., pace_ratio: _Optional[float] = ..., behind_us: _Optional[int] = ..., slipped_us: _Optional[int] = ..., epoch: _Optional[int] = ..., next_event_seq: _Optional[int] = ..., pass_cost_us: _Optional[int] = ..., target_us: _Optional[int] = ..., queued_commands: _Optional[int] = ..., hold_reason: _Optional[str] = ..., life: _Optional[int] = ..., resets: _Optional[int] = ..., life_text: _Optional[str] = ..., watchdog: _Optional[_Union[WatchdogState, _Mapping]] = ..., reset_loop_text: _Optional[str] = ..., power_cut_text: _Optional[str] = ..., time_model: _Optional[_Union[TimeModelState, _Mapping]] = ..., bench_text: _Optional[str] = ..., peer_stop_text: _Optional[str] = ..., bench_chip_text: _Optional[str] = ..., bench_chip_hover_text: _Optional[str] = ..., open_breakouts: _Optional[int] = ..., breakout_clock_text: _Optional[str] = ..., breakout_clock_hover_text: _Optional[str] = ..., breakout_traffic_text: _Optional[str] = ..., breakout_traffic_hover_text: _Optional[str] = ..., halt: _Optional[_Union[HaltView, _Mapping]] = ..., models_problem_text: _Optional[str] = ..., pace_note_text: _Optional[str] = ..., pace_hover_text: _Optional[str] = ...) -> None: ...
+    models_starting_text: str
+    def __init__(self, now_us: _Optional[int] = ..., mode: _Optional[_Union[ClockMode, str]] = ..., pace_ratio: _Optional[float] = ..., behind_us: _Optional[int] = ..., slipped_us: _Optional[int] = ..., epoch: _Optional[int] = ..., next_event_seq: _Optional[int] = ..., pass_cost_us: _Optional[int] = ..., target_us: _Optional[int] = ..., queued_commands: _Optional[int] = ..., hold_reason: _Optional[str] = ..., life: _Optional[int] = ..., resets: _Optional[int] = ..., life_text: _Optional[str] = ..., watchdog: _Optional[_Union[WatchdogState, _Mapping]] = ..., reset_loop_text: _Optional[str] = ..., power_cut_text: _Optional[str] = ..., time_model: _Optional[_Union[TimeModelState, _Mapping]] = ..., bench_text: _Optional[str] = ..., peer_stop_text: _Optional[str] = ..., bench_chip_text: _Optional[str] = ..., bench_chip_hover_text: _Optional[str] = ..., open_breakouts: _Optional[int] = ..., breakout_clock_text: _Optional[str] = ..., breakout_clock_hover_text: _Optional[str] = ..., breakout_traffic_text: _Optional[str] = ..., breakout_traffic_hover_text: _Optional[str] = ..., halt: _Optional[_Union[HaltView, _Mapping]] = ..., models_problem_text: _Optional[str] = ..., pace_note_text: _Optional[str] = ..., pace_hover_text: _Optional[str] = ..., models_starting_text: _Optional[str] = ...) -> None: ...
 
 class WatchdogState(_message.Message):
     __slots__ = ("running", "timeout_us", "last_kick_us", "deadline_us", "remaining_us", "kicks", "is_close", "remaining_text", "last_kick_text", "text")
