@@ -674,6 +674,14 @@ class BreakoutOrigin(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     BREAKOUT_ORIGIN_LOOPER_TOML: _ClassVar[BreakoutOrigin]
     BREAKOUT_ORIGIN_BOARD_CODE: _ClassVar[BreakoutOrigin]
 
+class CircuitPartClass(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    CIRCUIT_PART_GIVEN: _ClassVar[CircuitPartClass]
+    CIRCUIT_PART_PARAMETER: _ClassVar[CircuitPartClass]
+    CIRCUIT_PART_ASSUMED: _ClassVar[CircuitPartClass]
+    CIRCUIT_PART_LEFT_OUT: _ClassVar[CircuitPartClass]
+    CIRCUIT_PART_MISSING: _ClassVar[CircuitPartClass]
+
 class CircuitNetRole(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     CIRCUIT_NET_ROLE_INNER: _ClassVar[CircuitNetRole]
@@ -712,6 +720,14 @@ class SwitchingFindingKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SWITCHING_FINDING_SHORT: _ClassVar[SwitchingFindingKind]
     SWITCHING_FINDING_BUDGET: _ClassVar[SwitchingFindingKind]
     SWITCHING_FINDING_SCHEMATIC: _ClassVar[SwitchingFindingKind]
+
+class SwitchingCheckKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SWITCHING_CHECK_PATH_CONNECTED: _ClassVar[SwitchingCheckKind]
+    SWITCHING_CHECK_PATH_NEVER_CONNECTED: _ClassVar[SwitchingCheckKind]
+    SWITCHING_CHECK_NO_RULE_BROKEN: _ClassVar[SwitchingCheckKind]
+    SWITCHING_CHECK_BREAK_BEFORE_MAKE: _ClassVar[SwitchingCheckKind]
+    SWITCHING_CHECK_WITHIN_BUDGET: _ClassVar[SwitchingCheckKind]
 
 class RunVerdict(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -1164,6 +1180,11 @@ BREAKOUT_OVERFLOW_DROP: BreakoutOverflow
 BREAKOUT_ORIGIN_CLIENT: BreakoutOrigin
 BREAKOUT_ORIGIN_LOOPER_TOML: BreakoutOrigin
 BREAKOUT_ORIGIN_BOARD_CODE: BreakoutOrigin
+CIRCUIT_PART_GIVEN: CircuitPartClass
+CIRCUIT_PART_PARAMETER: CircuitPartClass
+CIRCUIT_PART_ASSUMED: CircuitPartClass
+CIRCUIT_PART_LEFT_OUT: CircuitPartClass
+CIRCUIT_PART_MISSING: CircuitPartClass
 CIRCUIT_NET_ROLE_INNER: CircuitNetRole
 CIRCUIT_NET_ROLE_GROUND: CircuitNetRole
 CIRCUIT_NET_ROLE_SUPPLY: CircuitNetRole
@@ -1188,6 +1209,11 @@ SWITCHING_FINDING_TIMING_RULE: SwitchingFindingKind
 SWITCHING_FINDING_SHORT: SwitchingFindingKind
 SWITCHING_FINDING_BUDGET: SwitchingFindingKind
 SWITCHING_FINDING_SCHEMATIC: SwitchingFindingKind
+SWITCHING_CHECK_PATH_CONNECTED: SwitchingCheckKind
+SWITCHING_CHECK_PATH_NEVER_CONNECTED: SwitchingCheckKind
+SWITCHING_CHECK_NO_RULE_BROKEN: SwitchingCheckKind
+SWITCHING_CHECK_BREAK_BEFORE_MAKE: SwitchingCheckKind
+SWITCHING_CHECK_WITHIN_BUDGET: SwitchingCheckKind
 RUN_VERDICT_UNSPECIFIED: RunVerdict
 RUN_VERDICT_PASSED: RunVerdict
 RUN_VERDICT_FAILED: RunVerdict
@@ -1499,7 +1525,7 @@ class RunReply(_message.Message):
     def __init__(self, ack: _Optional[_Union[Ack, _Mapping]] = ..., state: _Optional[_Union[RunState, _Mapping]] = ...) -> None: ...
 
 class RunState(_message.Message):
-    __slots__ = ("now_us", "mode", "pace_ratio", "behind_us", "slipped_us", "epoch", "next_event_seq", "pass_cost_us", "target_us", "queued_commands", "hold_reason", "life", "resets", "life_text", "watchdog", "reset_loop_text", "power_cut_text", "time_model", "bench_text", "peer_stop_text", "bench_chip_text", "bench_chip_hover_text", "open_breakouts", "breakout_clock_text", "breakout_clock_hover_text", "breakout_traffic_text", "breakout_traffic_hover_text", "halt")
+    __slots__ = ("now_us", "mode", "pace_ratio", "behind_us", "slipped_us", "epoch", "next_event_seq", "pass_cost_us", "target_us", "queued_commands", "hold_reason", "life", "resets", "life_text", "watchdog", "reset_loop_text", "power_cut_text", "time_model", "bench_text", "peer_stop_text", "bench_chip_text", "bench_chip_hover_text", "open_breakouts", "breakout_clock_text", "breakout_clock_hover_text", "breakout_traffic_text", "breakout_traffic_hover_text", "halt", "models_problem_text", "pace_note_text", "pace_hover_text")
     NOW_US_FIELD_NUMBER: _ClassVar[int]
     MODE_FIELD_NUMBER: _ClassVar[int]
     PACE_RATIO_FIELD_NUMBER: _ClassVar[int]
@@ -1528,6 +1554,9 @@ class RunState(_message.Message):
     BREAKOUT_TRAFFIC_TEXT_FIELD_NUMBER: _ClassVar[int]
     BREAKOUT_TRAFFIC_HOVER_TEXT_FIELD_NUMBER: _ClassVar[int]
     HALT_FIELD_NUMBER: _ClassVar[int]
+    MODELS_PROBLEM_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PACE_NOTE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PACE_HOVER_TEXT_FIELD_NUMBER: _ClassVar[int]
     now_us: int
     mode: ClockMode
     pace_ratio: float
@@ -1556,7 +1585,10 @@ class RunState(_message.Message):
     breakout_traffic_text: str
     breakout_traffic_hover_text: str
     halt: HaltView
-    def __init__(self, now_us: _Optional[int] = ..., mode: _Optional[_Union[ClockMode, str]] = ..., pace_ratio: _Optional[float] = ..., behind_us: _Optional[int] = ..., slipped_us: _Optional[int] = ..., epoch: _Optional[int] = ..., next_event_seq: _Optional[int] = ..., pass_cost_us: _Optional[int] = ..., target_us: _Optional[int] = ..., queued_commands: _Optional[int] = ..., hold_reason: _Optional[str] = ..., life: _Optional[int] = ..., resets: _Optional[int] = ..., life_text: _Optional[str] = ..., watchdog: _Optional[_Union[WatchdogState, _Mapping]] = ..., reset_loop_text: _Optional[str] = ..., power_cut_text: _Optional[str] = ..., time_model: _Optional[_Union[TimeModelState, _Mapping]] = ..., bench_text: _Optional[str] = ..., peer_stop_text: _Optional[str] = ..., bench_chip_text: _Optional[str] = ..., bench_chip_hover_text: _Optional[str] = ..., open_breakouts: _Optional[int] = ..., breakout_clock_text: _Optional[str] = ..., breakout_clock_hover_text: _Optional[str] = ..., breakout_traffic_text: _Optional[str] = ..., breakout_traffic_hover_text: _Optional[str] = ..., halt: _Optional[_Union[HaltView, _Mapping]] = ...) -> None: ...
+    models_problem_text: str
+    pace_note_text: str
+    pace_hover_text: str
+    def __init__(self, now_us: _Optional[int] = ..., mode: _Optional[_Union[ClockMode, str]] = ..., pace_ratio: _Optional[float] = ..., behind_us: _Optional[int] = ..., slipped_us: _Optional[int] = ..., epoch: _Optional[int] = ..., next_event_seq: _Optional[int] = ..., pass_cost_us: _Optional[int] = ..., target_us: _Optional[int] = ..., queued_commands: _Optional[int] = ..., hold_reason: _Optional[str] = ..., life: _Optional[int] = ..., resets: _Optional[int] = ..., life_text: _Optional[str] = ..., watchdog: _Optional[_Union[WatchdogState, _Mapping]] = ..., reset_loop_text: _Optional[str] = ..., power_cut_text: _Optional[str] = ..., time_model: _Optional[_Union[TimeModelState, _Mapping]] = ..., bench_text: _Optional[str] = ..., peer_stop_text: _Optional[str] = ..., bench_chip_text: _Optional[str] = ..., bench_chip_hover_text: _Optional[str] = ..., open_breakouts: _Optional[int] = ..., breakout_clock_text: _Optional[str] = ..., breakout_clock_hover_text: _Optional[str] = ..., breakout_traffic_text: _Optional[str] = ..., breakout_traffic_hover_text: _Optional[str] = ..., halt: _Optional[_Union[HaltView, _Mapping]] = ..., models_problem_text: _Optional[str] = ..., pace_note_text: _Optional[str] = ..., pace_hover_text: _Optional[str] = ...) -> None: ...
 
 class WatchdogState(_message.Message):
     __slots__ = ("running", "timeout_us", "last_kick_us", "deadline_us", "remaining_us", "kicks", "is_close", "remaining_text", "last_kick_text", "text")
@@ -3441,7 +3473,7 @@ class SignalInputRequest(_message.Message):
     def __init__(self, node: _Optional[str] = ..., output: _Optional[int] = ...) -> None: ...
 
 class SignalNodeRequest(_message.Message):
-    __slots__ = ("key", "kind", "signal", "source", "inputs", "model", "parameters", "interpreted", "value", "parameter_sources", "block", "group_key", "compare", "linked_fields", "sample", "hold_pulses", "label", "switched_off", "title", "negated_inputs", "limit", "slew", "delay")
+    __slots__ = ("key", "kind", "signal", "source", "inputs", "model", "parameters", "interpreted", "value", "parameter_sources", "block", "group_key", "compare", "linked_fields", "sample", "hold_pulses", "label", "switched_off", "title", "negated_inputs", "limit", "slew", "delay", "probe_outputs")
     class ParametersEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -3479,6 +3511,7 @@ class SignalNodeRequest(_message.Message):
     LIMIT_FIELD_NUMBER: _ClassVar[int]
     SLEW_FIELD_NUMBER: _ClassVar[int]
     DELAY_FIELD_NUMBER: _ClassVar[int]
+    PROBE_OUTPUTS_FIELD_NUMBER: _ClassVar[int]
     key: str
     kind: str
     signal: SignalView
@@ -3502,7 +3535,8 @@ class SignalNodeRequest(_message.Message):
     limit: LimitSettings
     slew: SlewSettings
     delay: UnitDelaySettings
-    def __init__(self, key: _Optional[str] = ..., kind: _Optional[str] = ..., signal: _Optional[_Union[SignalView, _Mapping]] = ..., source: _Optional[int] = ..., inputs: _Optional[_Iterable[_Union[SignalInputRequest, _Mapping]]] = ..., model: _Optional[str] = ..., parameters: _Optional[_Mapping[str, float]] = ..., interpreted: _Optional[bool] = ..., value: _Optional[float] = ..., parameter_sources: _Optional[_Mapping[str, str]] = ..., block: _Optional[_Union[ChainBlockRequest, _Mapping]] = ..., group_key: _Optional[str] = ..., compare: _Optional[_Union[CompareSettings, _Mapping]] = ..., linked_fields: _Optional[_Iterable[str]] = ..., sample: _Optional[_Union[SampleSettings, _Mapping]] = ..., hold_pulses: _Optional[bool] = ..., label: _Optional[str] = ..., switched_off: _Optional[bool] = ..., title: _Optional[str] = ..., negated_inputs: _Optional[_Iterable[bool]] = ..., limit: _Optional[_Union[LimitSettings, _Mapping]] = ..., slew: _Optional[_Union[SlewSettings, _Mapping]] = ..., delay: _Optional[_Union[UnitDelaySettings, _Mapping]] = ...) -> None: ...
+    probe_outputs: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, key: _Optional[str] = ..., kind: _Optional[str] = ..., signal: _Optional[_Union[SignalView, _Mapping]] = ..., source: _Optional[int] = ..., inputs: _Optional[_Iterable[_Union[SignalInputRequest, _Mapping]]] = ..., model: _Optional[str] = ..., parameters: _Optional[_Mapping[str, float]] = ..., interpreted: _Optional[bool] = ..., value: _Optional[float] = ..., parameter_sources: _Optional[_Mapping[str, str]] = ..., block: _Optional[_Union[ChainBlockRequest, _Mapping]] = ..., group_key: _Optional[str] = ..., compare: _Optional[_Union[CompareSettings, _Mapping]] = ..., linked_fields: _Optional[_Iterable[str]] = ..., sample: _Optional[_Union[SampleSettings, _Mapping]] = ..., hold_pulses: _Optional[bool] = ..., label: _Optional[str] = ..., switched_off: _Optional[bool] = ..., title: _Optional[str] = ..., negated_inputs: _Optional[_Iterable[bool]] = ..., limit: _Optional[_Union[LimitSettings, _Mapping]] = ..., slew: _Optional[_Union[SlewSettings, _Mapping]] = ..., delay: _Optional[_Union[UnitDelaySettings, _Mapping]] = ..., probe_outputs: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class LimitSettings(_message.Message):
     __slots__ = ("low", "high", "low_linked", "high_linked")
@@ -9354,20 +9388,22 @@ class CircuitView(_message.Message):
     def __init__(self, name: _Optional[str] = ..., source_text: _Optional[str] = ..., parts: _Optional[_Iterable[_Union[CircuitPart, _Mapping]]] = ..., nets: _Optional[_Iterable[_Union[CircuitNet, _Mapping]]] = ..., inputs: _Optional[_Iterable[str]] = ..., outputs: _Optional[_Iterable[str]] = ..., findings: _Optional[_Iterable[_Union[SchematicFinding, _Mapping]]] = ..., installable: _Optional[bool] = ..., solver_text: _Optional[str] = ..., state_text: _Optional[str] = ...) -> None: ...
 
 class CircuitPart(_message.Message):
-    __slots__ = ("reference", "category", "value_text", "parameter", "input", "text")
+    __slots__ = ("reference", "category", "value_text", "parameter", "input", "text", "part_class")
     REFERENCE_FIELD_NUMBER: _ClassVar[int]
     CATEGORY_FIELD_NUMBER: _ClassVar[int]
     VALUE_TEXT_FIELD_NUMBER: _ClassVar[int]
     PARAMETER_FIELD_NUMBER: _ClassVar[int]
     INPUT_FIELD_NUMBER: _ClassVar[int]
     TEXT_FIELD_NUMBER: _ClassVar[int]
+    PART_CLASS_FIELD_NUMBER: _ClassVar[int]
     reference: str
     category: str
     value_text: str
     parameter: bool
     input: str
     text: str
-    def __init__(self, reference: _Optional[str] = ..., category: _Optional[str] = ..., value_text: _Optional[str] = ..., parameter: _Optional[bool] = ..., input: _Optional[str] = ..., text: _Optional[str] = ...) -> None: ...
+    part_class: CircuitPartClass
+    def __init__(self, reference: _Optional[str] = ..., category: _Optional[str] = ..., value_text: _Optional[str] = ..., parameter: _Optional[bool] = ..., input: _Optional[str] = ..., text: _Optional[str] = ..., part_class: _Optional[_Union[CircuitPartClass, str]] = ...) -> None: ...
 
 class CircuitNet(_message.Message):
     __slots__ = ("name", "role", "hover_text")
@@ -9474,7 +9510,7 @@ class SwitchNetworkView(_message.Message):
     def __init__(self, name: _Optional[str] = ..., summary_text: _Optional[str] = ..., rows: _Optional[_Iterable[str]] = ..., columns: _Optional[_Iterable[str]] = ..., elements: _Optional[_Iterable[_Union[SwitchElementView, _Mapping]]] = ..., groups: _Optional[_Iterable[_Union[NetGroup, _Mapping]]] = ..., findings: _Optional[_Iterable[_Union[SwitchingFinding, _Mapping]]] = ..., budget_text: _Optional[str] = ..., budget_ma: _Optional[float] = ..., budget_limit_ma: _Optional[float] = ..., not_mapped: _Optional[_Iterable[_Union[SwitchElementView, _Mapping]]] = ...) -> None: ...
 
 class SwitchElementView(_message.Message):
-    __slots__ = ("reference", "kind_text", "commanded", "control_current", "contacts", "fault", "fault_text", "chain_text", "described_in_text", "timing_text", "operations")
+    __slots__ = ("reference", "kind_text", "commanded", "control_current", "contacts", "fault", "fault_text", "chain_text", "described_in_text", "timing_text", "operations", "control_ma", "control_ma_text", "fault_offers", "stages")
     REFERENCE_FIELD_NUMBER: _ClassVar[int]
     KIND_TEXT_FIELD_NUMBER: _ClassVar[int]
     COMMANDED_FIELD_NUMBER: _ClassVar[int]
@@ -9486,6 +9522,10 @@ class SwitchElementView(_message.Message):
     DESCRIBED_IN_TEXT_FIELD_NUMBER: _ClassVar[int]
     TIMING_TEXT_FIELD_NUMBER: _ClassVar[int]
     OPERATIONS_FIELD_NUMBER: _ClassVar[int]
+    CONTROL_MA_FIELD_NUMBER: _ClassVar[int]
+    CONTROL_MA_TEXT_FIELD_NUMBER: _ClassVar[int]
+    FAULT_OFFERS_FIELD_NUMBER: _ClassVar[int]
+    STAGES_FIELD_NUMBER: _ClassVar[int]
     reference: str
     kind_text: str
     commanded: bool
@@ -9497,7 +9537,29 @@ class SwitchElementView(_message.Message):
     described_in_text: str
     timing_text: str
     operations: int
-    def __init__(self, reference: _Optional[str] = ..., kind_text: _Optional[str] = ..., commanded: _Optional[bool] = ..., control_current: _Optional[bool] = ..., contacts: _Optional[_Iterable[_Union[ContactView, _Mapping]]] = ..., fault: _Optional[_Union[SwitchingFaultKind, str]] = ..., fault_text: _Optional[str] = ..., chain_text: _Optional[str] = ..., described_in_text: _Optional[str] = ..., timing_text: _Optional[str] = ..., operations: _Optional[int] = ...) -> None: ...
+    control_ma: float
+    control_ma_text: str
+    fault_offers: _containers.RepeatedCompositeFieldContainer[SwitchingFaultOffer]
+    stages: _containers.RepeatedCompositeFieldContainer[SwitchStageChoice]
+    def __init__(self, reference: _Optional[str] = ..., kind_text: _Optional[str] = ..., commanded: _Optional[bool] = ..., control_current: _Optional[bool] = ..., contacts: _Optional[_Iterable[_Union[ContactView, _Mapping]]] = ..., fault: _Optional[_Union[SwitchingFaultKind, str]] = ..., fault_text: _Optional[str] = ..., chain_text: _Optional[str] = ..., described_in_text: _Optional[str] = ..., timing_text: _Optional[str] = ..., operations: _Optional[int] = ..., control_ma: _Optional[float] = ..., control_ma_text: _Optional[str] = ..., fault_offers: _Optional[_Iterable[_Union[SwitchingFaultOffer, _Mapping]]] = ..., stages: _Optional[_Iterable[_Union[SwitchStageChoice, _Mapping]]] = ...) -> None: ...
+
+class SwitchingFaultOffer(_message.Message):
+    __slots__ = ("kind", "text")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    kind: SwitchingFaultKind
+    text: str
+    def __init__(self, kind: _Optional[_Union[SwitchingFaultKind, str]] = ..., text: _Optional[str] = ...) -> None: ...
+
+class SwitchStageChoice(_message.Message):
+    __slots__ = ("stage", "text", "fault_text")
+    STAGE_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    FAULT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    stage: str
+    text: str
+    fault_text: str
+    def __init__(self, stage: _Optional[str] = ..., text: _Optional[str] = ..., fault_text: _Optional[str] = ...) -> None: ...
 
 class ContactView(_message.Message):
     __slots__ = ("contact", "form", "nets", "state", "since_us", "state_text")
@@ -9572,6 +9634,98 @@ class SwitchingPathRequest(_message.Message):
     from_net: str
     to_net: str
     def __init__(self, network: _Optional[str] = ..., from_net: _Optional[str] = ..., to_net: _Optional[str] = ...) -> None: ...
+
+class SwitchingCheck(_message.Message):
+    __slots__ = ("kind", "from_net", "to_net", "nets", "within_us", "min_gap_us")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    FROM_NET_FIELD_NUMBER: _ClassVar[int]
+    TO_NET_FIELD_NUMBER: _ClassVar[int]
+    NETS_FIELD_NUMBER: _ClassVar[int]
+    WITHIN_US_FIELD_NUMBER: _ClassVar[int]
+    MIN_GAP_US_FIELD_NUMBER: _ClassVar[int]
+    kind: SwitchingCheckKind
+    from_net: str
+    to_net: str
+    nets: str
+    within_us: int
+    min_gap_us: int
+    def __init__(self, kind: _Optional[_Union[SwitchingCheckKind, str]] = ..., from_net: _Optional[str] = ..., to_net: _Optional[str] = ..., nets: _Optional[str] = ..., within_us: _Optional[int] = ..., min_gap_us: _Optional[int] = ...) -> None: ...
+
+class SwitchingCheckRequest(_message.Message):
+    __slots__ = ("network", "element", "contact", "checks", "faults", "window_us")
+    NETWORK_FIELD_NUMBER: _ClassVar[int]
+    ELEMENT_FIELD_NUMBER: _ClassVar[int]
+    CONTACT_FIELD_NUMBER: _ClassVar[int]
+    CHECKS_FIELD_NUMBER: _ClassVar[int]
+    FAULTS_FIELD_NUMBER: _ClassVar[int]
+    WINDOW_US_FIELD_NUMBER: _ClassVar[int]
+    network: str
+    element: str
+    contact: int
+    checks: _containers.RepeatedCompositeFieldContainer[SwitchingCheck]
+    faults: _containers.RepeatedCompositeFieldContainer[SwitchingFault]
+    window_us: int
+    def __init__(self, network: _Optional[str] = ..., element: _Optional[str] = ..., contact: _Optional[int] = ..., checks: _Optional[_Iterable[_Union[SwitchingCheck, _Mapping]]] = ..., faults: _Optional[_Iterable[_Union[SwitchingFault, _Mapping]]] = ..., window_us: _Optional[int] = ...) -> None: ...
+
+class SwitchingLanesRequest(_message.Message):
+    __slots__ = ("network", "elements", "from_us", "to_us")
+    NETWORK_FIELD_NUMBER: _ClassVar[int]
+    ELEMENTS_FIELD_NUMBER: _ClassVar[int]
+    FROM_US_FIELD_NUMBER: _ClassVar[int]
+    TO_US_FIELD_NUMBER: _ClassVar[int]
+    network: str
+    elements: _containers.RepeatedScalarFieldContainer[str]
+    from_us: int
+    to_us: int
+    def __init__(self, network: _Optional[str] = ..., elements: _Optional[_Iterable[str]] = ..., from_us: _Optional[int] = ..., to_us: _Optional[int] = ...) -> None: ...
+
+class SwitchingLanes(_message.Message):
+    __slots__ = ("elements", "sim_us", "empty_text")
+    ELEMENTS_FIELD_NUMBER: _ClassVar[int]
+    SIM_US_FIELD_NUMBER: _ClassVar[int]
+    EMPTY_TEXT_FIELD_NUMBER: _ClassVar[int]
+    elements: _containers.RepeatedCompositeFieldContainer[SwitchElementLanes]
+    sim_us: int
+    empty_text: str
+    def __init__(self, elements: _Optional[_Iterable[_Union[SwitchElementLanes, _Mapping]]] = ..., sim_us: _Optional[int] = ..., empty_text: _Optional[str] = ...) -> None: ...
+
+class SwitchElementLanes(_message.Message):
+    __slots__ = ("network", "element", "control_title", "contact_title", "control_at_start", "contact_at_start", "known_at_start", "control", "contact", "hover_text")
+    NETWORK_FIELD_NUMBER: _ClassVar[int]
+    ELEMENT_FIELD_NUMBER: _ClassVar[int]
+    CONTROL_TITLE_FIELD_NUMBER: _ClassVar[int]
+    CONTACT_TITLE_FIELD_NUMBER: _ClassVar[int]
+    CONTROL_AT_START_FIELD_NUMBER: _ClassVar[int]
+    CONTACT_AT_START_FIELD_NUMBER: _ClassVar[int]
+    KNOWN_AT_START_FIELD_NUMBER: _ClassVar[int]
+    CONTROL_FIELD_NUMBER: _ClassVar[int]
+    CONTACT_FIELD_NUMBER: _ClassVar[int]
+    HOVER_TEXT_FIELD_NUMBER: _ClassVar[int]
+    network: str
+    element: str
+    control_title: str
+    contact_title: str
+    control_at_start: bool
+    contact_at_start: ContactState
+    known_at_start: bool
+    control: _containers.RepeatedCompositeFieldContainer[SwitchLaneChange]
+    contact: _containers.RepeatedCompositeFieldContainer[SwitchLaneChange]
+    hover_text: str
+    def __init__(self, network: _Optional[str] = ..., element: _Optional[str] = ..., control_title: _Optional[str] = ..., contact_title: _Optional[str] = ..., control_at_start: _Optional[bool] = ..., contact_at_start: _Optional[_Union[ContactState, str]] = ..., known_at_start: _Optional[bool] = ..., control: _Optional[_Iterable[_Union[SwitchLaneChange, _Mapping]]] = ..., contact: _Optional[_Iterable[_Union[SwitchLaneChange, _Mapping]]] = ..., hover_text: _Optional[str] = ...) -> None: ...
+
+class SwitchLaneChange(_message.Message):
+    __slots__ = ("sim_us", "on", "state", "bounce", "text")
+    SIM_US_FIELD_NUMBER: _ClassVar[int]
+    ON_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    BOUNCE_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    sim_us: int
+    on: bool
+    state: ContactState
+    bounce: bool
+    text: str
+    def __init__(self, sim_us: _Optional[int] = ..., on: _Optional[bool] = ..., state: _Optional[_Union[ContactState, str]] = ..., bounce: _Optional[bool] = ..., text: _Optional[str] = ...) -> None: ...
 
 class SwitchingPathView(_message.Message):
     __slots__ = ("connected", "text", "through")

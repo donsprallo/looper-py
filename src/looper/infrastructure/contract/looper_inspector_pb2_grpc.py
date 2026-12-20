@@ -729,6 +729,16 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingPathRequest.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingPathView.FromString,
                 _registered_method=True)
+        self.ExportSwitchingCheck = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ExportSwitchingCheck',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingCheckRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ScenarioText.FromString,
+                _registered_method=True)
+        self.ObserveSwitchingLanes = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveSwitchingLanes',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingLanesRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingLanes.FromString,
+                _registered_method=True)
         self.ListScenarios = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/ListScenarios',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
@@ -1934,6 +1944,25 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ExportSwitchingCheck(self, request, context):
+        """A check of a switch network as the lines of a looper-py test (circuit
+        gaps 3): the faults injected first, then the expectations, then the
+        window that judges them. Every word is the server's, so that each client
+        copies the same test.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ObserveSwitchingLanes(self, request, context):
+        """How the elements of a switch network switched over a stretch of
+        simulated time, from the switching events (circuit gaps 4): a control
+        lane and a contact lane per element, for Logic.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def ListScenarios(self, request, context):
         """---- Scenarios and reports (CAPABILITY_SCENARIOS; stage E) ----
         The project's scenarios (scenarios/*.toml) with their findings.
@@ -2704,6 +2733,16 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.QuerySwitchingPath,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingPathRequest.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingPathView.SerializeToString,
+            ),
+            'ExportSwitchingCheck': grpc.unary_unary_rpc_method_handler(
+                    servicer.ExportSwitchingCheck,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingCheckRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ScenarioText.SerializeToString,
+            ),
+            'ObserveSwitchingLanes': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveSwitchingLanes,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingLanesRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingLanes.SerializeToString,
             ),
             'ListScenarios': grpc.unary_unary_rpc_method_handler(
                     servicer.ListScenarios,
@@ -6504,6 +6543,60 @@ class Inspector:
             '/looper.inspector.v3.Inspector/QuerySwitchingPath',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingPathRequest.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingPathView.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ExportSwitchingCheck(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ExportSwitchingCheck',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingCheckRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ScenarioText.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ObserveSwitchingLanes(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveSwitchingLanes',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingLanesRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SwitchingLanes.FromString,
             options,
             channel_credentials,
             insecure,

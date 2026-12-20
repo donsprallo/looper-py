@@ -672,6 +672,21 @@ message RunState {
   // from the core's halt reason (contract wave W2-B2, CAPABILITY_DEBUG_HALT;
   // board debugging BD2).
   HaltView halt = 28;
+  // Why the signal graph's models do not run, for the banner a client shows
+  // over the run: the last graph applied was refused because the model
+  // library cannot start (no Python with looper-models), so the firmware's
+  // inputs stand where nothing drives them. In the server's words, with what
+  // to do; empty once a graph is applied or while the models run.
+  string models_problem_text = 29;
+  // PACED only, in the server's words, so that every client says the same
+  // (circuit gaps 1). pace_note_text follows the mode in the CLOCK text,
+  // joined with " · ": "behind" once the simulation owes the pace 10 ms or
+  // more; empty otherwise. pace_hover_text is what hovering over the clock
+  // adds: the sentence on the time given up (slipped_us, the sign "⚠" a
+  // client shows after the mode) first, then the one on the time owed;
+  // empty when neither is.
+  string pace_note_text = 30;
+  string pace_hover_text = 31;
 }
 
 // The watchdog of the running life, as the runtime last noted it. Every
@@ -1957,6 +1972,15 @@ service Inspector {
   rpc SetSwitchingFault(SwitchingFault) returns (Ack);
   // Whether two nets are connected now, and through what.
   rpc QuerySwitchingPath(SwitchingPathRequest) returns (SwitchingPathView);
+  // A check of a switch network as the lines of a looper-py test (circuit
+  // gaps 3): the faults injected first, then the expectations, then the
+  // window that judges them. Every word is the server's, so that each client
+  // copies the same test.
+  rpc ExportSwitchingCheck(SwitchingCheckRequest) returns (ScenarioText);
+  // How the elements of a switch network switched over a stretch of
+  // simulated time, from the switching events (circuit gaps 4): a control
+  // lane and a contact lane per element, for Logic.
+  rpc ObserveSwitchingLanes(SwitchingLanesRequest) returns (SwitchingLanes);
 
   // ---- Scenarios and reports (CAPABILITY_SCENARIOS; stage E) ----
   // The project's scenarios (scenarios/*.toml) with their findings.
@@ -2818,6 +2842,15 @@ message SignalNodeRequest {
   // A unit delay (kind "unit_delay", CAPABILITY_SIGNAL_FEEDBACK): one input,
   // `in`; what it gave one step ago. The only node a loop may pass through.
   UnitDelaySettings delay = 23;
+  // A model node of an analog front end (ModelView kind "circuit"): more
+  // outputs after the model's own, each a probe of the circuit -- "V(TC_IN)"
+  // for a net's voltage against ground, "I(R7)" for the current through a
+  // part (circuit gaps 2). Output len(model outputs) + i is probe_outputs[i];
+  // a SignalProbeRequest on it records it as a trace channel like any probe.
+  // The outputs together may be no more than a model has (8). Refused with
+  // the server's sentence for a name the circuit has not, or for any other
+  // model.
+  repeated string probe_outputs = 24;
 }
 
 // A limit: `inputs[0]` ("in") held between the low and the high limit,
@@ -7409,6 +7442,17 @@ message CircuitPart {
   // What the server says of it: "R20 is the common return: a parameter
   // from looper.toml:42." or why it is left out.
   string text = 6;
+  // How the part came into the simulation (circuit gaps 5); a client sorts
+  // and colours by it, the sentence stays `text`.
+  CircuitPartClass part_class = 7;
+}
+
+enum CircuitPartClass {
+  CIRCUIT_PART_GIVEN = 0;                // the schematic, a field or the model library gives it as it is
+  CIRCUIT_PART_PARAMETER = 1;            // its value is a parameter of the model
+  CIRCUIT_PART_ASSUMED = 2;              // the simulation assumed something in its place: an IC without a model
+  CIRCUIT_PART_LEFT_OUT = 3;             // no effect at an operating point: open at DC, not placed, a connector
+  CIRCUIT_PART_MISSING = 4;              // invalid or without a value: the front end cannot be solved
 }
 
 enum CircuitNetRole {
@@ -7490,6 +7534,28 @@ message SwitchElementView {
   string described_in_text = 9;          // "looper.toml:42" | "catalogue"
   string timing_text = 10;               // "operate 3 ms · release 3 ms · bounce 0.4 ms"
   uint64 operations = 11;                // switching cycles so far
+  // What its control draws while on, from the profile (circuit gaps 5),
+  // and in words: "21 mA"; "none" for an analog switch.
+  double control_ma = 12;
+  string control_ma_text = 13;
+  // The faults a client may offer for it before one is set, in the order to
+  // offer them, each in the profile's words: "Stuck closed · Contact
+  // welded". Bouncing only when the profile bounces.
+  repeated SwitchingFaultOffer fault_offers = 14;
+  // The control stages of its chain a CONTROL_DEAD may name instead of the
+  // element, as SwitchingFault.stage takes them.
+  repeated SwitchStageChoice stages = 15;
+}
+
+message SwitchingFaultOffer {
+  SwitchingFaultKind kind = 1;
+  string text = 2;                       // "Stuck closed · Contact welded"
+}
+
+message SwitchStageChoice {
+  string stage = 1;                      // "U7 ch 5", as SwitchingFault.stage
+  string text = 2;                       // "U7 ULN2803 ch 5", as the chain names it
+  string fault_text = 3;                 // "Control dead · Driver channel dead"
 }
 
 // A fault of a switch network. (The architecture names it FaultKind; that
@@ -7563,6 +7629,77 @@ message SwitchingFault {
 }
 
 message SwitchingPathRequest { string network = 1; string from_net = 2; string to_net = 3; }
+
+// What a looper-py test of a switch network checks (ExportSwitchingCheck).
+enum SwitchingCheckKind {
+  SWITCHING_CHECK_PATH_CONNECTED = 0;        // from_net and to_net meet, within within_us when set
+  SWITCHING_CHECK_PATH_NEVER_CONNECTED = 1;  // from_net and to_net never meet
+  SWITCHING_CHECK_NO_RULE_BROKEN = 2;        // no rule, timing rule or short
+  SWITCHING_CHECK_BREAK_BEFORE_MAKE = 3;     // each net matching `nets` alone min_gap_us between partners
+  SWITCHING_CHECK_WITHIN_BUDGET = 4;         // the control current never over its budget
+}
+
+message SwitchingCheck {
+  SwitchingCheckKind kind = 1;
+  string from_net = 2;
+  string to_net = 3;
+  string nets = 4;                       // BREAK_BEFORE_MAKE: a net or a pattern, "OUT*"
+  optional uint64 within_us = 5;         // PATH_CONNECTED
+  uint64 min_gap_us = 6;                 // BREAK_BEFORE_MAKE
+}
+
+message SwitchingCheckRequest {
+  string network = 1;
+  // A contact to check (numbered from 1): the server picks its checks -- its
+  // nets connected, or never connected while a fault holds it open; no rule
+  // broken; break-before-make for its nets a rule names; the budget when the
+  // network has one -- and injects the element's fault as it stands now.
+  string element = 2;
+  uint32 contact = 3;
+  // Checks of their own instead, and the faults injected before them.
+  repeated SwitchingCheck checks = 4;
+  repeated SwitchingFault faults = 5;
+  // How long the window that judges them lasts; 0: the server's 50 ms.
+  uint64 window_us = 6;
+}
+
+message SwitchingLanesRequest {
+  string network = 1;
+  repeated string elements = 2;          // empty: every element
+  uint64 from_us = 3;
+  uint64 to_us = 4;                      // 0: now
+}
+
+message SwitchingLanes {
+  repeated SwitchElementLanes elements = 1;
+  uint64 sim_us = 2;                     // now
+  // Why there is nothing: no network of that name, no simulation.
+  string empty_text = 3;
+}
+
+// One element's two lanes over the stretch asked for.
+message SwitchElementLanes {
+  string network = 1;
+  string element = 2;                    // "K3"
+  string control_title = 3;              // "K3 coil", "U9 S3 select", in the part's words
+  string contact_title = 4;              // "K3 contact"
+  // How each stood at from_us; known false when the server kept nothing
+  // that old (only what came after is drawn).
+  bool control_at_start = 5;
+  ContactState contact_at_start = 6;
+  bool known_at_start = 7;
+  repeated SwitchLaneChange control = 8; // commanded / released
+  repeated SwitchLaneChange contact = 9; // the first contact: closed, open, bouncing
+  string hover_text = 10;                // "K3 · Signal relay · operate 3 ms · release 3 ms"
+}
+
+message SwitchLaneChange {
+  uint64 sim_us = 1;
+  bool on = 2;                           // control: commanded
+  ContactState state = 3;                // contact
+  bool bounce = 4;                       // contact: part of a bounce
+  string text = 5;                       // the event's sentence
+}
 
 message SwitchingPathView {
   bool connected = 1;
