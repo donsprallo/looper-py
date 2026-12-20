@@ -30,6 +30,7 @@ from looper.application.memories import Flash, Retained
 from looper.application.ports import Inspector, SimulationRefusedError
 from looper.application.race import Race
 from looper.application.restarting import restart_simulation
+from looper.application.scenarios import Scenarios
 from looper.application.signal_library import SignalLibrary
 from looper.application.triggers import Triggers
 from looper.domain.model import (
@@ -264,6 +265,17 @@ class Simulation(
     def triggers(self) -> Triggers:
         """The conditions the simulation watches for, shared with every client."""
         return self._triggers
+
+    @property
+    def scenario(self) -> Scenarios:
+        """The project's scenarios, run headless by the server beside this simulation.
+
+        ``simulation.scenario.run("scenarios/x.toml")`` runs the file in an
+        instance of the build of its own and waits for the server's verdict;
+        this simulation stays where it is. `looper.scenario.run` does the same
+        without a simulation of the test's own.
+        """
+        return Scenarios(self._inspector)
 
     def expect(self) -> Expectations:
         """Begin declaring what should be true of the next stretch of the run."""
