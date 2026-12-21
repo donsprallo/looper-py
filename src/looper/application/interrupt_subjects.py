@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from looper.application.arguments import finite_seconds
 from looper.domain.checks.dma_checks import LengthFits, NoOverrun, NotAccessedWhileRunning
 from looper.domain.checks.interrupt_checks import (
     HandledAtLeast,
@@ -29,7 +30,7 @@ UNITS = {"us": 1, "ms": 1000, "s": 1_000_000}
 def _microseconds(amount: float, unit: str) -> int:
     if unit not in UNITS:
         raise ValueError(f"a time is in us, ms or s, not {unit}")
-    return round(amount * UNITS[unit])
+    return round(finite_seconds("amount", amount) * UNITS[unit])
 
 
 class InterruptExpectation:

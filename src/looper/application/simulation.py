@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterable, Iterator, Mapping
 from types import TracebackType
 
 from looper.application import pulses
+from looper.application.arguments import microseconds_of, whole_number
 from looper.application.bench_membership import BenchMembership
 from looper.application.bench_page import BenchPage
 from looper.application.bench_wiring import BenchWiring
@@ -240,7 +241,7 @@ class Simulation(
         Raises:
             ValueError: If no chain of that name has a Sequence.
         """
-        timeout_us = round(timeout_s * MICROSECONDS_PER_SECOND)
+        timeout_us = microseconds_of("timeout_s", timeout_s)
         return run_until_chain(self._inspector, name, timeout_us)
 
     def export_chain(self, group: str, run_for_s: float = 0.0) -> ChainExport:
@@ -252,7 +253,7 @@ class Simulation(
             ProFeatureLockedError: Without the licence.
             SimulationRefusedError: If there is no such group.
         """
-        return self._inspector.export_chain(group, round(run_for_s * MICROSECONDS_PER_SECOND))
+        return self._inspector.export_chain(group, microseconds_of("run_for_s", run_for_s))
 
     def read_dbc(self, path: str | os.PathLike[str]) -> DbcFile:
         """A DBC file's CAN messages and their signals, read by the server.
@@ -299,7 +300,7 @@ class Simulation(
             SimulationRefusedError: If the clock is not halted; the message
                 says why and what to do.
         """
-        self.advance_microseconds(round(seconds * MICROSECONDS_PER_SECOND))
+        self.advance_microseconds(microseconds_of("seconds", seconds))
 
     def advance_microseconds(self, microseconds: int) -> None:
         """Run a halted clock for a span given in whole simulated microseconds.
@@ -313,7 +314,7 @@ class Simulation(
             SimulationRefusedError: If the clock is not halted; the message
                 says why and what to do.
         """
-        self._inspector.run_for(microseconds)
+        self._inspector.run_for(whole_number("microseconds", microseconds))
 
     def pace(self, ratio: float = 1.0) -> None:
         """Let the clock run by itself, at `ratio` times real time.
@@ -746,7 +747,7 @@ class Simulation(
             SimulationRefusedError: If the server refuses it.
         """
         source_id = self._inspector.read_interrupts().source(source).source_id
-        self._inspector.raise_interrupt(source_id, after_us)
+        self._inspector.raise_interrupt(source_id, whole_number("after_us", after_us))
 
     def record_events(
         self,

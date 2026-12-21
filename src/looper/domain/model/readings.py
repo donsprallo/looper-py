@@ -162,6 +162,14 @@ class EventPage:
             can be empty while more events follow.
         sim_now_us: The simulated time when the server cut the page.
         lost: The events this reader will not get, by where they were lost.
+            **Check it in every reading loop**: when it is not empty
+            (`lost.total > 0`) the stream has holes -- the simulation's ring
+            was overwritten, this client was too slow, or the server no
+            longer keeps them -- and a test that counts events or looks for
+            one is working on part of the truth. A fast clock can lose
+            millions of events in a long run and nothing else says so; the
+            first page that reports a loss also raises a one-time
+            `RuntimeWarning`.
         epoch_changed: Whether another client cleared the recording since
             the reader's last page.
         resets: The resets on the page.

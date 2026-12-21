@@ -25,6 +25,7 @@ from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _distribution_version
 
 from looper import scenario
+from looper.application.arguments import InvalidArgumentError
 from looper.application.bench import Bench
 from looper.application.bootloader import Otp, sweep_power_cuts
 from looper.application.expectations import Expectations
@@ -423,6 +424,7 @@ __all__ = [
     "SignalNodeKind",
     "Simulation",
     "ProFeatureLockedError",
+    "InvalidArgumentError",
     "SimulationRefusedError",
     "SimulationUnreachableError",
     "Trigger",

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
+from looper.application.arguments import microseconds_of
 from looper.application.ports import Inspector, SimulationRefusedError
 from looper.domain.checks.switching_checks import (
     BreakBeforeMake,
@@ -39,7 +40,7 @@ NO_SWITCHING = (
 
 
 def _microseconds(seconds: float) -> int:
-    return round(seconds * MICROSECONDS_PER_SECOND)
+    return microseconds_of("seconds", seconds)
 
 
 class PathExpectation:

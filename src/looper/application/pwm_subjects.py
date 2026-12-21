@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from looper.application.arguments import finite_seconds
 from looper.application.interrupt_subjects import UNITS
 from looper.domain.checks.call_site_checks import SetFrom
 from looper.domain.checks.pin_checks import DelayBetween, PinFrequencyBetween, PulseWidthBetween
@@ -27,7 +28,7 @@ DUTY_TOLERANCE = 0.001
 def _microseconds(amount: float, unit: str) -> int:
     if unit not in UNITS:
         raise ValueError(f"a pulse width or a delay is in us, ms or s, not {unit}")
-    return round(amount * UNITS[unit])
+    return round(finite_seconds("amount", amount) * UNITS[unit])
 
 
 class PwmExpectation:

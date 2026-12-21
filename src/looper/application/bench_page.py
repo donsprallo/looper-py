@@ -7,6 +7,7 @@ carries it out. This only asks.
 
 from __future__ import annotations
 
+from looper.application.arguments import whole_number
 from looper.application.ports import Inspector
 from looper.domain.model.bench import BenchMode, BenchState
 from looper.domain.model.bench_board import BenchBoard
@@ -57,8 +58,10 @@ class BenchPage:
         if (wire is None) == (mode is None):
             raise ValueError("give a wire and its delay_us, or a mode")
         if mode is not None:
-            return self._inspector.change_bench_mode(BenchMode(mode), quantum_us)
-        return self._inspector.change_bench(str(wire), delay_us=delay_us)
+            return self._inspector.change_bench_mode(
+                BenchMode(mode), whole_number("quantum_us", quantum_us)
+            )
+        return self._inspector.change_bench(str(wire), delay_us=whole_number("delay_us", delay_us))
 
     def remove_from_bench(self, join: str) -> BenchState:
         """Remove the join or wire `join`; the bench restarts at 0 s, and the last one gone ends it.

@@ -20,6 +20,7 @@ from __future__ import annotations
 import time
 from typing import Any
 
+from looper.application.arguments import finite_seconds, microseconds_of
 from looper.application.call_site_window import CallSiteWindow
 from looper.application.event_window import WindowReader
 from looper.application.interrupt_subjects import (
@@ -272,9 +273,9 @@ class Expectations:
     def _let_time_pass(self, clock_mode: ClockMode, seconds: float) -> None:
         """Run a halted clock for the span, or wait for one that runs by itself."""
         if clock_mode is ClockMode.HELD:
-            self._inspector.run_for(round(seconds * MICROSECONDS_PER_SECOND))
+            self._inspector.run_for(microseconds_of("seconds", seconds))
         else:
-            time.sleep(seconds)
+            time.sleep(finite_seconds("seconds", seconds))
 
     def _observe(self, start: RunStatus, end: RunStatus) -> Observation:
         """Count the calls straight after the clock, then read the window's events.

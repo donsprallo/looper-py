@@ -12,8 +12,8 @@ from __future__ import annotations
 
 from collections.abc import Iterator, Mapping
 
+from looper.application.arguments import microseconds_of
 from looper.application.event_stream import EventStream
-from looper.application.expectations import MICROSECONDS_PER_SECOND
 from looper.application.ports import Inspector
 from looper.domain.model.chain_groups import ChainGroupState
 from looper.domain.model.graph_switches import GraphPartSwitch, GraphSwitchMark, SwitchTime
@@ -118,6 +118,6 @@ def _switch_time(at_s: float | None, after_s: float | None) -> SwitchTime:
     if at_s is not None and after_s is not None:
         raise ValueError("a switch takes effect at a time or after one, not both")
     return SwitchTime(
-        at_us=None if at_s is None else round(at_s * MICROSECONDS_PER_SECOND),
-        after_us=None if after_s is None else round(after_s * MICROSECONDS_PER_SECOND),
+        at_us=None if at_s is None else microseconds_of("at_s", at_s),
+        after_us=None if after_s is None else microseconds_of("after_s", after_s),
     )
