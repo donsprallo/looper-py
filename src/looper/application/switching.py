@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import replace
 
+from looper.application.arguments import microseconds_of, whole_number
 from looper.application.event_stream import EventStream
 from looper.application.ports import Inspector
 from looper.domain.model.switching import (
@@ -158,6 +159,6 @@ def _fault(
         kind=kind,
         element="" if is_stage else element,
         stage=element if is_stage else "",
-        contact=contact,
-        at_us=None if at_s is None else round(at_s * MICROSECONDS_PER_SECOND),
+        contact=whole_number("contact", contact),
+        at_us=None if at_s is None else microseconds_of("at_s", at_s),
     )

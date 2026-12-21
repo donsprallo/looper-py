@@ -14,8 +14,10 @@ events, not recordings.
 from __future__ import annotations
 
 import time
+import warnings
 from collections.abc import Iterator
 
+from looper.application.arguments import whole_number
 from looper.application.event_window import DEADLINE_SECONDS, POLL_SECONDS
 from looper.application.ports import Inspector, SimulationRefusedError, SimulationUnreachableError
 from looper.domain.model import EventPage, Exchange, GraphSwitchMark
@@ -38,6 +40,7 @@ class EventStream:
         Raises:
             SimulationRefusedError: If another client cleared the recording.
         """
+        whole_number("since", since)
         return self._page(self._inspector.run_state().epoch, since)
 
     def exchanges(self, since: int = 0) -> Iterator[Exchange]:
@@ -67,6 +70,7 @@ class EventStream:
             SimulationUnreachableError: If the log does not get there in time.
         """
         give_up_at = time.monotonic() + DEADLINE_SECONDS
+        whole_number("since", since)
         epoch = self._inspector.run_state().epoch
         reached = since
         while True:
@@ -99,6 +103,7 @@ class EventStream:
 
     def _pages(self, since: int) -> Iterator[EventPage]:
         """Page after page, until the stream has been read to its present end."""
+        whole_number("since", since)
         epoch = self._inspector.run_state().epoch
         reached = since
         while True:
@@ -116,7 +121,29 @@ class EventStream:
                 "the recording was cleared while it was being read; "
                 "read again to start from the new recording"
             )
+        _warn_once_if_lost(page)
         return page
+
+
+_lost_warned = False
+
+
+def _warn_once_if_lost(page: EventPage) -> None:
+    """Say, once per process, that a page reported lost events.
+
+    A reading loop that never looks at `EventPage.lost` otherwise sees a
+    stream with holes in it and nothing to say so.
+    """
+    global _lost_warned  # noqa: PLW0603 -- one warning per process is the point
+    if _lost_warned or page.lost.total == 0:
+        return
+    _lost_warned = True
+    warnings.warn(
+        f"the event stream lost events before this client got them{page.lost.note()}; "
+        "EventPage.lost counts them, by where they were lost",
+        RuntimeWarning,
+        stacklevel=2,
+    )
 
 
 def _wait_for_the_log(give_up_at: float) -> None:

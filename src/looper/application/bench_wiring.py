@@ -9,6 +9,7 @@ as a join of buses does.
 
 from __future__ import annotations
 
+from looper.application.arguments import whole_number
 from looper.application.bench_joining import answering, settled_bench
 from looper.application.bench_membership import JOIN_TIMEOUT_SECONDS
 from looper.application.ports import Inspector, SimulationRefusedError
@@ -82,7 +83,7 @@ class BenchWiring:
 
     def _wire_listing(self, pin_id: int, delay_us: int) -> JoinCandidates:
         """The other servers for a wire at pin `pin_id`, with what `delay_us` costs."""
-        ports = JoinPorts(JoinKind.PIN, pin_id=pin_id, delay_us=delay_us)
+        ports = JoinPorts(JoinKind.PIN, pin_id=pin_id, delay_us=whole_number("delay_us", delay_us))
         return self._inspector.read_join_candidates(NO_BUS, ports)
 
     def _pin_id(self, name: str) -> int:

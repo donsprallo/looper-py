@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from types import TracebackType
 
+from looper.application.arguments import microseconds_of, whole_number
 from looper.application.call_site_window import call_sites_by_address
 from looper.application.chip_register_port import HistoryWindow
 from looper.application.ports import Inspector, SimulationRefusedError
@@ -112,10 +113,10 @@ class Registers:
         """
         window = HistoryWindow(
             register_ids=self._ids_of(path),
-            from_us=round(since_s * 1e6),
-            to_us=0 if until_s is None else round(until_s * 1e6),
+            from_us=microseconds_of("since_s", since_s),
+            to_us=0 if until_s is None else microseconds_of("until_s", until_s),
             writes_only=writes_only,
-            most=most,
+            most=whole_number("most", most),
         )
         history = self._inspector.read_register_history(window)
         sites = call_sites_by_address(self._inspector, (one.call_site for one in history.accesses))
