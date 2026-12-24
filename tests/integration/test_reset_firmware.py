@@ -85,6 +85,23 @@ def test_the_server_refuses_a_reset_that_claims_to_be_the_firmware_s_own(
         simulation.reset("software")
 
 
+def test_the_whole_recording_after_a_restart_or_a_clear_lost_nothing(
+    simulation: looper.Simulation,
+) -> None:
+    _press_reset(simulation)
+    simulation.advance(0.05)
+    assert simulation.read_events().next_event_seq > 0
+
+    simulation.restart()
+    simulation.advance(0.005)
+    restarted = simulation.read_events()
+    simulation.clear_recordings()
+    simulation.advance(0.005)
+    cleared = simulation.read_events()
+
+    assert (restarted.lost.total, cleared.lost.total) == (0, 0)
+
+
 def test_a_word_that_is_no_cause_is_refused_before_anything_is_sent(
     simulation: looper.Simulation,
 ) -> None:

@@ -31,7 +31,6 @@ from looper.domain.model import (
     CallTiming,
     Channel,
     Description,
-    EventPage,
     Findings,
     LifeDump,
     Lives,
@@ -66,6 +65,7 @@ from looper.infrastructure.grpc_call_sites import GrpcCallSiteCalls
 from looper.infrastructure.grpc_chains import GrpcChainCalls
 from looper.infrastructure.grpc_chip_registers import GrpcChipRegisterCalls
 from looper.infrastructure.grpc_displays import GrpcDisplayCalls
+from looper.infrastructure.grpc_events import GrpcEventCalls
 from looper.infrastructure.grpc_graph import GrpcGraphCalls
 from looper.infrastructure.grpc_interrupts import GrpcInterruptCalls
 from looper.infrastructure.grpc_pwm import GrpcPwmCalls
@@ -95,23 +95,6 @@ RUN_POLL_SECONDS = 0.02
 EMPTY = contract.Empty()
 # The image pages name an image; none names the image that runs (looper-srv#23).
 RUNNING_IMAGE = contract.ImageScope()
-
-#: The kinds of event a test looks at; the stream also carries pin changes,
-#: calls, applied commands and more. A PWM's changes say when it got to a duty,
-#: a switch of the graph when a group or a block went on or off; on a board,
-#: RTT carries the firmware's output and the input written to it.
-EVENT_KINDS = [
-    contract.EVENT_KIND_SAMPLE,
-    contract.EVENT_KIND_PIN,
-    contract.EVENT_KIND_EXCHANGE,
-    contract.EVENT_KIND_RESET,
-    contract.EVENT_KIND_FLASH,
-    contract.EVENT_KIND_INTERRUPT,
-    contract.EVENT_KIND_PWM,
-    contract.EVENT_KIND_GRAPH_SWITCH,
-    contract.EVENT_KIND_RTT,
-    contract.EVENT_KIND_SWITCHING,
-]
 
 
 def _secure_channel(
@@ -147,6 +130,7 @@ class GrpcInspector(
     GrpcChipRegisterCalls,
     # looper-srv#94
     GrpcDisplayCalls,
+    GrpcEventCalls,
     Inspector,
 ):
     """The inspector contract, spoken to a server at one address."""
@@ -181,16 +165,9 @@ class GrpcInspector(
 
     def describe(self) -> Description:
         """What the server is attached to."""
-        return translation.description_of(self._call(self._stub.Describe, describe_request()))
-
-    def read_events(self, epoch: int, from_event_seq: int) -> EventPage:
-        """One page of samples, pin changes and exchanges, from an event number on."""
-        request = contract.ReadEventsRequest(
-            epoch=epoch,
-            from_event_seq=from_event_seq,
-            filter=contract.EventFilter(kinds=EVENT_KINDS),
-        )
-        return translation.event_page_of(self._call(self._stub.ReadEvents, request))
+        described = self._call(self._stub.Describe, describe_request())
+        self._serves_a_board = described.mode == contract.SERVER_MODE_HARDWARE
+        return translation.description_of(described)
 
     def read_timings(self) -> tuple[CallTiming, ...]:
         """How often each adapter function was called since the last reset."""
