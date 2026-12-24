@@ -220,6 +220,7 @@ from looper.domain.model.content_conditions import (
     ExchangeCondition,
     SequenceCondition,
 )
+from looper.domain.model.displays import DisplayEntry, DisplayFrame
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
 from looper.domain.model.register_history import CausedStep, RegisterAccess, RegisterHistory
@@ -273,6 +274,8 @@ except PackageNotFoundError:
     __version__ = "0+unknown"
 
 __all__ = [
+    "DisplayEntry",
+    "DisplayFrame",
     "Bench",
     "BenchDevice",
     "BenchMark",
