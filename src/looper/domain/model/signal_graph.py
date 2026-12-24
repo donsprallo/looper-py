@@ -163,6 +163,17 @@ class SignalGraph(OperationBuilding, LimitBuilding, LabelBuilding, ChainBuilding
         """Add a node that reads a watched variable, by its watch channel."""
         return self._with(SignalNode(key, SignalNodeKind.WATCH, source=channel_id, group=group))
 
+    def pwm_leg(self, key: str, pwm_id: int, group: str = "") -> SignalGraph:
+        """Add a node that follows the two switches of a PWM leg, edge by edge.
+
+        It gives 1 while the high switch conducts, -1 while the low one does
+        and 0 while neither does. `pwm_id` is the output's number,
+        ``simulation.pwm("U").pwm_id``. It feeds only a model's gate inputs
+        (`SignalModel.gate_inputs`); the server refuses any other reader with
+        a sentence. For the average, read the output's channel.
+        """
+        return self._with(SignalNode(key, SignalNodeKind.PWM, source=pwm_id, group=group))
+
     def value(self, key: str, value: float, group: str = "") -> SignalGraph:
         """Add a node that gives a value a test sets, to an input or a model's parameter."""
         return self._with(SignalNode(key, SignalNodeKind.VALUE, value=value, group=group))

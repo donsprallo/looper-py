@@ -183,6 +183,8 @@ def _model_of(message: contract.ModelView) -> SignalModel:
         keywords=tuple(message.keywords),
         edge_outputs=tuple(message.edge_outputs),
         edges_text=message.edges_text,
+        gate_inputs=tuple(message.gate_inputs),
+        gates_text=message.gates_text,
     )
 
 

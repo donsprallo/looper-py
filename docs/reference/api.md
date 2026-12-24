@@ -44,6 +44,7 @@ looper.SignalLabel, looper.LabelState, looper.BlockState, looper.GraphCapacity  
 looper.SwitchGroup, looper.GroupDo, looper.ChainGroupState, looper.GraphSwitchMark  # switching groups
 looper.TimeModel, looper.TimeModelParameter, looper.ActiveTimeModel  # time models
 looper.PwmOutput, looper.PwmOutputs               # the PWM outputs of contract.toml
+looper.PwmLeg, looper.SIX_STEP_FORWARD, looper.SIX_STEP_BACKWARD  # half bridges and commutation tables
 looper.attach_board                               # a board at a debug probe (Pro)
 looper.Target, looper.BoardFault, looper.FaultBit # what its core does, and a fault decoded
 looper.Registers, looper.RegisterValue, looper.FieldValue  # the chip's peripheral registers
@@ -239,7 +240,16 @@ checks of an output and of a pin's pulses are in the
    :members: named
 
 .. autoclass:: looper.PwmOutput
+
+.. autoclass:: looper.PwmLeg
+   :members:
+   :undoc-members:
 ```
+
+An output with `complementary = true` is a leg: `.complementary_pin`, `.deadtime_ns`
+and `.leg`, a `PwmLeg` (None for any other output), with the server's `.leg_text`. A
+change on the stream (`looper.PwmChange`, `page.pwm_changes`) carries `.leg` and
+`.since_ns`, to the nanosecond.
 
 ## The board
 
@@ -888,7 +898,7 @@ switches the stream recorded, and `simulation.chain_groups()` and
 
 ```{eval-rst}
 .. autoclass:: looper.SignalGraph
-   :members: generator, channel, pin, watch, value, operation, sum, compare, select, sample_hold, unit_delay, sample, limit, slew_rate, model, label, set_signal, read_signal, switched_off, title, drive, drive_pin, probe, add_part
+   :members: generator, channel, pin, watch, pwm_leg, value, operation, sum, compare, select, sample_hold, unit_delay, sample, limit, slew_rate, model, label, set_signal, read_signal, switched_off, title, drive, drive_pin, probe, add_part
 
 .. autoclass:: looper.SignalNodeKind
    :members:

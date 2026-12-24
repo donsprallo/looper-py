@@ -222,7 +222,14 @@ from looper.domain.model.content_conditions import (
 )
 from looper.domain.model.displays import DisplayEntry, DisplayFrame
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
-from looper.domain.model.pwm import PinMeasurement, PwmMeasurement, PwmOutput, PwmOutputs
+from looper.domain.model.pwm import (
+    PinMeasurement,
+    PwmChange,
+    PwmMeasurement,
+    PwmOutput,
+    PwmOutputs,
+)
+from looper.domain.model.pwm_legs import SIX_STEP_BACKWARD, SIX_STEP_FORWARD, PwmLeg
 from looper.domain.model.register_history import CausedStep, RegisterAccess, RegisterHistory
 from looper.domain.model.registers import (
     FieldValue,
@@ -363,6 +370,10 @@ __all__ = [
     "PwmOutput",
     "PwmOutputs",
     "PwmMeasurement",
+    "PwmChange",
+    "PwmLeg",
+    "SIX_STEP_FORWARD",
+    "SIX_STEP_BACKWARD",
     "PinMeasurement",
     "BootChain",
     "BootStep",

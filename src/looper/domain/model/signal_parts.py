@@ -25,8 +25,9 @@ class SignalNodeKind(StrEnum):
     operation of more than two inputs one whose runtime switches groups
     (capability ``graph_groups``), ``LIMIT`` and ``SLEW_RATE`` one whose
     runtime limits signals (capability ``signal_limits``), ``UNIT_DELAY``
-    one with feedback (capability ``signal_feedback``); an older one
-    refuses them with a sentence that says so.
+    one with feedback (capability ``signal_feedback``), ``PWM`` one with PWM
+    legs (capability ``pwm_legs``); an older one refuses them with a
+    sentence that says so.
     """
 
     GENERATOR = "generator"
@@ -51,6 +52,7 @@ class SignalNodeKind(StrEnum):
     LIMIT = "limit"
     SLEW_RATE = "slew_rate"
     UNIT_DELAY = "unit_delay"
+    PWM = "pwm"
 
 
 class SampleMode(StrEnum):
@@ -217,7 +219,8 @@ class SignalNode:
         key: What the test calls it; unique within the graph.
         kind: What it does.
         signal: What a generator produces.
-        source: The channel, pin or watch channel a source node reads.
+        source: The channel, pin or watch channel a source node reads; the
+            PWM output, by `PwmOutput.pwm_id`, whose switches a leg node follows.
         inputs: What the node reads, in order: the operands of an
             operation, the inputs of a model, a comparator's input and its
             linked threshold, a select's three, a sample and hold node's

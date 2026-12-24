@@ -52,6 +52,10 @@ class SignalModel:
             such as ``("zero_cross",)``: a comparator or a pin the graph drives
             from one gets its edge to the microsecond, not on the step.
         edges_text: What that means, in the server's words; empty for none.
+        gate_inputs: The inputs that follow the switches of a PWM leg edge by
+            edge within a step, such as ``("leg_a", "leg_b", "leg_c")``: each
+            takes a `SignalGraph.pwm_leg` or a value node and nothing else.
+        gates_text: What that means, in the server's words; empty for none.
     """
 
     name: str
@@ -66,6 +70,8 @@ class SignalModel:
     keywords: tuple[str, ...] = ()
     edge_outputs: tuple[str, ...] = ()
     edges_text: str = ""
+    gate_inputs: tuple[str, ...] = ()
+    gates_text: str = ""
 
     def output(self, name: str) -> int:
         """The position of an output, for `SignalGraph.drive` and `SignalGraph.drive_pin`.

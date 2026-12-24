@@ -324,6 +324,32 @@ replaces the graph in the runtime, so a loop that sets one many times a second
 costs more than a test needs: set it when the test needs it, and let the
 simulation run in between.
 
+### A model behind PWM legs
+
+A model that names gate inputs (`simulation.model(name).gate_inputs`) follows the
+two switches of a PWM leg edge by edge within its step: three-phase inverters and
+the motor behind them. `pwm_leg(key, pwm_id)` is a leg as a node, 1 while its high
+switch conducts, -1 while the low one does and 0 while neither does:
+
+```python
+drive = simulation.model("BldcDrive")
+graph = (
+    looper.SignalGraph()
+    .pwm_leg("u", simulation.pwm("U").pwm_id)
+    .pwm_leg("v", simulation.pwm("V").pwm_id)
+    .pwm_leg("w", simulation.pwm("W").pwm_id)
+    .value("supply", 24.0)
+    .value("load", 0.01)
+    .model("motor", drive.name, inputs=["u", "v", "w", "supply", "load"])
+    .probe("speed", "motor", output=drive.output("speed"))
+)
+simulation.apply_signal_graph(graph)
+```
+
+A gate input takes such a node or a value node, and such a node feeds only gate
+inputs; the server refuses anything else with a sentence. A model that wants the
+average reads the output's channel instead.
+
 ## Comparators and input pins
 
 A comparator turns a signal into a level: 1 while its input is above a
