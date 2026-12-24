@@ -65,6 +65,7 @@ from looper.infrastructure.grpc_breakouts import GrpcBreakoutCalls
 from looper.infrastructure.grpc_call_sites import GrpcCallSiteCalls
 from looper.infrastructure.grpc_chains import GrpcChainCalls
 from looper.infrastructure.grpc_chip_registers import GrpcChipRegisterCalls
+from looper.infrastructure.grpc_displays import GrpcDisplayCalls
 from looper.infrastructure.grpc_graph import GrpcGraphCalls
 from looper.infrastructure.grpc_interrupts import GrpcInterruptCalls
 from looper.infrastructure.grpc_pwm import GrpcPwmCalls
@@ -144,6 +145,8 @@ class GrpcInspector(
     GrpcSwitchingCalls,
     GrpcScenarioRunCalls,
     GrpcChipRegisterCalls,
+    # looper-srv#94
+    GrpcDisplayCalls,
     Inspector,
 ):
     """The inspector contract, spoken to a server at one address."""

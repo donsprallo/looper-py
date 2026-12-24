@@ -23,6 +23,7 @@ from looper.application.bootloader import Otp
 from looper.application.breakout_access import BreakoutAccess
 from looper.application.call_site_window import call_sites_by_address
 from looper.application.chain_runs import run_until_chain
+from looper.application.display_reading import DisplayReading
 from looper.application.event_stream import EventStream
 from looper.application.expectations import MICROSECONDS_PER_SECOND, Expectations
 from looper.application.findings_reading import complete_findings
@@ -84,6 +85,7 @@ class Simulation(
     BenchPage,
     BreakoutAccess,
     BoardDebugging,
+    DisplayReading,
 ):
     """One running simulation, as a test sees it.
 
