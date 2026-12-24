@@ -2014,6 +2014,18 @@ service Inspector {
   // injection, in a simulation only.
   rpc WriteDeviceRegister(DeviceRegisterWrite) returns (Ack);
 
+  // ---- Displays of simulated chips (looper-srv#94) ----
+  // Every device whose component.toml has [component.display] (an SSD1306),
+  // with its geometry as the chip's view says now.
+  rpc ObserveDisplays(Empty) returns (DisplayList);
+  // One display's picture now, as its glass shows it.
+  rpc ReadDisplay(DisplayChoice) returns (DisplayFrame);
+  // A display's picture whenever it changes, at most max_frames_per_second
+  // (default 30, at most 60): the first frame at once, then only frames that
+  // differ from the one before. Nothing while the simulation is held. Ends
+  // when the client leaves; a refusal (no such display) ends it at once.
+  rpc WatchDisplay(DisplayWatch) returns (stream DisplayFrame);
+
   // ---- Server ----
   // Trade a pairing code for a token. Only over TLS, on a server that
   // listens beyond this PC; a server on this PC alone refuses it with
@@ -7912,3 +7924,58 @@ message CausedStep {
 // undo: restore the value the register had before the first poke of this
 // session and drop the mark; value is ignored.
 message DeviceRegisterWrite { uint32 register_id = 1; uint64 value = 2; bool undo = 3; }
+
+// ---- Displays of simulated chips (looper-srv#94) ----
+
+// Every display of the simulation.
+message DisplayList {
+  repeated DisplayEntry displays = 1;
+  // Why there is none: "No device of [[devices]] is a display." Empty with some.
+  string empty_text = 2;
+}
+
+message DisplayEntry {
+  string name = 1;                       // the device's name in [[devices]]: "oled"
+  string model = 2;                      // "SSD1306": [component.display] title, else the component
+  uint32 width = 3;                      // 0 while the chip cannot be read (unavailable_text)
+  uint32 height = 4;
+  uint32 depth = 5;                      // bits per pixel
+  string target_text = 6;                // "SSD1306 · 128 × 64 · I2C1 0x3C"
+  // Why the picture cannot be read now: "the display has no picture yet: its
+  // chip was not built (init) when the board started". Empty when it can.
+  string unavailable_text = 7;
+}
+
+message DisplayChoice { string name = 1; }
+
+message DisplayWatch {
+  string name = 1;
+  uint32 max_frames_per_second = 2;      // 0: 30; more than 60: 60
+}
+
+// One picture, as the glass shows it: the chip's remaps, start line,
+// scroll, all-on and invert are applied by the server. Whether the panel is
+// on and its contrast are facts beside it; the pixels stay what the glass
+// shows when it lights (a client showing the RAM ignores display_on and
+// contrast).
+message DisplayFrame {
+  string name = 1;
+  uint64 sim_us = 2;                     // when it was read
+  uint32 width = 3;
+  uint32 height = 4;
+  uint32 depth = 5;                      // bits per pixel
+  // width * height bytes, row after row from the top left, one per pixel,
+  // each 0 (dark) to 2^depth - 1 (fully lit).
+  bytes pixels = 6;
+  bool display_on = 7;                   // the panel lights (SSD1306 AFh)
+  uint32 contrast = 8;                   // 0..255 (81h)
+  bool inverted = 9;                     // A7h, already applied to pixels
+  bool entire_on = 10;                   // A5h, already applied to pixels
+  // Frames the firmware wrote, as the chip counts them (one per transfer
+  // that wrote display RAM): the difference between two frames over their
+  // sim_us is the firmware's real rate.
+  uint32 frames_written = 11;
+  // Rows one byte of the chip's RAM spans: 8 for an SSD1306's pages (glass
+  // row y lies in page y / 8, bit y % 8 before remapping), 0 for a RAM in rows.
+  uint32 rows_per_byte = 12;
+}

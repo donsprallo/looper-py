@@ -10038,3 +10038,71 @@ class DeviceRegisterWrite(_message.Message):
     value: int
     undo: bool
     def __init__(self, register_id: _Optional[int] = ..., value: _Optional[int] = ..., undo: _Optional[bool] = ...) -> None: ...
+
+class DisplayList(_message.Message):
+    __slots__ = ("displays", "empty_text")
+    DISPLAYS_FIELD_NUMBER: _ClassVar[int]
+    EMPTY_TEXT_FIELD_NUMBER: _ClassVar[int]
+    displays: _containers.RepeatedCompositeFieldContainer[DisplayEntry]
+    empty_text: str
+    def __init__(self, displays: _Optional[_Iterable[_Union[DisplayEntry, _Mapping]]] = ..., empty_text: _Optional[str] = ...) -> None: ...
+
+class DisplayEntry(_message.Message):
+    __slots__ = ("name", "model", "width", "height", "depth", "target_text", "unavailable_text")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    MODEL_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    DEPTH_FIELD_NUMBER: _ClassVar[int]
+    TARGET_TEXT_FIELD_NUMBER: _ClassVar[int]
+    UNAVAILABLE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    model: str
+    width: int
+    height: int
+    depth: int
+    target_text: str
+    unavailable_text: str
+    def __init__(self, name: _Optional[str] = ..., model: _Optional[str] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., depth: _Optional[int] = ..., target_text: _Optional[str] = ..., unavailable_text: _Optional[str] = ...) -> None: ...
+
+class DisplayChoice(_message.Message):
+    __slots__ = ("name",)
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    def __init__(self, name: _Optional[str] = ...) -> None: ...
+
+class DisplayWatch(_message.Message):
+    __slots__ = ("name", "max_frames_per_second")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    MAX_FRAMES_PER_SECOND_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    max_frames_per_second: int
+    def __init__(self, name: _Optional[str] = ..., max_frames_per_second: _Optional[int] = ...) -> None: ...
+
+class DisplayFrame(_message.Message):
+    __slots__ = ("name", "sim_us", "width", "height", "depth", "pixels", "display_on", "contrast", "inverted", "entire_on", "frames_written", "rows_per_byte")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    SIM_US_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    DEPTH_FIELD_NUMBER: _ClassVar[int]
+    PIXELS_FIELD_NUMBER: _ClassVar[int]
+    DISPLAY_ON_FIELD_NUMBER: _ClassVar[int]
+    CONTRAST_FIELD_NUMBER: _ClassVar[int]
+    INVERTED_FIELD_NUMBER: _ClassVar[int]
+    ENTIRE_ON_FIELD_NUMBER: _ClassVar[int]
+    FRAMES_WRITTEN_FIELD_NUMBER: _ClassVar[int]
+    ROWS_PER_BYTE_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    sim_us: int
+    width: int
+    height: int
+    depth: int
+    pixels: bytes
+    display_on: bool
+    contrast: int
+    inverted: bool
+    entire_on: bool
+    frames_written: int
+    rows_per_byte: int
+    def __init__(self, name: _Optional[str] = ..., sim_us: _Optional[int] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., depth: _Optional[int] = ..., pixels: _Optional[bytes] = ..., display_on: _Optional[bool] = ..., contrast: _Optional[int] = ..., inverted: _Optional[bool] = ..., entire_on: _Optional[bool] = ..., frames_written: _Optional[int] = ..., rows_per_byte: _Optional[int] = ...) -> None: ...

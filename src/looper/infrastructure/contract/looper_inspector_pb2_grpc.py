@@ -779,6 +779,21 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DeviceRegisterWrite.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
                 _registered_method=True)
+        self.ObserveDisplays = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveDisplays',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayList.FromString,
+                _registered_method=True)
+        self.ReadDisplay = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ReadDisplay',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayChoice.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayFrame.FromString,
+                _registered_method=True)
+        self.WatchDisplay = channel.unary_stream(
+                '/looper.inspector.v3.Inspector/WatchDisplay',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayWatch.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayFrame.FromString,
+                _registered_method=True)
         self.Pair = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/Pair',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PairRequest.SerializeToString,
@@ -2026,6 +2041,32 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ObserveDisplays(self, request, context):
+        """---- Displays of simulated chips (looper-srv#94) ----
+        Every device whose component.toml has [component.display] (an SSD1306),
+        with its geometry as the chip's view says now.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ReadDisplay(self, request, context):
+        """One display's picture now, as its glass shows it.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def WatchDisplay(self, request, context):
+        """A display's picture whenever it changes, at most max_frames_per_second
+        (default 30, at most 60): the first frame at once, then only frames that
+        differ from the one before. Nothing while the simulation is held. Ends
+        when the client leaves; a refusal (no such display) ends it at once.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def Pair(self, request, context):
         """---- Server ----
         Trade a pairing code for a token. Only over TLS, on a server that
@@ -2783,6 +2824,21 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.WriteDeviceRegister,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DeviceRegisterWrite.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.SerializeToString,
+            ),
+            'ObserveDisplays': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveDisplays,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayList.SerializeToString,
+            ),
+            'ReadDisplay': grpc.unary_unary_rpc_method_handler(
+                    servicer.ReadDisplay,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayChoice.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayFrame.SerializeToString,
+            ),
+            'WatchDisplay': grpc.unary_stream_rpc_method_handler(
+                    servicer.WatchDisplay,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayWatch.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayFrame.SerializeToString,
             ),
             'Pair': grpc.unary_unary_rpc_method_handler(
                     servicer.Pair,
@@ -6813,6 +6869,87 @@ class Inspector:
             '/looper.inspector.v3.Inspector/WriteDeviceRegister',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DeviceRegisterWrite.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ObserveDisplays(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveDisplays',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayList.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ReadDisplay(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ReadDisplay',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayChoice.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayFrame.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def WatchDisplay(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_stream(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/WatchDisplay',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayWatch.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayFrame.FromString,
             options,
             channel_credentials,
             insecure,
