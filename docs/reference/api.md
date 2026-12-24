@@ -20,6 +20,7 @@ looper.ExchangeCondition, looper.AnalogCondition  # trigger conditions on a bus'
 looper.SequenceCondition                          # a trigger condition: one condition, then another within a window
 looper.Exchange                                   # an exchange the stream recorded
 looper.CallSite, looper.PinChange                 # the line of the firmware behind an event
+looper.FirmwareCall                               # a call of the firmware into its hardware layer
 looper.PinLevel, looper.Polarity, looper.Comparison
 looper.TriggerMode, looper.TriggerState
 looper.SimulationRefusedError, looper.SimulationUnreachableError
@@ -244,6 +245,24 @@ assert pauses == {500_000}
 ```
 
 The recording begins with the level the firmware set the pin up with.
+
+`simulation.calls()` is the journal of the firmware's calls into the hardware
+layer, `simulation.calls("adapter_blinky_gpio_set")` those of one function.
+`timings()` counts; this says in which order and when, and from which line:
+
+```python
+first = simulation.calls()[:2]
+assert [call.function for call in first] == ["adapter_blinky_millis", "adapter_blinky_gpio_set"]
+
+later = simulation.calls("adapter_blinky_gpio_set", since_us=100_000)[0]
+line = simulation.call_sites([later.call_site])[later.call_site].place_text
+```
+
+The journal needs `record_calls = true` in `looper.toml` and is empty without.
+
+```{eval-rst}
+.. autoclass:: looper.FirmwareCall
+```
 
 ## PWM outputs
 

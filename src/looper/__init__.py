@@ -222,6 +222,7 @@ from looper.domain.model.content_conditions import (
 )
 from looper.domain.model.displays import DisplayEntry, DisplayFrame
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
+from looper.domain.model.journal import FirmwareCall
 from looper.domain.model.pwm import (
     PinMeasurement,
     PwmChange,
@@ -518,6 +519,7 @@ __all__ = [
     "Delay",
     "CompareSettings",
     "PinDelay",
+    "FirmwareCall",
     "SampleMode",
     "SampleSettings",
     "LimitSettings",

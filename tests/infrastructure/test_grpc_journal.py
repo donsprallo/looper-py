@@ -9,7 +9,7 @@ from typing import Any
 import grpc
 import pytest
 
-from looper import PinChange
+from looper import FirmwareCall, PinChange
 from looper.domain.model.journal import JournalSelection
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
@@ -77,3 +77,20 @@ def test_a_page_carries_the_edges_and_where_it_stands(
         PinChange(pin_id=3, sim_us=120, high=True, source="firmware", event_seq=7),
     )
     assert (page.next_event_seq, page.sim_now_us, page.lost.by_retention) == (9, 800, 4)
+
+
+def test_calls_are_asked_for_by_function_and_carry_their_line(
+    served: tuple[JournalServicer, GrpcInspector],
+) -> None:
+    servicer, inspector = served
+    call = contract.Call(function="gpio_set", peripheral="gpio", call_site=0x401000)
+    servicer.batch = contract.EventBatch(
+        events=[contract.Event(event_seq=2, sim_us=5, call=call)], next_event_seq=3
+    )
+
+    page = inspector.read_journal(1, JournalSelection("calls", functions=("gpio_set",)))
+
+    (asked,) = servicer.asked
+    assert list(asked.filter.kinds) == [contract.EVENT_KIND_CALL]
+    assert list(asked.filter.call_functions) == ["gpio_set"]
+    assert page.calls == (FirmwareCall("gpio_set", "gpio", 5, 0x401000, 2),)

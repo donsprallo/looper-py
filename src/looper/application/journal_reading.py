@@ -17,11 +17,11 @@ from looper.application.event_window import DEADLINE_SECONDS, POLL_SECONDS
 from looper.application.ports import Inspector, SimulationRefusedError, SimulationUnreachableError
 from looper.domain.model import Pin
 from looper.domain.model.call_sites import PinChange
-from looper.domain.model.journal import JournalPage, JournalSelection
+from looper.domain.model.journal import FirmwareCall, JournalPage, JournalSelection
 
 
 class JournalReading:
-    """The recorded edges of a pin."""
+    """The recorded edges of a pin and calls of the firmware."""
 
     _inspector: Inspector
 
@@ -49,16 +49,37 @@ class JournalReading:
         pages = self._journal("pins", since_us, pin_ids=(pin_id,))
         return tuple(one for page in pages for one in page.pin_changes)
 
+    def calls(self, function: str = "", since_us: int = 0) -> tuple[FirmwareCall, ...]:
+        """Every recorded call into the hardware layer, oldest first.
+
+        How often a function was called is `timings`; this is the order and
+        the moment of each call: ``[call.function for call in
+        simulation.calls()][:2]`` is what the firmware did first. Empty when
+        the build does not record calls (``record_calls = true`` in
+        looper.toml).
+
+        Args:
+            function: Only the calls of this adapter function.
+            since_us: Only from this simulated microsecond on.
+
+        Raises:
+            SimulationRefusedError: If another client cleared the recording meanwhile.
+        """
+        functions = (function,) if function else ()
+        pages = self._journal("calls", since_us, functions=functions)
+        return tuple(one for page in pages for one in page.calls)
+
     def _journal(
         self,
         kind: str,
         since_us: int,
         pin_ids: tuple[int, ...] = (),
+        functions: tuple[str, ...] = (),
     ) -> Iterator[JournalPage]:
         """Page after page of one kind, up to the time the clock stands at now."""
         whole_number("since_us", since_us)
         run = self._inspector.run_state()
-        selection = JournalSelection(kind, since_us, run.now_us, pin_ids)
+        selection = JournalSelection(kind, since_us, run.now_us, pin_ids, functions)
         return _pages(self._inspector, run.epoch, selection)
 
 

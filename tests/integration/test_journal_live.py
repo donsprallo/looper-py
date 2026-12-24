@@ -42,3 +42,32 @@ def test_the_led_s_edges_are_half_a_second_apart(simulation: looper.Simulation) 
     assert {round(pause / 1000) for pause in pauses} == {500}
     assert all(edge.by_firmware for edge in edges)
     assert [edge.high for edge in edges[:2]] in ([True, False], [False, True])
+
+
+FIRST_CALLS = ["adapter_blinky_millis", "adapter_blinky_gpio_set"]
+
+
+def test_the_constructor_s_calls_are_the_first_of_every_boot(
+    simulation: looper.Simulation,
+) -> None:
+    simulation.advance(0.7)
+    reset_us = simulation.run_state().now_us
+    simulation.reset()
+    simulation.advance(0.01)
+
+    first_boot, second_boot = simulation.calls(), simulation.calls(since_us=reset_us)
+
+    assert [call.function for call in first_boot[:2]] == FIRST_CALLS
+    assert [call.function for call in second_boot[:2]] == FIRST_CALLS
+    assert (first_boot[0].sim_us, second_boot[0].sim_us) == (0, reset_us)
+
+
+def test_the_calls_of_one_function_name_their_line(simulation: looper.Simulation) -> None:
+    simulation.advance(1.2)
+
+    # The very first calls come with an address the server cannot name yet.
+    calls = simulation.calls("adapter_blinky_gpio_set", since_us=100_000)
+
+    assert {call.function for call in calls} == {"adapter_blinky_gpio_set"}
+    place = simulation.call_sites([calls[0].call_site])[calls[0].call_site]
+    assert place.place_text.startswith("board_io.cpp:")

@@ -1,4 +1,4 @@
-"""The recorded events read by kind: a pin's edges."""
+"""The recorded events read by kind: a pin's edges, the calls of the firmware."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import replace
 import pytest
 
 from doubles import ScriptedInspector
-from looper import Pin, PinChange, Simulation, SimulationRefusedError
+from looper import FirmwareCall, Pin, PinChange, Simulation, SimulationRefusedError
 from looper.application import journal_reading
 from looper.domain.model.event_loss import EventLoss
 
@@ -86,3 +86,25 @@ def test_a_whole_reading_does_not_warn(inspector: ScriptedInspector) -> None:
     with warnings.catch_warnings():
         warnings.simplefilter("error")
         Simulation(inspector).pin_edges("LED")
+
+
+CALLS = tuple(
+    FirmwareCall(function, sim_us=100 * number, event_seq=number)
+    for number, function in enumerate(("millis", "gpio_set", "millis", "millis"))
+)
+
+
+def test_the_calls_come_in_their_order(inspector: ScriptedInspector) -> None:
+    inspector.recorded = CALLS
+
+    calls = Simulation(inspector).calls()
+
+    assert [one.function for one in calls] == ["millis", "gpio_set", "millis", "millis"]
+
+
+def test_the_calls_of_one_function_since_a_moment(inspector: ScriptedInspector) -> None:
+    inspector.recorded = CALLS
+
+    calls = Simulation(inspector).calls("millis", since_us=100)
+
+    assert [one.sim_us for one in calls] == [200, 300]
