@@ -235,6 +235,7 @@ def test_the_starters_are_listed_and_available_on_blinky(simulation: looper.Simu
         "mains_zero_cross",
         "frequency_sweep",
         "phase_angle_dimmer",
+        "bldc_drive",
         # The part starters of looper-models (device page stage 2).
         "potentiometer",
         "hall_sensors",
