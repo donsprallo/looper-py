@@ -13,9 +13,11 @@ from typing import TYPE_CHECKING
 from looper.application.arguments import finite_seconds
 from looper.application.interrupt_subjects import UNITS
 from looper.domain.checks.call_site_checks import SetFrom
+from looper.domain.checks.leg_checks import TakesLegs
 from looper.domain.checks.pin_checks import DelayBetween, PinFrequencyBetween, PulseWidthBetween
 from looper.domain.checks.pwm_checks import DutyBetween, PwmFrequency, ReachesDuty, StaysOff
 from looper.domain.model.pwm import PinDelay
+from looper.domain.model.pwm_legs import PwmLeg
 from looper.domain.model.triggers import Polarity
 
 if TYPE_CHECKING:
@@ -56,6 +58,20 @@ class PwmExpectation:
     def stays_off(self) -> Expectations:
         """Expect the output to be off for the whole window."""
         return self._expectations.add(StaysOff(self._name))
+
+    def takes_legs(self, *legs: PwmLeg) -> Expectations:
+        """Expect a PWM leg to take these states in the window, one straight after the other.
+
+        ``expect.pwm("U").takes_legs(PwmLeg.CHOP, PwmLeg.OFF, PwmLeg.LOW)``.
+        The state the window begins in counts as the first; a change of the
+        duty alone is no new state, and a stopped output is ``OFF``.
+
+        Raises:
+            ValueError: If no state is named, or the same one twice in a row.
+        """
+        check = TakesLegs(self._name, tuple(PwmLeg(leg) for leg in legs))
+        self._expectations.reads_pwm_leg(self._name)
+        return self._expectations.add(check)
 
 
 class PinExpectation:

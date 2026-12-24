@@ -66,7 +66,7 @@ which remains as a deprecated alias).
 | `firmware_name`, `definition_path` | what the server said about it |
 | `clock_mode`, `simulated_seconds`, `advance(seconds)`, `advance_microseconds(us)` | how the clock goes (halted, paced or max), where it is, and running a halted one for a span |
 | `pins()`, `toggle_pin(pin_id)` | the pins, and driving an input |
-| `pwms()`, `pwm(name)` | the PWM outputs of `contract.toml` with their state now: `.duty`, `.frequency_hz`, `.enabled`, `.text` |
+| `pwms()`, `pwm(name)` | the PWM outputs of `contract.toml` with their state now: `.duty`, `.frequency_hz`, `.enabled`, `.text`; a half bridge's `.leg` and `.deadtime_ns` |
 | `board()`, `board_state()` | the device as a block diagram -- MCU, ports with what drives and reads them, buses with their taps, devices, notes, `revision` -- and its live state: levels, values, exchanges per tap and per bus |
 | `apply_signal(channel_id, looper.Signal(...))` | a generated signal on an analog input |
 | `apply_signal_graph(looper.SignalGraph()...)`, `signal_graph()` | a graph of generators, operations, comparators, limits (`.limit(key, in, low=..., high=...)`, each limit a number or a node it links) and slew rates (`.slew_rate(key, in, rise=..., fall=...)`, in units per second) on inputs and pins, and what each block gives now, a limit's `fault_text` among it |
@@ -87,7 +87,8 @@ which remains as a deprecated alias).
 | `check.channel(id, name)` | `stays_between(low, high)`, `reaches(value, tolerance, within_seconds)` |
 | `check.bus(id, name)` | `nothing_refused()`, `carried_at_least(count)` |
 | `check.call(function)` | `was_answered()`, `happened_at_least(count)`, `happened_at(hertz, tolerance)` |
-| `check.pwm(name)` | `duty_between(low, high)`, `frequency(hertz, tol)`, `reaches_duty(duty, within_s)`, `stays_off()` |
+| `check.pwm(name)` | `duty_between(low, high)`, `frequency(hertz, tol)`, `reaches_duty(duty, within_s)`, `stays_off()`, `takes_legs(*legs)` -- the states a half bridge takes, one straight after the other |
+| `check.commutation("U", "V", "W")` | `follows(looper.SIX_STEP_FORWARD)` -- the phases of a motor commutate in the table's order, one electrical turn at least |
 | `check.pin(name)` | `pulse_width_between(low, high, unit="us")`, `frequency_between(low_hz, high_hz)` |
 | `check.memory()` | `never_allocates()`, `peak_below(bytes)`, `nothing_leaked()` |
 | `check.footprint()` | `within_budget()`, `within_budget("RAM")` -- the cross build fits its budgets |

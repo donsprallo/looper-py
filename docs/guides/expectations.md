@@ -172,6 +172,71 @@ the window -- even at its start -- counts from the window's first
 microsecond, in `duty_between`, `frequency` and `reaches_duty` alike. Only a
 new boot of the firmware starts an output as the contract does, off.
 
+## PWM legs and commutation
+
+A PWM output with `complementary = true` in `contract.toml` is a **leg**, a half
+bridge with a high and a low switch and a dead time between them. What its
+switches are set to is one of five states, `looper.PwmLeg`: `CHOP` (both by the
+duty), `CHOP_HIGH` (only the high one), `HIGH`, `LOW` and `OFF` (the phase
+floats). While the output is stopped neither switch conducts, and the checks
+here count it as `OFF`.
+
+`takes_legs(...)` expects one leg to take some states one straight after the
+other, once in the window at least:
+
+```python
+from looper import SIX_STEP_FORWARD, PwmLeg
+
+check.pwm("U").takes_legs(PwmLeg.CHOP, PwmLeg.OFF, PwmLeg.LOW)
+```
+
+`check.commutation(*phases)` is about the legs of one motor together.
+`follows(table)` expects every joint state of the phases to be the step of the
+table after the one before it:
+
+```python
+check.commutation("U", "V", "W").follows(SIX_STEP_FORWARD)
+```
+
+```text
+ok    commutation of U, V, W: expected 6 steps in their order, 6 commutations or more, saw 11 commutations in order
+FAIL  commutation of U, V, W: expected 6 steps in their order, 6 commutations or more, saw step 2 (U chop, V off, W low) followed at 1.833 ms by step 4 (U low, V chop, W off) – 1 step skipped, expected step 3 (U off, V chop, W low); commutations in order before it: 1
+```
+
+- Phases that change at the same nanosecond make one step, whatever the order
+  of their events. Without `commutation = "event"` in the contract, firmware that
+  sets the phases one after the other while time passes takes states in between,
+  and they fail as no step of the table.
+- The window may begin at any step, and a motor at rest -- every phase floating or
+  stopped -- may be started within it. From the first step on, a step skipped or
+  taken back fails, and so does a phase left floating, a stop, or the same step
+  again after a stop.
+- `follows(table, at_least=...)` is how many commutations the window has to hold.
+  Left out it is one round of the table, an electrical turn, so a motor that
+  never turned fails. Make the window long enough: at 3000 rpm with four pole
+  pairs a turn takes 5 ms.
+- `SIX_STEP_BACKWARD` is the other direction. Firmware that switches otherwise has a
+  table of its own: a list of steps, one state per phase in the order you named
+  them.
+- A commutation to the step the phases are in already changes nothing, so the
+  simulation records nothing and it is not seen here. Neither is a change of the duty
+  alone a step.
+- If events were lost that may have been changes of a leg, or the firmware was reset
+  within the window, both checks fail with `saw not judged, ...` and say what was
+  lost.
+
+There is no expectation that the dead time is kept: a leg cannot violate it, so
+the check could never fail. Compare the contract's dead time with what the
+switches' data sheet asks for:
+
+```python
+assert simulation.pwm("U").deadtime_ns >= 400
+```
+
+A simulation without legs refuses the evaluation with `SimulationRefusedError`,
+naming `CAPABILITY_PWM_LEGS`. To feed a leg into a motor model, see
+[Setting the scene](scene.md#a-model-behind-pwm-legs).
+
 ## Pulses on a pin
 
 `check.pin(name)` is about the pulses on a pin the firmware registered, by

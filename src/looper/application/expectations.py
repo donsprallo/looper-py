@@ -22,6 +22,7 @@ from typing import Any
 
 from looper.application.arguments import finite_seconds, microseconds_of
 from looper.application.call_site_window import CallSiteWindow
+from looper.application.commutation_subjects import CommutationExpectation
 from looper.application.event_window import WindowReader
 from looper.application.interrupt_subjects import (
     DmaExpectation,
@@ -183,6 +184,10 @@ class Expectations:
         """Expect something of one PWM output, by its name in contract.toml."""
         return PwmExpectation(self, name)
 
+    def commutation(self, *phases: str) -> CommutationExpectation:
+        """Expect something of PWM legs together, a motor's phases by their contract names."""
+        return CommutationExpectation(self, phases)
+
     def pin(self, name: str) -> PinExpectation:
         """Expect something of one pin, by the name the firmware registered.
 
@@ -194,6 +199,10 @@ class Expectations:
     def reads_pwm(self, name: str) -> None:
         """Have the window read an output at its start and measure it at its end."""
         self._pulses.wants_pwm(name)
+
+    def reads_pwm_leg(self, name: str) -> None:
+        """Have the window read an output as a leg, which needs a server with PWM legs."""
+        self._pulses.wants_leg(name)
 
     def measures_pin(self, name: str) -> None:
         """Have the window measure a pin's pulses at its end."""
@@ -258,7 +267,7 @@ class Expectations:
         before = self._inspector.run_state()
         if before.hold_reason:
             raise SimulationRefusedError(before.hold_reason)
-        self._pulses.begin()
+        self._pulses.begin(before.now_us)
         self._call_sites.begin()
         if self._recorded_sources:
             # At least in summary, so that nothing another client records is taken away.

@@ -76,6 +76,17 @@ class EventLoss:
             _merged(self.rings, other.rings),
         )
 
+    def may_include(self, ring: str) -> bool:
+        """Whether events of one ring may be among the lost ones.
+
+        Not when the simulation counted every one of them in other rings: a
+        fast channel that overran its samples took no PWM change with it.
+        """
+        if self.total > self.in_the_ring:
+            return True
+        counted = sum(one.dropped for one in self.rings)
+        return counted < self.in_the_ring or any(one.ring == ring for one in self.rings)
+
     def note(self) -> str:
         """``, and 7 events the recording could not keep (7 overwritten in ...)``, or nothing."""
         if self.total == 0:

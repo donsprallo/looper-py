@@ -20,11 +20,23 @@ Fails with `saw nothing recorded` when the channel recorded nothing.
 | `frequency(hertz, tol=0.01)` | the lowest and highest frequency while on lie within `hertz` ± `tol` (relative) | `saw 20.0 kHz`; a range when it changed |
 | `reaches_duty(duty, within_s=inf, tolerance=0.001)` | the output is on at `duty` ± `tolerance` no later than `within_s` after the window's start | `saw reached after 0.02 s` |
 | `stays_off()` | the output is off the whole window | `saw off` |
+| `takes_legs(*legs)` | the leg takes these `PwmLeg` states one straight after the other, once at least | `saw taken from 1.833 ms` |
 
 An output the contract does not list fails with `no PWM output named 'X'; the
 contract lists ...`. Without `CAPABILITY_PWM`, `evaluate()` raises
 `SimulationRefusedError`. `simulation.pwm(name)` reads one output now:
 `.duty`, `.frequency_hz`, `.enabled`, `.text`.
+
+## Commutation -- `check.commutation(*phases)`
+
+| Expectation | Met when | Outcome when met |
+| --- | --- | --- |
+| `follows(table, at_least=len(table))` | every joint state of the phases is the step of the cyclic `table` after the one before it, over at least `at_least` commutations | `saw 11 commutations in order` |
+
+The tables `looper.SIX_STEP_FORWARD` and `looper.SIX_STEP_BACKWARD` come with the
+library. This check and `takes_legs` fail with `saw not judged, ...` when events that
+may be changes of a leg were lost or the firmware was reset within the window.
+Without `CAPABILITY_PWM_LEGS`, `evaluate()` raises `SimulationRefusedError`.
 
 ## Pulses on a pin -- `check.pin(name)`
 
