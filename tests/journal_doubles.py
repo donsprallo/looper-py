@@ -5,6 +5,7 @@ from __future__ import annotations
 from looper.domain.model.call_sites import PinChange
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.journal import FirmwareCall, JournalPage, JournalSelection
+from looper.domain.model.tasks import Tasks, TaskSwitch
 
 #: How many event numbers one page covers, so that paging is exercised.
 PAGE_NUMBERS = 2
@@ -14,12 +15,16 @@ class ScriptedJournal:
     """Cuts pages out of a fixed recording, as the server does: by time first, then by number."""
 
     def __init__(self) -> None:
-        self.recorded: tuple[PinChange | FirmwareCall, ...] = ()
+        self.recorded: tuple[PinChange | FirmwareCall | TaskSwitch, ...] = ()
+        self.tasks = Tasks()
         self.journal_asks: list[JournalSelection] = []
         self.journal_lost = EventLoss()
         self.journal_cleared = False
         self.journal_reads_behind = 0
         self.journal_now_us = 0
+
+    def read_tasks(self) -> Tasks:
+        return self.tasks
 
     def read_journal(
         self, epoch: int, selection: JournalSelection, from_event_seq: int | None = None
@@ -50,6 +55,11 @@ class ScriptedJournal:
                 if isinstance(one, FirmwareCall)
                 and selection.kind == "calls"
                 and (not selection.functions or one.function in selection.functions)
+            ),
+            task_switches=tuple(
+                one
+                for one in kept
+                if isinstance(one, TaskSwitch) and selection.kind == "task switches"
             ),
             next_event_seq=max(start, stop),
             sim_now_us=self.journal_now_us,

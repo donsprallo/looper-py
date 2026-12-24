@@ -270,6 +270,7 @@ from looper.domain.model.switching import (
 )
 from looper.domain.model.switching_marks import SwitchingMark, SwitchingMarkKind
 from looper.domain.model.target import BoardFault, FaultBit, Target
+from looper.domain.model.tasks import Task, Tasks, TaskSwitch
 from looper.infrastructure.bench_run import BenchProLockedError
 from looper.infrastructure.looper_cli import LooperCliError, ServerStartError
 from looper.starting import ContractMismatchError, attach_board, connect, run, run_bench, servers
@@ -520,6 +521,9 @@ __all__ = [
     "CompareSettings",
     "PinDelay",
     "FirmwareCall",
+    "Task",
+    "TaskSwitch",
+    "Tasks",
     "SampleMode",
     "SampleSettings",
     "LimitSettings",

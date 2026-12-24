@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 from looper.domain.model.call_sites import UNKNOWN_CALL_SITE, PinChange
 from looper.domain.model.event_loss import EventLoss
+from looper.domain.model.tasks import TaskSwitch
 
 
 @dataclass(frozen=True)
@@ -38,7 +39,7 @@ class JournalSelection:
     """Which events to read, and from when to when.
 
     Attributes:
-        kind: ``pins`` or ``calls``.
+        kind: ``pins``, ``calls`` or ``task switches``.
         since_us: The first simulated microsecond read.
         until_us: The last simulated microsecond read.
         pin_ids: For ``pins``: these pins; empty for every one.
@@ -59,6 +60,7 @@ class JournalPage:
     Attributes:
         pin_changes: The pins that changed level.
         calls: The calls into the hardware layer.
+        task_switches: The scheduler's switches.
         next_event_seq: Where the next page begins; a page can be empty
             while more events follow.
         sim_now_us: How far the recording had got when the page was cut.
@@ -68,6 +70,7 @@ class JournalPage:
 
     pin_changes: tuple[PinChange, ...] = ()
     calls: tuple[FirmwareCall, ...] = ()
+    task_switches: tuple[TaskSwitch, ...] = ()
     next_event_seq: int = 0
     sim_now_us: int = 0
     lost: EventLoss = field(default_factory=EventLoss)

@@ -74,6 +74,7 @@ from looper.infrastructure.grpc_restart import GrpcRestartCalls
 from looper.infrastructure.grpc_scenario_runs import GrpcScenarioRunCalls
 from looper.infrastructure.grpc_switching import GrpcSwitchingCalls
 from looper.infrastructure.grpc_target_views import GrpcTargetViewCalls
+from looper.infrastructure.grpc_tasks import GrpcTaskCalls
 from looper.infrastructure.secure_channel import (
     CertificateMismatchError,
     NetworkCredentials,
@@ -133,6 +134,7 @@ class GrpcInspector(
     GrpcDisplayCalls,
     GrpcEventCalls,
     GrpcJournalCalls,
+    GrpcTaskCalls,
     Inspector,
 ):
     """The inspector contract, spoken to a server at one address."""

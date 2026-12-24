@@ -18,10 +18,11 @@ from looper.application.ports import Inspector, SimulationRefusedError, Simulati
 from looper.domain.model import Pin
 from looper.domain.model.call_sites import PinChange
 from looper.domain.model.journal import FirmwareCall, JournalPage, JournalSelection
+from looper.domain.model.tasks import Tasks, TaskSwitch
 
 
 class JournalReading:
-    """The recorded edges of a pin and calls of the firmware."""
+    """The recorded edges, calls and task switches, and the tasks themselves."""
 
     _inspector: Inspector
 
@@ -68,6 +69,26 @@ class JournalReading:
         functions = (function,) if function else ()
         pages = self._journal("calls", since_us, functions=functions)
         return tuple(one for page in pages for one in page.calls)
+
+    def tasks(self) -> Tasks:
+        """The tasks of the firmware's RTOS as they stand.
+
+        ``simulation.tasks().task("consumer").priority``. Without an RTOS
+        there are none, and ``state_text`` says why.
+        """
+        return self._inspector.read_tasks()
+
+    def task_switches(self, since_us: int = 0) -> tuple[TaskSwitch, ...]:
+        """Every recorded switch of the scheduler, oldest first; none without an RTOS.
+
+        Args:
+            since_us: Only from this simulated microsecond on.
+
+        Raises:
+            SimulationRefusedError: If another client cleared the recording meanwhile.
+        """
+        pages = self._journal("task switches", since_us)
+        return tuple(one for page in pages for one in page.task_switches)
 
     def _journal(
         self,
