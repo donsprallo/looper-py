@@ -49,7 +49,7 @@ of [`looper-gui`](../looper-gui) look at one simulation together.
 | --- | --- |
 | `looper.run(definition, virtual=..., build=..., server=...)` | starts `looper-srv run` for a build definition and attaches to it; closing stops it |
 | `looper.connect(address)` | attaches to a `looper-srv run` that is already serving |
-| `looper.run_bench("bench.toml", build=..., server=...)` | starts `looper-srv run --bench` for devices whose CAN buses are joined (Pro) and attaches to each device's server; `bench.member("gateway")` is a `Simulation`, `bench.advance(s)`, `bench.hold()` and `bench.state()` act on the whole bench |
+| `looper.run_bench("bench.toml", build=..., state=..., server=...)` | starts `looper-srv run --bench` for devices whose CAN buses are joined (Pro) and attaches to each device's server; `bench.member("gateway")` is a `Simulation`, `bench.advance(s)`, `bench.hold()` and `bench.state()` act on the whole bench |
 
 The command that runs the server is looked up in this order: the argument
 `server=`, the `LOOPER_SRV` environment variable, and then `looper-srv` on the

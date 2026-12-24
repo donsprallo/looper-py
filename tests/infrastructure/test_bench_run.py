@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 
+import looper
 from looper import BenchProLockedError, ProFeatureLockedError, ServerStartError
 from looper.infrastructure.bench_run import BenchAddresses, BenchCommand, BenchRun
 
@@ -97,3 +98,20 @@ def test_a_bench_that_does_not_fit_is_a_start_error_with_the_server_s_sentence(
         BenchRun.start(a_command(stand_in, "unfit"))
 
     assert not isinstance(failed.value, ProFeatureLockedError)
+
+
+def test_a_bench_keeps_its_members_state_as_a_run_does(tmp_path: Path) -> None:
+    def switches(state: str | Path | None) -> list[str]:
+        command = BenchCommand(program=("looper-srv",), bench_file=Path("b.toml"), state=state)
+        return [one for one in command.arguments() if "state-dir" in one or one == "--fresh"]
+
+    assert switches(None) == []
+    assert switches("keep") == []
+    assert switches("fresh") == ["--fresh"]
+    assert switches(tmp_path / "fresh") == [f"--state-dir={(tmp_path / 'fresh').resolve()}"]
+
+
+@pytest.mark.parametrize("word", ["", "Fresh", "state"])
+def test_a_word_that_is_no_state_is_refused_before_a_bench_starts(word: str) -> None:
+    with pytest.raises(ValueError, match="a directory as a Path"):
+        looper.run_bench("b.toml", server="no-such-server", state=word)
