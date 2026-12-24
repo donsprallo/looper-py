@@ -226,6 +226,25 @@ memories](../guides/resets-and-memories.md) explains how they are used.
 .. autoclass:: looper.FlashMark
 ```
 
+## The recording, by kind
+
+What happened, read back after the run, oldest first. Each call waits until the
+recording has caught up with the clock, so that it can follow `advance`
+directly; `since_us` leaves out what was before that simulated microsecond. A
+recording with holes raises a `RuntimeWarning` that counts what is missing, each
+time it is read.
+
+`simulation.pin_edges(name)` is every change of a pin's level, as `PinChange`:
+
+```python
+simulation.advance(3.0)
+edges = simulation.pin_edges("LED_STATUS", since_us=1_000_000)
+pauses = {later.sim_us - earlier.sim_us for earlier, later in zip(edges, edges[1:])}
+assert pauses == {500_000}
+```
+
+The recording begins with the level the firmware set the pin up with.
+
 ## PWM outputs
 
 `simulation.pwms()` reads every PWM output of `contract.toml` with its state

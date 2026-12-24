@@ -27,6 +27,7 @@ from looper.application.chip_register_port import ChipRegisterInspector
 from looper.application.display_port import DisplayInspector
 from looper.application.graph_port import GraphInspector
 from looper.application.interrupt_port import InterruptInspector
+from looper.application.journal_port import JournalInspector
 from looper.application.life_port import LifeInspector
 from looper.application.pwm_port import PwmInspector
 from looper.application.restart_port import RestartInspector
@@ -98,6 +99,7 @@ class Inspector(
     ChipRegisterInspector,
     # looper-srv#94
     DisplayInspector,
+    JournalInspector,
     ABC,
 ):
     """Everything this library asks of a running simulation."""

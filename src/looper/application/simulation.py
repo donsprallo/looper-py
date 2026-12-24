@@ -28,6 +28,7 @@ from looper.application.event_stream import EventStream
 from looper.application.expectations import MICROSECONDS_PER_SECOND, Expectations
 from looper.application.findings_reading import complete_findings
 from looper.application.graph_switching import GraphSwitching
+from looper.application.journal_reading import JournalReading
 from looper.application.memories import Flash, Retained
 from looper.application.ports import Inspector, SimulationRefusedError
 from looper.application.race import Race
@@ -86,6 +87,7 @@ class Simulation(
     BreakoutAccess,
     BoardDebugging,
     DisplayReading,
+    JournalReading,
 ):
     """One running simulation, as a test sees it.
 
