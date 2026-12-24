@@ -44,6 +44,14 @@ def test_a_timer_of_one_millisecond_ticks_ten_times_in_ten_milliseconds(
     assert tick.handler == "HAL_TIM_PeriodElapsedCallback"
 
 
+def test_every_source_names_its_line(simulation: looper.Simulation) -> None:
+    simulation.advance(0.002)
+
+    interrupts = simulation.interrupts()
+
+    assert (interrupts.source("EXTI0").line, interrupts.source("TIM2").line) == (6, 28)
+
+
 def test_a_raised_source_runs_its_isr(simulation: looper.Simulation) -> None:
     simulation.advance(0.002)
 

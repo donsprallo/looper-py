@@ -17,6 +17,10 @@ class InterruptSource:
         name: Its name in contract.toml, ``EXTI0``.
         kind_text: What makes it due, ``timer, every 1 ms``.
         handler: The firmware's function that handles it; empty without one.
+        line: Its number on the interrupt controller, the ``line`` of
+            contract.toml as the build worked it out: 6 for ``EXTI0_IRQn``
+            on an STM32, a vector number on a PIC32. 0 as well before the
+            firmware called an interrupt role (`Interrupts.installed`).
         is_raisable: Whether a test may pend it.
         state_text: ``idle``, ``pending``, ``running`` or ``disabled``.
         period_us: A timer's configured period; 0 for any other source.
@@ -37,6 +41,7 @@ class InterruptSource:
     name: str
     kind_text: str = ""
     handler: str = ""
+    line: int = 0
     priority: int = 0
     enabled: bool = False
     pending: bool = False

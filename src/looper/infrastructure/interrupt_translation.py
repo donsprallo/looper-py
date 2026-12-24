@@ -46,6 +46,7 @@ def _source(source: contract.InterruptSourceView) -> InterruptSource:
         name=source.name,
         kind_text=source.kind_text,
         handler=source.handler,
+        line=source.line,
         priority=source.priority,
         enabled=source.enabled,
         pending=source.pending,

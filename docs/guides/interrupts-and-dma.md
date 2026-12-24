@@ -45,6 +45,7 @@ shows.
 | `source_id`, `name` | the number a pend names, and the name in `contract.toml` |
 | `kind_text` | what makes it due: `timer, every 1 ms`, `pin BOARD_PIN_BUTTON, rising edge` |
 | `handler` | the firmware's function that handles it; empty without one |
+| `line` | its number on the interrupt controller, the `line` of `contract.toml` as the build worked it out (`EXTI0_IRQn` is 6 on an STM32); 0 as well before the firmware called an interrupt role |
 | `priority`, `enabled`, `pending` | the line's priority (smaller is more urgent), and whether it is enabled and waiting now |
 | `raised`, `handled`, `lost` | how often it fell due, how often its ISR ran, how often it was lost behind a pending bit |
 | `latency_max_us`, `latency_mean_us` | due to start, in simulated time |
