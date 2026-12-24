@@ -29,6 +29,7 @@ from looper.domain.model.pwm import (
 
 #: The capabilities, as `Description.capabilities` names them.
 PWM_CAPABILITY = "pwm"
+PWM_LEGS_CAPABILITY = "pwm_legs"
 PIN_MEASURE_CAPABILITY = "pin_measure"
 PIN_DELAY_CAPABILITY = "pin_delay"
 
@@ -36,6 +37,10 @@ PIN_DELAY_CAPABILITY = "pin_delay"
 NO_PWM = (
     "this simulation has no PWM outputs (CAPABILITY_PWM): describe [pwm.NAME] in "
     "contract.toml, and run a looper-srv that knows them"
+)
+NO_PWM_LEGS = (
+    "this simulation has no PWM legs (CAPABILITY_PWM_LEGS): give the output "
+    "complementary = true in contract.toml, and run a looper-srv and a looper-rt that know them"
 )
 NO_PIN_MEASURE = (
     "this server does not measure a pin's pulses (CAPABILITY_PIN_MEASURE): "
@@ -79,6 +84,8 @@ class PulseWindow:
     def __init__(self, inspector: Inspector) -> None:
         self._inspector = inspector
         self._pwm_names: list[str] = []
+        self._reads_legs = False
+        self._read_at_us = 0
         self._pin_names: list[str] = []
         self._delays: list[PinDelay] = []
         self._start = PwmOutputs()
@@ -87,6 +94,11 @@ class PulseWindow:
         """Have the window read and measure this output."""
         if name not in self._pwm_names:
             self._pwm_names.append(name)
+
+    def wants_leg(self, name: str) -> None:
+        """Have the window read this output as a leg, which not every server has."""
+        self._reads_legs = True
+        self.wants_pwm(name)
 
     def wants_pin(self, name: str) -> None:
         """Have the window measure this pin."""
@@ -98,12 +110,15 @@ class PulseWindow:
         if delay not in self._delays:
             self._delays.append(delay)
 
-    def begin(self) -> None:
+    def begin(self, now_us: int) -> None:
         """Check what the server offers, and read the outputs before the recording is cleared.
 
+        `now_us` is the clock just before, by which `observed` knows whether
+        it moved on until the window began.
+
         Raises:
-            SimulationRefusedError: If the server has no PWM outputs or does
-                not measure pins, and an expectation needs them.
+            SimulationRefusedError: If the server has no PWM outputs or legs or
+                does not measure pins, and an expectation needs them.
         """
         if not self._pwm_names and not self._pin_names and not self._delays:
             return
@@ -114,6 +129,9 @@ class PulseWindow:
             require(description, PIN_DELAY_CAPABILITY, NO_PIN_DELAY)
         if self._pwm_names:
             self._start = read_outputs(self._inspector, description)
+            self._read_at_us = now_us
+        if self._reads_legs:
+            require(description, PWM_LEGS_CAPABILITY, NO_PWM_LEGS)
 
     def observed(
         self, start_us: int, end_us: int, changes: tuple[PwmChange, ...]
@@ -141,7 +159,8 @@ class PulseWindow:
                 continue
             measurement = self._inspector.measure_pwm(output.pwm_id, start_us, end_us)
             own = tuple(change for change in changes if change.pwm_id == output.pwm_id)
-            windows[name] = PwmWindow(output, start_us, own, measurement)
+            known = self._read_at_us == start_us
+            windows[name] = PwmWindow(output, start_us, own, measurement, known)
         return windows
 
     def _pin_measurements(
