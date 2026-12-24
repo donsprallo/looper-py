@@ -34,6 +34,7 @@ from looper.application.restart_port import RestartInspector
 from looper.application.scenario_port import ScenarioInspector
 from looper.application.switching_port import SwitchingInspector
 from looper.application.target_view_port import TargetViewInspector
+from looper.application.task_port import TaskInspector
 from looper.domain.model import (
     Bus,
     BusMessage,
@@ -100,6 +101,7 @@ class Inspector(
     # looper-srv#94
     DisplayInspector,
     JournalInspector,
+    TaskInspector,
     ABC,
 ):
     """Everything this library asks of a running simulation."""

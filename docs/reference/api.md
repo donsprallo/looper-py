@@ -21,6 +21,7 @@ looper.SequenceCondition                          # a trigger condition: one con
 looper.Exchange                                   # an exchange the stream recorded
 looper.CallSite, looper.PinChange                 # the line of the firmware behind an event
 looper.FirmwareCall                               # a call of the firmware into its hardware layer
+looper.Tasks, looper.Task, looper.TaskSwitch      # the tasks of the firmware's RTOS
 looper.PinLevel, looper.Polarity, looper.Comparison
 looper.TriggerMode, looper.TriggerState
 looper.SimulationRefusedError, looper.SimulationUnreachableError
@@ -262,6 +263,21 @@ The journal needs `record_calls = true` in `looper.toml` and is empty without.
 
 ```{eval-rst}
 .. autoclass:: looper.FirmwareCall
+```
+
+## The tasks of an RTOS
+
+`simulation.tasks()` reads the tasks as they stand,
+`simulation.task_switches(since_us)` the recorded switches between them; the
+guide [The tasks of an RTOS](../guides/tasks.md) explains how they are used.
+
+```{eval-rst}
+.. autoclass:: looper.Tasks
+   :members: task
+
+.. autoclass:: looper.Task
+
+.. autoclass:: looper.TaskSwitch
 ```
 
 ## PWM outputs

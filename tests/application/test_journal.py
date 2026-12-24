@@ -1,4 +1,4 @@
-"""The recorded events read by kind: a pin's edges, the calls of the firmware."""
+"""The recorded events read by kind: a pin's edges, the calls, the task switches."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from dataclasses import replace
 import pytest
 
 from doubles import ScriptedInspector
-from looper import FirmwareCall, Pin, PinChange, Simulation, SimulationRefusedError
+from looper import FirmwareCall, Pin, PinChange, Simulation, SimulationRefusedError, TaskSwitch
 from looper.application import journal_reading
 from looper.domain.model.event_loss import EventLoss
 
@@ -108,3 +108,15 @@ def test_the_calls_of_one_function_since_a_moment(inspector: ScriptedInspector) 
     calls = Simulation(inspector).calls("millis", since_us=100)
 
     assert [one.sim_us for one in calls] == [200, 300]
+
+
+def test_the_task_switches_say_why(inspector: ScriptedInspector) -> None:
+    inspector.recorded = (
+        TaskSwitch(0, "", "producer", "start"),
+        TaskSwitch(5, "producer", "consumer", "block", event_seq=1),
+        TaskSwitch(9, "consumer", "producer", "race", event_seq=2),
+    )
+
+    switches = Simulation(inspector).task_switches(since_us=1)
+
+    assert [one.reason for one in switches] == ["block", "race"]
