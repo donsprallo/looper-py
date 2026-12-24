@@ -5,12 +5,17 @@ compare, reload, on or off -- and every change of it is one event. The
 server measures duty, frequency and on time from those changes, and the
 pulse widths of a pin from its recorded edges; the numbers and every text
 here are the server's. Times are simulated microseconds.
+
+An output with ``complementary = true`` is a half bridge, a "leg": a high
+and a low switch, in one of the states of `PwmLeg`. A leg has its fields
+filled; any other output leaves them as they are by default.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from looper.domain.model.pwm_legs import PwmLeg
 from looper.domain.model.triggers import Polarity
 
 
@@ -29,6 +34,14 @@ class PwmOutput:
         text: ``20.0 kHz · 37.5 % · center``.
         state_text: ``on``, ``off`` or ``off – not started yet``.
         detail_text: The timer, the pin, the polarity and preload in one line.
+        complementary: Whether the output is a leg: a high and a low switch.
+        complementary_pin: The low switch's pin as the contract names it; empty for none.
+        deadtime_ns: The time between one switch's off and the other's on, in nanoseconds.
+        leg: What the leg's switches are set to; None for an output that is
+            no leg. While `enabled` is False neither switch conducts, whatever it says.
+        leg_text: That in the server's words: ``chopping, both switches``, ``floating``.
+        since_ns: From when a leg's state holds, to the nanosecond; 0 while
+            the contract's start holds.
     """
 
     pwm_id: int
@@ -51,6 +64,12 @@ class PwmOutput:
     state_text: str = ""
     output_text: str = ""
     detail_text: str = ""
+    complementary: bool = False
+    complementary_pin: str = ""
+    deadtime_ns: int = 0
+    leg: PwmLeg | None = None
+    leg_text: str = ""
+    since_ns: int = 0
 
 
 @dataclass(frozen=True)
@@ -84,8 +103,12 @@ class PwmChange:
         pwm_id: The output that changed.
         sim_us: When the new state began.
         enabled: Whether it runs from then on.
-        duty: Its duty from then on, 0 to 1.
+        duty: Its duty from then on, 0 to 1; a leg's effective one: 1 at
+            ``HIGH``, 0 at ``LOW`` and ``OFF``.
         period_ns: Its period from then on.
+        leg: What a leg's switches are set to from then on; None for an output that is no leg.
+        since_ns: From when a leg's new state holds, to the nanosecond; legs
+            that commutate together change at the same one.
     """
 
     pwm_id: int
@@ -93,6 +116,8 @@ class PwmChange:
     enabled: bool
     duty: float
     period_ns: int = 0
+    leg: PwmLeg | None = None
+    since_ns: int = 0
 
 
 @dataclass(frozen=True)
@@ -104,11 +129,14 @@ class PwmMeasurement:
             empty; ``note`` says which.
         duty: The mean duty while on; ``duty_min`` and ``duty_max`` its range.
         frequency_hz: The mean frequency while on, with its range.
-        high_width_ns: The mean active pulse while on.
+        high_width_ns: The mean active pulse while on; for a leg how long its
+            high switch conducts per period, the dead time taken off.
         on_us: How long it was on within the stretch.
         changes: How many changes the firmware made within it.
         text: All of it in one line, ``20.0 kHz · 41.7 % (37.5 % – 50.0 %) · ...``.
         note: Why nothing was measured, or what the log no longer keeps.
+        leg_text: The state a leg held through the whole stretch, in the
+            server's words; empty when it changed, and for an output that is no leg.
     """
 
     pwm_id: int
@@ -130,6 +158,7 @@ class PwmMeasurement:
     on_text: str = ""
     text: str = ""
     note: str = ""
+    leg_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -218,9 +247,13 @@ class PwmWindow:
         start_us: When the window began.
         changes: Its changes within the window, oldest first.
         measurement: The server's measurement of the window.
+        start_is_known: Whether `start` still held when the window began. A
+            clock that runs by itself moves on between the reading and the
+            window, and a change made then is in neither.
     """
 
     start: PwmOutput
     start_us: int
     changes: tuple[PwmChange, ...]
     measurement: PwmMeasurement
+    start_is_known: bool = True

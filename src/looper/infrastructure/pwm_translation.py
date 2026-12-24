@@ -11,12 +11,21 @@ from looper.domain.model.pwm import (
     PwmOutput,
     PwmOutputs,
 )
+from looper.domain.model.pwm_legs import PwmLeg
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 
 ALIGNMENTS = {contract.PWM_ALIGNMENT_EDGE: "edge", contract.PWM_ALIGNMENT_CENTER: "center"}
 POLARITIES = {
     contract.PWM_POLARITY_ACTIVE_HIGH: "active high",
     contract.PWM_POLARITY_ACTIVE_LOW: "active low",
+}
+#: A leg's state; UNSPECIFIED, an output that is no leg, is missing and becomes None.
+LEGS = {
+    contract.PWM_LEG_STATE_CHOP: PwmLeg.CHOP,
+    contract.PWM_LEG_STATE_CHOP_HIGH: PwmLeg.CHOP_HIGH,
+    contract.PWM_LEG_STATE_HIGH: PwmLeg.HIGH,
+    contract.PWM_LEG_STATE_LOW: PwmLeg.LOW,
+    contract.PWM_LEG_STATE_OFF: PwmLeg.OFF,
 }
 
 
@@ -50,6 +59,12 @@ def output_of(view: contract.PwmView) -> PwmOutput:
         state_text=view.state_text,
         output_text=view.output_text,
         detail_text=view.detail_text,
+        complementary=view.complementary,
+        complementary_pin=view.complementary_pin,
+        deadtime_ns=view.deadtime_ns,
+        leg=LEGS.get(view.leg),
+        leg_text=view.leg_text,
+        since_ns=view.since_ns,
     )
 
 
@@ -62,6 +77,8 @@ def changes_of(batch: contract.EventBatch) -> tuple[PwmChange, ...]:
             enabled=event.pwm.enabled,
             duty=event.pwm.duty,
             period_ns=event.pwm.period_ns,
+            leg=LEGS.get(event.pwm.leg),
+            since_ns=event.pwm.since_ns,
         )
         for event in batch.events
         if event.HasField("pwm")
@@ -90,6 +107,7 @@ def pwm_measurement_of(message: contract.PwmMeasurement) -> PwmMeasurement:
         on_text=message.on_text,
         text=message.text,
         note=message.note,
+        leg_text=message.leg_text,
     )
 
 
