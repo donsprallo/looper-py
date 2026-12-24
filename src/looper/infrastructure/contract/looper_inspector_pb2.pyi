@@ -131,6 +131,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_SWITCH_NETWORKS: _ClassVar[Capability]
     CAPABILITY_SCENARIOS: _ClassVar[Capability]
     CAPABILITY_DEVICE_REGISTERS: _ClassVar[Capability]
+    CAPABILITY_PWM_LEGS: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -619,6 +620,15 @@ class PwmPolarity(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     PWM_POLARITY_ACTIVE_HIGH: _ClassVar[PwmPolarity]
     PWM_POLARITY_ACTIVE_LOW: _ClassVar[PwmPolarity]
 
+class PwmLegState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PWM_LEG_STATE_UNSPECIFIED: _ClassVar[PwmLegState]
+    PWM_LEG_STATE_CHOP: _ClassVar[PwmLegState]
+    PWM_LEG_STATE_CHOP_HIGH: _ClassVar[PwmLegState]
+    PWM_LEG_STATE_HIGH: _ClassVar[PwmLegState]
+    PWM_LEG_STATE_LOW: _ClassVar[PwmLegState]
+    PWM_LEG_STATE_OFF: _ClassVar[PwmLegState]
+
 class BoardSource(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     BOARD_SOURCE_RUNTIME: _ClassVar[BoardSource]
@@ -845,6 +855,7 @@ CAPABILITY_CIRCUITS: Capability
 CAPABILITY_SWITCH_NETWORKS: Capability
 CAPABILITY_SCENARIOS: Capability
 CAPABILITY_DEVICE_REGISTERS: Capability
+CAPABILITY_PWM_LEGS: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -1152,6 +1163,12 @@ PWM_ALIGNMENT_EDGE: PwmAlignment
 PWM_ALIGNMENT_CENTER: PwmAlignment
 PWM_POLARITY_ACTIVE_HIGH: PwmPolarity
 PWM_POLARITY_ACTIVE_LOW: PwmPolarity
+PWM_LEG_STATE_UNSPECIFIED: PwmLegState
+PWM_LEG_STATE_CHOP: PwmLegState
+PWM_LEG_STATE_CHOP_HIGH: PwmLegState
+PWM_LEG_STATE_HIGH: PwmLegState
+PWM_LEG_STATE_LOW: PwmLegState
+PWM_LEG_STATE_OFF: PwmLegState
 BOARD_SOURCE_RUNTIME: BoardSource
 BOARD_SOURCE_FILES: BoardSource
 PART_ORIGIN_NONE: PartOrigin
@@ -3625,7 +3642,7 @@ class ModelParameterView(_message.Message):
     def __init__(self, name: _Optional[str] = ..., default_value: _Optional[float] = ..., unit: _Optional[str] = ..., lowest: _Optional[float] = ..., highest: _Optional[float] = ..., description: _Optional[str] = ..., value_text: _Optional[str] = ..., tolerance_text: _Optional[str] = ...) -> None: ...
 
 class ModelView(_message.Message):
-    __slots__ = ("name", "description", "inputs", "outputs", "parameters", "step_us", "source", "problem", "kind", "execution", "execution_label", "execution_reason", "state_names", "origin", "origin_label", "stands_in_for", "group", "keywords", "edge_outputs", "edges_text")
+    __slots__ = ("name", "description", "inputs", "outputs", "parameters", "step_us", "source", "problem", "kind", "execution", "execution_label", "execution_reason", "state_names", "origin", "origin_label", "stands_in_for", "group", "keywords", "edge_outputs", "edges_text", "gate_inputs", "gates_text")
     NAME_FIELD_NUMBER: _ClassVar[int]
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     INPUTS_FIELD_NUMBER: _ClassVar[int]
@@ -3646,6 +3663,8 @@ class ModelView(_message.Message):
     KEYWORDS_FIELD_NUMBER: _ClassVar[int]
     EDGE_OUTPUTS_FIELD_NUMBER: _ClassVar[int]
     EDGES_TEXT_FIELD_NUMBER: _ClassVar[int]
+    GATE_INPUTS_FIELD_NUMBER: _ClassVar[int]
+    GATES_TEXT_FIELD_NUMBER: _ClassVar[int]
     name: str
     description: str
     inputs: _containers.RepeatedScalarFieldContainer[str]
@@ -3666,7 +3685,9 @@ class ModelView(_message.Message):
     keywords: _containers.RepeatedScalarFieldContainer[str]
     edge_outputs: _containers.RepeatedScalarFieldContainer[str]
     edges_text: str
-    def __init__(self, name: _Optional[str] = ..., description: _Optional[str] = ..., inputs: _Optional[_Iterable[str]] = ..., outputs: _Optional[_Iterable[str]] = ..., parameters: _Optional[_Iterable[_Union[ModelParameterView, _Mapping]]] = ..., step_us: _Optional[int] = ..., source: _Optional[str] = ..., problem: _Optional[str] = ..., kind: _Optional[str] = ..., execution: _Optional[str] = ..., execution_label: _Optional[str] = ..., execution_reason: _Optional[str] = ..., state_names: _Optional[_Iterable[str]] = ..., origin: _Optional[str] = ..., origin_label: _Optional[str] = ..., stands_in_for: _Optional[str] = ..., group: _Optional[str] = ..., keywords: _Optional[_Iterable[str]] = ..., edge_outputs: _Optional[_Iterable[str]] = ..., edges_text: _Optional[str] = ...) -> None: ...
+    gate_inputs: _containers.RepeatedScalarFieldContainer[str]
+    gates_text: str
+    def __init__(self, name: _Optional[str] = ..., description: _Optional[str] = ..., inputs: _Optional[_Iterable[str]] = ..., outputs: _Optional[_Iterable[str]] = ..., parameters: _Optional[_Iterable[_Union[ModelParameterView, _Mapping]]] = ..., step_us: _Optional[int] = ..., source: _Optional[str] = ..., problem: _Optional[str] = ..., kind: _Optional[str] = ..., execution: _Optional[str] = ..., execution_label: _Optional[str] = ..., execution_reason: _Optional[str] = ..., state_names: _Optional[_Iterable[str]] = ..., origin: _Optional[str] = ..., origin_label: _Optional[str] = ..., stands_in_for: _Optional[str] = ..., group: _Optional[str] = ..., keywords: _Optional[_Iterable[str]] = ..., edge_outputs: _Optional[_Iterable[str]] = ..., edges_text: _Optional[str] = ..., gate_inputs: _Optional[_Iterable[str]] = ..., gates_text: _Optional[str] = ...) -> None: ...
 
 class ModelNodeChoice(_message.Message):
     __slots__ = ("node", "when")
@@ -8228,7 +8249,7 @@ class LaneSummaryView(_message.Message):
     def __init__(self, lanes: _Optional[_Iterable[_Union[LaneSummary, _Mapping]]] = ..., position: _Optional[_Union[ViewPosition, _Mapping]] = ..., from_us: _Optional[int] = ..., to_us: _Optional[int] = ..., kept_from_us: _Optional[int] = ...) -> None: ...
 
 class PwmChange(_message.Message):
-    __slots__ = ("pwm_id", "name", "period_ns", "compare", "reload", "enabled", "polarity", "duty")
+    __slots__ = ("pwm_id", "name", "period_ns", "compare", "reload", "enabled", "polarity", "duty", "leg", "since_ns", "period_start_ns")
     PWM_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     PERIOD_NS_FIELD_NUMBER: _ClassVar[int]
@@ -8237,6 +8258,9 @@ class PwmChange(_message.Message):
     ENABLED_FIELD_NUMBER: _ClassVar[int]
     POLARITY_FIELD_NUMBER: _ClassVar[int]
     DUTY_FIELD_NUMBER: _ClassVar[int]
+    LEG_FIELD_NUMBER: _ClassVar[int]
+    SINCE_NS_FIELD_NUMBER: _ClassVar[int]
+    PERIOD_START_NS_FIELD_NUMBER: _ClassVar[int]
     pwm_id: int
     name: str
     period_ns: int
@@ -8245,10 +8269,13 @@ class PwmChange(_message.Message):
     enabled: bool
     polarity: PwmPolarity
     duty: float
-    def __init__(self, pwm_id: _Optional[int] = ..., name: _Optional[str] = ..., period_ns: _Optional[int] = ..., compare: _Optional[int] = ..., reload: _Optional[int] = ..., enabled: _Optional[bool] = ..., polarity: _Optional[_Union[PwmPolarity, str]] = ..., duty: _Optional[float] = ...) -> None: ...
+    leg: PwmLegState
+    since_ns: int
+    period_start_ns: int
+    def __init__(self, pwm_id: _Optional[int] = ..., name: _Optional[str] = ..., period_ns: _Optional[int] = ..., compare: _Optional[int] = ..., reload: _Optional[int] = ..., enabled: _Optional[bool] = ..., polarity: _Optional[_Union[PwmPolarity, str]] = ..., duty: _Optional[float] = ..., leg: _Optional[_Union[PwmLegState, str]] = ..., since_ns: _Optional[int] = ..., period_start_ns: _Optional[int] = ...) -> None: ...
 
 class PwmView(_message.Message):
-    __slots__ = ("pwm_id", "name", "timer", "pin", "output", "alignment", "polarity", "preload", "full_scale", "enabled", "period_ns", "compare", "reload", "duty", "frequency_hz", "mean", "changed_at_us", "text", "state_text", "output_text", "detail_text")
+    __slots__ = ("pwm_id", "name", "timer", "pin", "output", "alignment", "polarity", "preload", "full_scale", "enabled", "period_ns", "compare", "reload", "duty", "frequency_hz", "mean", "changed_at_us", "text", "state_text", "output_text", "detail_text", "complementary", "complementary_pin", "deadtime_ns", "leg", "leg_text", "since_ns", "period_start_ns")
     PWM_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     TIMER_FIELD_NUMBER: _ClassVar[int]
@@ -8270,6 +8297,13 @@ class PwmView(_message.Message):
     STATE_TEXT_FIELD_NUMBER: _ClassVar[int]
     OUTPUT_TEXT_FIELD_NUMBER: _ClassVar[int]
     DETAIL_TEXT_FIELD_NUMBER: _ClassVar[int]
+    COMPLEMENTARY_FIELD_NUMBER: _ClassVar[int]
+    COMPLEMENTARY_PIN_FIELD_NUMBER: _ClassVar[int]
+    DEADTIME_NS_FIELD_NUMBER: _ClassVar[int]
+    LEG_FIELD_NUMBER: _ClassVar[int]
+    LEG_TEXT_FIELD_NUMBER: _ClassVar[int]
+    SINCE_NS_FIELD_NUMBER: _ClassVar[int]
+    PERIOD_START_NS_FIELD_NUMBER: _ClassVar[int]
     pwm_id: int
     name: str
     timer: str
@@ -8291,7 +8325,14 @@ class PwmView(_message.Message):
     state_text: str
     output_text: str
     detail_text: str
-    def __init__(self, pwm_id: _Optional[int] = ..., name: _Optional[str] = ..., timer: _Optional[str] = ..., pin: _Optional[str] = ..., output: _Optional[str] = ..., alignment: _Optional[_Union[PwmAlignment, str]] = ..., polarity: _Optional[_Union[PwmPolarity, str]] = ..., preload: _Optional[bool] = ..., full_scale: _Optional[float] = ..., enabled: _Optional[bool] = ..., period_ns: _Optional[int] = ..., compare: _Optional[int] = ..., reload: _Optional[int] = ..., duty: _Optional[float] = ..., frequency_hz: _Optional[float] = ..., mean: _Optional[float] = ..., changed_at_us: _Optional[int] = ..., text: _Optional[str] = ..., state_text: _Optional[str] = ..., output_text: _Optional[str] = ..., detail_text: _Optional[str] = ...) -> None: ...
+    complementary: bool
+    complementary_pin: str
+    deadtime_ns: int
+    leg: PwmLegState
+    leg_text: str
+    since_ns: int
+    period_start_ns: int
+    def __init__(self, pwm_id: _Optional[int] = ..., name: _Optional[str] = ..., timer: _Optional[str] = ..., pin: _Optional[str] = ..., output: _Optional[str] = ..., alignment: _Optional[_Union[PwmAlignment, str]] = ..., polarity: _Optional[_Union[PwmPolarity, str]] = ..., preload: _Optional[bool] = ..., full_scale: _Optional[float] = ..., enabled: _Optional[bool] = ..., period_ns: _Optional[int] = ..., compare: _Optional[int] = ..., reload: _Optional[int] = ..., duty: _Optional[float] = ..., frequency_hz: _Optional[float] = ..., mean: _Optional[float] = ..., changed_at_us: _Optional[int] = ..., text: _Optional[str] = ..., state_text: _Optional[str] = ..., output_text: _Optional[str] = ..., detail_text: _Optional[str] = ..., complementary: _Optional[bool] = ..., complementary_pin: _Optional[str] = ..., deadtime_ns: _Optional[int] = ..., leg: _Optional[_Union[PwmLegState, str]] = ..., leg_text: _Optional[str] = ..., since_ns: _Optional[int] = ..., period_start_ns: _Optional[int] = ...) -> None: ...
 
 class PwmList(_message.Message):
     __slots__ = ("pwms", "state_text")
@@ -8312,7 +8353,7 @@ class PwmMeasureRequest(_message.Message):
     def __init__(self, pwm_id: _Optional[int] = ..., from_us: _Optional[int] = ..., to_us: _Optional[int] = ...) -> None: ...
 
 class PwmMeasurement(_message.Message):
-    __slots__ = ("pwm_id", "from_us", "to_us", "measured", "duty", "duty_min", "duty_max", "frequency_hz", "frequency_min_hz", "frequency_max_hz", "high_width_ns", "on_us", "changes", "duty_text", "frequency_text", "high_width_text", "on_text", "text", "note")
+    __slots__ = ("pwm_id", "from_us", "to_us", "measured", "duty", "duty_min", "duty_max", "frequency_hz", "frequency_min_hz", "frequency_max_hz", "high_width_ns", "on_us", "changes", "duty_text", "frequency_text", "high_width_text", "on_text", "text", "note", "leg_text")
     PWM_ID_FIELD_NUMBER: _ClassVar[int]
     FROM_US_FIELD_NUMBER: _ClassVar[int]
     TO_US_FIELD_NUMBER: _ClassVar[int]
@@ -8332,6 +8373,7 @@ class PwmMeasurement(_message.Message):
     ON_TEXT_FIELD_NUMBER: _ClassVar[int]
     TEXT_FIELD_NUMBER: _ClassVar[int]
     NOTE_FIELD_NUMBER: _ClassVar[int]
+    LEG_TEXT_FIELD_NUMBER: _ClassVar[int]
     pwm_id: int
     from_us: int
     to_us: int
@@ -8351,7 +8393,8 @@ class PwmMeasurement(_message.Message):
     on_text: str
     text: str
     note: str
-    def __init__(self, pwm_id: _Optional[int] = ..., from_us: _Optional[int] = ..., to_us: _Optional[int] = ..., measured: _Optional[bool] = ..., duty: _Optional[float] = ..., duty_min: _Optional[float] = ..., duty_max: _Optional[float] = ..., frequency_hz: _Optional[float] = ..., frequency_min_hz: _Optional[float] = ..., frequency_max_hz: _Optional[float] = ..., high_width_ns: _Optional[float] = ..., on_us: _Optional[int] = ..., changes: _Optional[int] = ..., duty_text: _Optional[str] = ..., frequency_text: _Optional[str] = ..., high_width_text: _Optional[str] = ..., on_text: _Optional[str] = ..., text: _Optional[str] = ..., note: _Optional[str] = ...) -> None: ...
+    leg_text: str
+    def __init__(self, pwm_id: _Optional[int] = ..., from_us: _Optional[int] = ..., to_us: _Optional[int] = ..., measured: _Optional[bool] = ..., duty: _Optional[float] = ..., duty_min: _Optional[float] = ..., duty_max: _Optional[float] = ..., frequency_hz: _Optional[float] = ..., frequency_min_hz: _Optional[float] = ..., frequency_max_hz: _Optional[float] = ..., high_width_ns: _Optional[float] = ..., on_us: _Optional[int] = ..., changes: _Optional[int] = ..., duty_text: _Optional[str] = ..., frequency_text: _Optional[str] = ..., high_width_text: _Optional[str] = ..., on_text: _Optional[str] = ..., text: _Optional[str] = ..., note: _Optional[str] = ..., leg_text: _Optional[str] = ...) -> None: ...
 
 class PinMeasureRequest(_message.Message):
     __slots__ = ("pin_id", "from_us", "to_us", "reference_pin_id", "reference_edge", "edge")
