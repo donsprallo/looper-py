@@ -554,6 +554,11 @@ enum Capability {
   // of simulated chips, Exchange.register_accesses, ReadRegisterHistory and
   // WriteDeviceRegister (stage F).
   CAPABILITY_DEVICE_REGISTERS = 67;
+  // The contract makes a PWM output a half bridge, a "leg" (complementary =
+  // true), and the runtime has legs: PwmView.leg and PwmChange.leg are filled,
+  // and a signal graph may carry a node of kind "pwm" that feeds a leg's
+  // switches into a model's gate inputs (looper-gui/plans/bldc-design.md).
+  CAPABILITY_PWM_LEGS = 68;
 }
 
 enum ServerMode {
@@ -2780,11 +2785,15 @@ message SignalNodeRequest {
   // CAPABILITY_SIGNAL_LIMITS also "limit" (`in`, then its linked limits, see
   // LimitSettings) and "slew_rate" (one input, `in`). With
   // CAPABILITY_SIGNAL_FEEDBACK also "unit_delay" (one input, `in`, see
-  // UnitDelaySettings).
+  // UnitDelaySettings). With CAPABILITY_PWM_LEGS also "pwm" (no input: the
+  // switches of a PWM leg, 1 while the high one conducts, -1 while the low one
+  // does, 0 while neither does); it feeds only a model's gate inputs
+  // (ModelView.gate_inputs).
   string kind = 2;
   // What a generator produces.
   SignalView signal = 3;
-  // The channel, pin or watch channel a source reads.
+  // The channel, pin or watch channel a source reads; for "pwm" the output,
+  // by PwmView.pwm_id.
   uint32 source = 4;
   // What the node reads, in order: the two inputs of an operation, the
   // inputs of a model, the signals of a block's message fields, the
@@ -3031,6 +3040,13 @@ message ModelView {
   // "conducting switches within a step: what reads it gets its edge to 1 µs.
   // The model reads its inputs at the start of each step."
   string edges_text = 20;
+  // Inputs that switch within a step (CAPABILITY_PWM_LEGS): each takes a node
+  // of kind "pwm" or "value" and nothing else, and the model's step is split
+  // at every edge of the legs that feed them.
+  repeated string gate_inputs = 21;
+  // "leg_a, leg_b and leg_c follow each switch of a PWM leg: the step is
+  // split at every edge."; empty without gate inputs.
+  string gates_text = 22;
 }
 
 message ModelNodeChoice {
@@ -6382,6 +6398,17 @@ enum PwmPolarity {
   PWM_POLARITY_ACTIVE_LOW = 1;
 }
 
+// What the two switches of a PWM leg do (CAPABILITY_PWM_LEGS). It always
+// names the switch, "conducts", never a pin's level.
+enum PwmLegState {
+  PWM_LEG_STATE_UNSPECIFIED = 0; // the output is no leg, or the server has no legs
+  PWM_LEG_STATE_CHOP = 1;        // the high switch by the duty, the low one inverted, with dead time
+  PWM_LEG_STATE_CHOP_HIGH = 2;   // the high switch by the duty, the low one off: its diode conducts
+  PWM_LEG_STATE_HIGH = 3;        // the high switch on, the low one off
+  PWM_LEG_STATE_LOW = 4;         // the high switch off, the low one on
+  PWM_LEG_STATE_OFF = 5;         // both off: the phase floats
+}
+
 // A change of a PWM output's state at Event.sim_us: the simulation's own
 // record, passed on as it came. One per change, never one per period; the
 // edges are drawn from it. duty is compare / reload, 1 at or above it.
@@ -6394,6 +6421,12 @@ message PwmChange {
   bool enabled = 6;
   PwmPolarity polarity = 7;
   double duty = 8;
+  // A leg's (CAPABILITY_PWM_LEGS), unset for any other output. `duty` is then
+  // the effective one: 1 at HIGH, 0 at LOW and OFF; `compare` stays the
+  // register's value.
+  PwmLegState leg = 9;
+  uint64 since_ns = 10;          // from when the state holds, to the nanosecond
+  uint64 period_start_ns = 11;   // where a period of its counter begins
 }
 
 // One PWM output: what the contract says of it, and its state now.
@@ -6419,6 +6452,17 @@ message PwmView {
   string state_text = 19;        // "on", "off", "off – not started yet"
   string output_text = 20;       // "MOTOR_VOLTAGE: 9 of 24"; "" without an output
   string detail_text = 21;       // "TIM1 · pin BOARD_PIN_MOTOR · active high · preload"
+  // The rest is a leg's (CAPABILITY_PWM_LEGS), unset for any other output;
+  // detail_text then names both pins, the dead time and the commutation:
+  // "TIM1 · pins BOARD_PIN_UH / BOARD_PIN_UL · dead time 500 ns · preload ·
+  // commutates on event".
+  bool complementary = 22;       // it is a leg: a high and a low switch
+  string complementary_pin = 23; // the low switch's pin as the contract names it; "" for none
+  uint32 deadtime_ns = 24;       // between one switch's off and the other's on
+  PwmLegState leg = 25;
+  string leg_text = 26;          // "chopping, both switches", "floating"
+  uint64 since_ns = 27;          // as PwmChange.since_ns; 0 while the contract's start holds
+  uint64 period_start_ns = 28;   // as PwmChange.period_start_ns
 }
 
 message PwmList {
@@ -6446,7 +6490,11 @@ message PwmMeasurement {
   double frequency_hz = 8;       // mean while on
   double frequency_min_hz = 9;
   double frequency_max_hz = 10;
-  double high_width_ns = 11;     // mean active pulse while on: duty × period
+  // Mean active pulse while on: duty × period. For a leg it is how long the
+  // high switch conducts per period, so the dead time is taken off while it
+  // chops both switches (0 % and 100 % have none); CHOP_HIGH has the full
+  // pulse. high_width_text says the same value.
+  double high_width_ns = 11;
   uint64 on_us = 12;             // how long it was on within the stretch
   uint32 changes = 13;           // PwmChange events within it
   string duty_text = 14;         // "37.5 % (25.0 % – 50.0 %)"
@@ -6455,6 +6503,10 @@ message PwmMeasurement {
   string on_text = 17;           // "on 12.0 ms of 20.0 ms"
   string text = 18;              // one line of the above
   string note = 19;              // why nothing was measured, or what the log no longer keeps
+  // The words of PwmView.leg_text for the state the leg held through the whole
+  // stretch (CAPABILITY_PWM_LEGS); empty when it changed within it, and for an
+  // output that is no leg.
+  string leg_text = 20;
 }
 
 message PinMeasureRequest {
