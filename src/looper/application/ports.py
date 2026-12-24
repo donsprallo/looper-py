@@ -111,7 +111,9 @@ class Inspector(
         """One page of samples and exchanges, from an event number on.
 
         The page may be empty while more events follow; where reading goes
-        on is `next_event_seq`, not the length of the page.
+        on is `next_event_seq`, not the length of the page. From number 0
+        the page is the recording's first: what was recorded before it began
+        (before a restart or a clear) does not count as lost.
         """
 
     @abstractmethod
