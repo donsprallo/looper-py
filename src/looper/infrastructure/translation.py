@@ -130,7 +130,7 @@ def event_page_of(message: contract.EventBatch) -> EventPage:
         exchanges=tuple(_exchange_of(one) for one in message.events if one.HasField("exchange")),
         next_event_seq=message.next_event_seq,
         sim_now_us=message.sim_now_us,
-        lost=_loss_of(message.lost),
+        lost=loss_of(message.lost),
         epoch_changed=message.epoch_changed,
         resets=tuple(
             mark_translation.reset_of(one) for one in message.events if one.HasField("reset")
@@ -324,7 +324,7 @@ def _exchange_of(event: contract.Event) -> Exchange:
     )
 
 
-def _loss_of(ranges: Iterable[contract.Lost]) -> EventLoss:
+def loss_of(ranges: Iterable[contract.Lost]) -> EventLoss:
     """The lost ranges of a page, counted by where they were lost."""
     loss = EventLoss()
     for lost in ranges:

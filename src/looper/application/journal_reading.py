@@ -1,0 +1,103 @@
+"""What happened in the recording, by kind, as a test asks for it.
+
+A mixin of `Simulation`, so that both files stay readable. The server
+empties the simulation's rings into its log a moment after a run returned,
+so a reading waits until the log stands where the clock stood when it was
+asked. A test then never needs a pause of its own between running and reading.
+"""
+
+from __future__ import annotations
+
+import time
+import warnings
+from collections.abc import Iterator
+
+from looper.application.arguments import whole_number
+from looper.application.event_window import DEADLINE_SECONDS, POLL_SECONDS
+from looper.application.ports import Inspector, SimulationRefusedError, SimulationUnreachableError
+from looper.domain.model import Pin
+from looper.domain.model.call_sites import PinChange
+from looper.domain.model.journal import JournalPage, JournalSelection
+
+
+class JournalReading:
+    """The recorded edges of a pin."""
+
+    _inspector: Inspector
+
+    def pin(self, name: str) -> Pin:
+        """The pin the firmware calls `name`; `Simulation` has it."""
+        raise NotImplementedError
+
+    def pin_edges(self, name: str, since_us: int = 0) -> tuple[PinChange, ...]:
+        """Every recorded change of a pin's level, oldest first.
+
+        ``[edge.sim_us for edge in simulation.pin_edges("LED")]`` is when
+        the LED switched. The recording begins with the level the firmware
+        set the pin up with, an entry at that moment; a `since_us` after it
+        leaves it out.
+
+        Args:
+            name: The pin, as the firmware calls it.
+            since_us: Only from this simulated microsecond on.
+
+        Raises:
+            SimulationRefusedError: If there is no pin of that name, or
+                another client cleared the recording meanwhile.
+        """
+        pin_id = self.pin(name).pin_id
+        pages = self._journal("pins", since_us, pin_ids=(pin_id,))
+        return tuple(one for page in pages for one in page.pin_changes)
+
+    def _journal(
+        self,
+        kind: str,
+        since_us: int,
+        pin_ids: tuple[int, ...] = (),
+    ) -> Iterator[JournalPage]:
+        """Page after page of one kind, up to the time the clock stands at now."""
+        whole_number("since_us", since_us)
+        run = self._inspector.run_state()
+        selection = JournalSelection(kind, since_us, run.now_us, pin_ids)
+        return _pages(self._inspector, run.epoch, selection)
+
+
+def _pages(inspector: Inspector, epoch: int, selection: JournalSelection) -> Iterator[JournalPage]:
+    """Every page of a selection, once the log has got as far as it reaches."""
+    give_up_at = time.monotonic() + DEADLINE_SECONDS
+    reached: int | None = None
+    while True:
+        page = inspector.read_journal(epoch, selection, reached)
+        _refuse_if_cleared(page)
+        _warn_if_lost(page, selection.kind)
+        yield page
+        moved = reached is None or page.next_event_seq > reached
+        reached = page.next_event_seq
+        if moved:
+            continue
+        if page.sim_now_us >= selection.until_us:
+            return
+        _wait_for_the_log(give_up_at)
+
+
+def _refuse_if_cleared(page: JournalPage) -> None:
+    if page.epoch_changed:
+        raise SimulationRefusedError(
+            "the recording was cleared while it was being read; "
+            "read again to start from the new recording"
+        )
+
+
+def _warn_if_lost(page: JournalPage, kind: str) -> None:
+    """Say that the list has holes: a test that counts would otherwise count too few."""
+    if page.lost.total == 0:
+        return
+    warnings.warn(
+        f"the recorded {kind} may have holes{page.lost.note()}", RuntimeWarning, stacklevel=2
+    )
+
+
+def _wait_for_the_log(give_up_at: float) -> None:
+    if time.monotonic() > give_up_at:
+        raise SimulationUnreachableError("the server's event log did not catch up with its clock")
+    time.sleep(POLL_SECONDS)
