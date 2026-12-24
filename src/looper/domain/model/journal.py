@@ -9,8 +9,28 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from looper.domain.model.call_sites import PinChange
+from looper.domain.model.call_sites import UNKNOWN_CALL_SITE, PinChange
 from looper.domain.model.event_loss import EventLoss
+
+
+@dataclass(frozen=True)
+class FirmwareCall:
+    """One call of the firmware into its hardware layer.
+
+    Attributes:
+        function: The adapter function called, ``adapter_blinky_gpio_set``.
+        peripheral: What it belongs to, as the server names it; may be empty.
+        sim_us: When, in simulated microseconds.
+        call_site: The firmware's line that called, as a link-time address
+            `Simulation.call_sites` names; 0 when nobody knows.
+        event_seq: Its place in the event stream.
+    """
+
+    function: str
+    peripheral: str = ""
+    sim_us: int = 0
+    call_site: int = UNKNOWN_CALL_SITE
+    event_seq: int = 0
 
 
 @dataclass(frozen=True)
@@ -18,16 +38,18 @@ class JournalSelection:
     """Which events to read, and from when to when.
 
     Attributes:
-        kind: ``pins``.
+        kind: ``pins`` or ``calls``.
         since_us: The first simulated microsecond read.
         until_us: The last simulated microsecond read.
         pin_ids: For ``pins``: these pins; empty for every one.
+        functions: For ``calls``: these functions; empty for every one.
     """
 
     kind: str
     since_us: int = 0
     until_us: int = 0
     pin_ids: tuple[int, ...] = ()
+    functions: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -36,6 +58,7 @@ class JournalPage:
 
     Attributes:
         pin_changes: The pins that changed level.
+        calls: The calls into the hardware layer.
         next_event_seq: Where the next page begins; a page can be empty
             while more events follow.
         sim_now_us: How far the recording had got when the page was cut.
@@ -44,6 +67,7 @@ class JournalPage:
     """
 
     pin_changes: tuple[PinChange, ...] = ()
+    calls: tuple[FirmwareCall, ...] = ()
     next_event_seq: int = 0
     sim_now_us: int = 0
     lost: EventLoss = field(default_factory=EventLoss)
