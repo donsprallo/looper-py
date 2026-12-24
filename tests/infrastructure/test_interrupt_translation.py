@@ -66,6 +66,17 @@ def test_a_source_carries_its_measured_rate_period_and_host_time() -> None:
     assert (source.period_min_us, source.period_max_us, source.host_max_ns) == (998, 1002, 830)
 
 
+def test_a_source_carries_its_line() -> None:
+    systick = contract.InterruptSourceView(source_id=1, name="SysTick", line=15)
+    unnumbered = contract.InterruptSourceView(source_id=2, name="TIM2")
+
+    sources = interrupt_translation.interrupts_of(
+        contract.InterruptReport(sources=[systick, unnumbered])
+    ).sources
+
+    assert [source.line for source in sources] == [15, 0]
+
+
 def test_under_cycles_every_context_carries_its_load_and_each_source_its_share() -> None:
     timer = contract.InterruptSourceView(
         source_id=2, name="TIM2", load_permille=32, load_text="3.2 % CPU"
