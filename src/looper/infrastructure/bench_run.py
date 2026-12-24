@@ -37,6 +37,7 @@ from looper.infrastructure.looper_cli import (
     LISTEN_ANYWHERE_LOCAL,
     ServerStartError,
     address_in,
+    state_switches,
 )
 
 #: What the leader prints before the bench host's process number.
@@ -71,12 +72,15 @@ class BenchCommand:
         bench_file: The ``bench.toml`` of the bench.
         build: Whether to build the members first, or start what was built.
         options: Further options of `run` for every member, ``--no-profile``.
+        state: Where every member keeps its flash and OTP, as `RunCommand`
+            takes it; a directory holds one of its own per member.
     """
 
     program: tuple[str, ...]
     bench_file: Path
     build: bool = True
     options: tuple[str, ...] = ()
+    state: str | os.PathLike[str] | None = None
 
     def arguments(self) -> list[str]:
         """The whole command line."""
@@ -85,6 +89,7 @@ class BenchCommand:
         if not self.build:
             arguments.append("--no-build")
         arguments.extend(self.options)
+        arguments.extend(state_switches(self.state))
         arguments.extend(["--started-by", "test", "--owner-pid", str(os.getpid())])
         return arguments
 

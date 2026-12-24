@@ -170,9 +170,7 @@ def run(
             so, and one that counts boots across runs keeps working. Any other
             string -- ``""``, ``"Fresh"`` -- raises `ValueError`. No
             environment variable is involved, so it works alike on every
-            platform. `run_bench` takes no ``state`` yet; looper-srv hands
-            ``--fresh`` on to every member of a bench and gives each member a
-            directory of its own under ``--state-dir``.
+            platform. `run_bench` takes the same values for every member.
 
     Raises:
         ServerStartError: If the server could not build, start or serve it.
@@ -253,6 +251,7 @@ def run_bench(
     profile: bool | None = None,
     track_allocations: bool | None = None,
     optimize: str | None = None,
+    state: str | os.PathLike[str] | None = None,
 ) -> Bench:
     """Build every device of a bench, start the bench, and attach to each device's server.
 
@@ -269,6 +268,10 @@ def run_bench(
         profile: As for `run`, for every member.
         track_allocations: As for `run`, for every member.
         optimize: As for `run`, for every member.
+        state: As for `run`, for every member: ``"fresh"`` starts each from an
+            erased flash or its factory state; a directory (a `Path`) keeps
+            each member's in one of its own, ``<directory>/gateway/flash.bin``;
+            ``"keep"`` or None leaves it to each definition's ``persist``.
 
     Raises:
         BenchProLockedError: If the licence does not unlock a bench; the
@@ -277,6 +280,7 @@ def run_bench(
         ServerStartError: If the bench could not be built or started; the
             message is the server's sentence.
         ContractMismatchError: If a server speaks another contract version.
+        ValueError: For a ``state`` that is another word.
     """
     options = instrumentation_switches(record_calls, profile, track_allocations, optimize)
     command = BenchCommand(
@@ -284,6 +288,7 @@ def run_bench(
         bench_file=Path(bench_file),
         build=build,
         options=tuple(options),
+        state=state,
     )
     process = BenchRun.start(command)
     members: dict[str, Simulation] = {}

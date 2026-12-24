@@ -561,6 +561,11 @@ Python: debugging is interactive, in the window's Source page.
 `RunStatus` carries the bench's texts, `bench_text`, `peer_stop_text`,
 `bench_chip_text` and `bench_chip_hover_text`; the board a `PEER` node.
 
+`looper.run_bench(..., state="fresh")` starts every device from an erased flash,
+or the factory state its definition names, and `state=Path("state")` keeps each
+device's flash and OTP from run to run in a folder of its own
+(`state/gateway/flash.bin`) -- the values and refusals of `looper.run`.
+
 From two simulations that already run, `simulation.join_candidates("CAN1")`
 lists the other servers on this PC, and `simulation.join_bus("CAN1",
 candidate)` joins them: both servers build their devices as libraries and
