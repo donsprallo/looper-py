@@ -514,6 +514,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingFilter.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingList.FromString,
                 _registered_method=True)
+        self.DescribeSchematic = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/DescribeSchematic',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicDrawing.FromString,
+                _registered_method=True)
         self.DescribeJoinCandidates = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/DescribeJoinCandidates',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.JoinCandidatesRequest.SerializeToString,
@@ -1592,6 +1597,16 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def DescribeSchematic(self, request, context):
+        """The schematic as it is drawn, with the nets its wires are on
+        (CAPABILITY_SCHEMATIC_VIEW). Asked again when
+        BoardView.schematic_revision changes. Without a schematic the answer says
+        how to name one. The scope is not used yet. Free.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def DescribeJoinCandidates(self, request, context):
         """---- A bench: devices on this PC with joined buses (CAPABILITY_BENCH; Pro) ----
         Two or more simulations on this PC whose CAN buses are joined form a
@@ -2633,6 +2648,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.ObserveSchematicFindings,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingFilter.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingList.SerializeToString,
+            ),
+            'DescribeSchematic': grpc.unary_unary_rpc_method_handler(
+                    servicer.DescribeSchematic,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicDrawing.SerializeToString,
             ),
             'DescribeJoinCandidates': grpc.unary_unary_rpc_method_handler(
                     servicer.DescribeJoinCandidates,
@@ -5537,6 +5557,33 @@ class Inspector:
             '/looper.inspector.v3.Inspector/ObserveSchematicFindings',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingFilter.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicFindingList.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DescribeSchematic(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/DescribeSchematic',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicDrawing.FromString,
             options,
             channel_credentials,
             insecure,

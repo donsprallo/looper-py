@@ -136,6 +136,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_BUS_DECODE: _ClassVar[Capability]
     CAPABILITY_BUS_ETHERNET: _ClassVar[Capability]
     CAPABILITY_PWM_LEG_TRIGGERS: _ClassVar[Capability]
+    CAPABILITY_SCHEMATIC_VIEW: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -807,6 +808,23 @@ class ScenarioTextKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     SCENARIO_TEXT_FILE: _ClassVar[ScenarioTextKind]
     SCENARIO_TEXT_PYTEST: _ClassVar[ScenarioTextKind]
+
+class SchematicRole(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SCHEMATIC_ROLE_SYMBOL: _ClassVar[SchematicRole]
+    SCHEMATIC_ROLE_PIN: _ClassVar[SchematicRole]
+    SCHEMATIC_ROLE_FIELD: _ClassVar[SchematicRole]
+    SCHEMATIC_ROLE_LABEL: _ClassVar[SchematicRole]
+    SCHEMATIC_ROLE_SHEET: _ClassVar[SchematicRole]
+    SCHEMATIC_ROLE_GRAPHIC: _ClassVar[SchematicRole]
+    SCHEMATIC_ROLE_NO_CONNECT: _ClassVar[SchematicRole]
+    SCHEMATIC_ROLE_JUNCTION: _ClassVar[SchematicRole]
+
+class SchematicAnchor(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SCHEMATIC_ANCHOR_MIDDLE: _ClassVar[SchematicAnchor]
+    SCHEMATIC_ANCHOR_START: _ClassVar[SchematicAnchor]
+    SCHEMATIC_ANCHOR_END: _ClassVar[SchematicAnchor]
 CONTRACT_VERSION_UNSPECIFIED: ContractVersion
 CONTRACT_VERSION_CURRENT: ContractVersion
 REFUSAL_NONE: Refusal
@@ -910,6 +928,7 @@ CAPABILITY_PACKAGES: Capability
 CAPABILITY_BUS_DECODE: Capability
 CAPABILITY_BUS_ETHERNET: Capability
 CAPABILITY_PWM_LEG_TRIGGERS: Capability
+CAPABILITY_SCHEMATIC_VIEW: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -1323,6 +1342,17 @@ REPORT_FORMAT_JSON: ReportFormat
 REPORT_FORMAT_JUNIT: ReportFormat
 SCENARIO_TEXT_FILE: ScenarioTextKind
 SCENARIO_TEXT_PYTEST: ScenarioTextKind
+SCHEMATIC_ROLE_SYMBOL: SchematicRole
+SCHEMATIC_ROLE_PIN: SchematicRole
+SCHEMATIC_ROLE_FIELD: SchematicRole
+SCHEMATIC_ROLE_LABEL: SchematicRole
+SCHEMATIC_ROLE_SHEET: SchematicRole
+SCHEMATIC_ROLE_GRAPHIC: SchematicRole
+SCHEMATIC_ROLE_NO_CONNECT: SchematicRole
+SCHEMATIC_ROLE_JUNCTION: SchematicRole
+SCHEMATIC_ANCHOR_MIDDLE: SchematicAnchor
+SCHEMATIC_ANCHOR_START: SchematicAnchor
+SCHEMATIC_ANCHOR_END: SchematicAnchor
 
 class Empty(_message.Message):
     __slots__ = ()
@@ -8900,7 +8930,7 @@ class PinMeasurement(_message.Message):
     def __init__(self, pin_id: _Optional[int] = ..., from_us: _Optional[int] = ..., to_us: _Optional[int] = ..., measured: _Optional[bool] = ..., rising_edges: _Optional[int] = ..., falling_edges: _Optional[int] = ..., pulses: _Optional[int] = ..., high_width_min_us: _Optional[int] = ..., high_width_max_us: _Optional[int] = ..., high_width_mean_us: _Optional[float] = ..., low_width_min_us: _Optional[int] = ..., low_width_max_us: _Optional[int] = ..., periods: _Optional[int] = ..., period_min_us: _Optional[int] = ..., period_max_us: _Optional[int] = ..., period_mean_us: _Optional[float] = ..., frequency_hz: _Optional[float] = ..., duty: _Optional[float] = ..., high_us: _Optional[int] = ..., high_width_text: _Optional[str] = ..., period_text: _Optional[str] = ..., frequency_text: _Optional[str] = ..., duty_text: _Optional[str] = ..., text: _Optional[str] = ..., note: _Optional[str] = ..., reference_pin_id: _Optional[int] = ..., delays: _Optional[int] = ..., delay_min_us: _Optional[int] = ..., delay_max_us: _Optional[int] = ..., delay_mean_us: _Optional[float] = ..., delays_missed: _Optional[int] = ..., delay_text: _Optional[str] = ...) -> None: ...
 
 class BoardView(_message.Message):
-    __slots__ = ("title", "nodes", "edges", "notes", "revision", "revision_text", "empty_text", "schematic_text", "images", "unused_components", "source", "source_text")
+    __slots__ = ("title", "nodes", "edges", "notes", "revision", "revision_text", "empty_text", "schematic_text", "images", "unused_components", "source", "source_text", "schematic_revision")
     TITLE_FIELD_NUMBER: _ClassVar[int]
     NODES_FIELD_NUMBER: _ClassVar[int]
     EDGES_FIELD_NUMBER: _ClassVar[int]
@@ -8913,6 +8943,7 @@ class BoardView(_message.Message):
     UNUSED_COMPONENTS_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
     SOURCE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    SCHEMATIC_REVISION_FIELD_NUMBER: _ClassVar[int]
     title: str
     nodes: _containers.RepeatedCompositeFieldContainer[BoardNode]
     edges: _containers.RepeatedCompositeFieldContainer[BoardEdge]
@@ -8925,7 +8956,8 @@ class BoardView(_message.Message):
     unused_components: _containers.RepeatedCompositeFieldContainer[UnusedComponentView]
     source: BoardSource
     source_text: str
-    def __init__(self, title: _Optional[str] = ..., nodes: _Optional[_Iterable[_Union[BoardNode, _Mapping]]] = ..., edges: _Optional[_Iterable[_Union[BoardEdge, _Mapping]]] = ..., notes: _Optional[_Iterable[_Union[BoardNote, _Mapping]]] = ..., revision: _Optional[int] = ..., revision_text: _Optional[str] = ..., empty_text: _Optional[str] = ..., schematic_text: _Optional[str] = ..., images: _Optional[_Iterable[str]] = ..., unused_components: _Optional[_Iterable[_Union[UnusedComponentView, _Mapping]]] = ..., source: _Optional[_Union[BoardSource, str]] = ..., source_text: _Optional[str] = ...) -> None: ...
+    schematic_revision: int
+    def __init__(self, title: _Optional[str] = ..., nodes: _Optional[_Iterable[_Union[BoardNode, _Mapping]]] = ..., edges: _Optional[_Iterable[_Union[BoardEdge, _Mapping]]] = ..., notes: _Optional[_Iterable[_Union[BoardNote, _Mapping]]] = ..., revision: _Optional[int] = ..., revision_text: _Optional[str] = ..., empty_text: _Optional[str] = ..., schematic_text: _Optional[str] = ..., images: _Optional[_Iterable[str]] = ..., unused_components: _Optional[_Iterable[_Union[UnusedComponentView, _Mapping]]] = ..., source: _Optional[_Union[BoardSource, str]] = ..., source_text: _Optional[str] = ..., schematic_revision: _Optional[int] = ...) -> None: ...
 
 class UnusedComponentView(_message.Message):
     __slots__ = ("component", "text", "toml_text")
@@ -10580,3 +10612,199 @@ class DisplayFrame(_message.Message):
     rows_per_byte: int
     rate_text: str
     def __init__(self, name: _Optional[str] = ..., sim_us: _Optional[int] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., depth: _Optional[int] = ..., pixels: _Optional[bytes] = ..., display_on: _Optional[bool] = ..., contrast: _Optional[int] = ..., inverted: _Optional[bool] = ..., entire_on: _Optional[bool] = ..., frames_written: _Optional[int] = ..., rows_per_byte: _Optional[int] = ..., rate_text: _Optional[str] = ...) -> None: ...
+
+class SchematicDrawing(_message.Message):
+    __slots__ = ("revision", "title_text", "sheets", "nets", "notes", "empty_text", "toml_text")
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    TITLE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    SHEETS_FIELD_NUMBER: _ClassVar[int]
+    NETS_FIELD_NUMBER: _ClassVar[int]
+    NOTES_FIELD_NUMBER: _ClassVar[int]
+    EMPTY_TEXT_FIELD_NUMBER: _ClassVar[int]
+    TOML_TEXT_FIELD_NUMBER: _ClassVar[int]
+    revision: int
+    title_text: str
+    sheets: _containers.RepeatedCompositeFieldContainer[SchematicSheet]
+    nets: _containers.RepeatedCompositeFieldContainer[SchematicNet]
+    notes: _containers.RepeatedScalarFieldContainer[str]
+    empty_text: str
+    toml_text: str
+    def __init__(self, revision: _Optional[int] = ..., title_text: _Optional[str] = ..., sheets: _Optional[_Iterable[_Union[SchematicSheet, _Mapping]]] = ..., nets: _Optional[_Iterable[_Union[SchematicNet, _Mapping]]] = ..., notes: _Optional[_Iterable[str]] = ..., empty_text: _Optional[str] = ..., toml_text: _Optional[str] = ...) -> None: ...
+
+class SchematicSheet(_message.Message):
+    __slots__ = ("key", "name", "parent_key", "width", "height", "figures", "texts", "wires", "parts", "boxes")
+    KEY_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    PARENT_KEY_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    FIGURES_FIELD_NUMBER: _ClassVar[int]
+    TEXTS_FIELD_NUMBER: _ClassVar[int]
+    WIRES_FIELD_NUMBER: _ClassVar[int]
+    PARTS_FIELD_NUMBER: _ClassVar[int]
+    BOXES_FIELD_NUMBER: _ClassVar[int]
+    key: str
+    name: str
+    parent_key: str
+    width: int
+    height: int
+    figures: _containers.RepeatedCompositeFieldContainer[SchematicFigure]
+    texts: _containers.RepeatedCompositeFieldContainer[SchematicText]
+    wires: _containers.RepeatedCompositeFieldContainer[SchematicWire]
+    parts: _containers.RepeatedCompositeFieldContainer[SchematicPart]
+    boxes: _containers.RepeatedCompositeFieldContainer[SchematicSheetBox]
+    def __init__(self, key: _Optional[str] = ..., name: _Optional[str] = ..., parent_key: _Optional[str] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., figures: _Optional[_Iterable[_Union[SchematicFigure, _Mapping]]] = ..., texts: _Optional[_Iterable[_Union[SchematicText, _Mapping]]] = ..., wires: _Optional[_Iterable[_Union[SchematicWire, _Mapping]]] = ..., parts: _Optional[_Iterable[_Union[SchematicPart, _Mapping]]] = ..., boxes: _Optional[_Iterable[_Union[SchematicSheetBox, _Mapping]]] = ...) -> None: ...
+
+class SchematicFigure(_message.Message):
+    __slots__ = ("shape", "xy", "radius", "width", "fill", "role", "dashed", "dimmed", "net_id")
+    class Shape(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+        __slots__ = ()
+        LINE: _ClassVar[SchematicFigure.Shape]
+        POLYGON: _ClassVar[SchematicFigure.Shape]
+        CIRCLE: _ClassVar[SchematicFigure.Shape]
+        ARC: _ClassVar[SchematicFigure.Shape]
+        TRIANGLES: _ClassVar[SchematicFigure.Shape]
+    LINE: SchematicFigure.Shape
+    POLYGON: SchematicFigure.Shape
+    CIRCLE: SchematicFigure.Shape
+    ARC: SchematicFigure.Shape
+    TRIANGLES: SchematicFigure.Shape
+    class Fill(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+        __slots__ = ()
+        NONE: _ClassVar[SchematicFigure.Fill]
+        BODY: _ClassVar[SchematicFigure.Fill]
+        SOLID: _ClassVar[SchematicFigure.Fill]
+    NONE: SchematicFigure.Fill
+    BODY: SchematicFigure.Fill
+    SOLID: SchematicFigure.Fill
+    SHAPE_FIELD_NUMBER: _ClassVar[int]
+    XY_FIELD_NUMBER: _ClassVar[int]
+    RADIUS_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    FILL_FIELD_NUMBER: _ClassVar[int]
+    ROLE_FIELD_NUMBER: _ClassVar[int]
+    DASHED_FIELD_NUMBER: _ClassVar[int]
+    DIMMED_FIELD_NUMBER: _ClassVar[int]
+    NET_ID_FIELD_NUMBER: _ClassVar[int]
+    shape: SchematicFigure.Shape
+    xy: _containers.RepeatedScalarFieldContainer[int]
+    radius: int
+    width: int
+    fill: SchematicFigure.Fill
+    role: SchematicRole
+    dashed: bool
+    dimmed: bool
+    net_id: int
+    def __init__(self, shape: _Optional[_Union[SchematicFigure.Shape, str]] = ..., xy: _Optional[_Iterable[int]] = ..., radius: _Optional[int] = ..., width: _Optional[int] = ..., fill: _Optional[_Union[SchematicFigure.Fill, str]] = ..., role: _Optional[_Union[SchematicRole, str]] = ..., dashed: _Optional[bool] = ..., dimmed: _Optional[bool] = ..., net_id: _Optional[int] = ...) -> None: ...
+
+class SchematicText(_message.Message):
+    __slots__ = ("x", "y", "size", "width", "vertical", "across", "upright", "role", "text", "bars", "dimmed", "net_id")
+    X_FIELD_NUMBER: _ClassVar[int]
+    Y_FIELD_NUMBER: _ClassVar[int]
+    SIZE_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    VERTICAL_FIELD_NUMBER: _ClassVar[int]
+    ACROSS_FIELD_NUMBER: _ClassVar[int]
+    UPRIGHT_FIELD_NUMBER: _ClassVar[int]
+    ROLE_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    BARS_FIELD_NUMBER: _ClassVar[int]
+    DIMMED_FIELD_NUMBER: _ClassVar[int]
+    NET_ID_FIELD_NUMBER: _ClassVar[int]
+    x: int
+    y: int
+    size: int
+    width: int
+    vertical: bool
+    across: SchematicAnchor
+    upright: SchematicAnchor
+    role: SchematicRole
+    text: str
+    bars: _containers.RepeatedCompositeFieldContainer[SchematicBar]
+    dimmed: bool
+    net_id: int
+    def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., size: _Optional[int] = ..., width: _Optional[int] = ..., vertical: _Optional[bool] = ..., across: _Optional[_Union[SchematicAnchor, str]] = ..., upright: _Optional[_Union[SchematicAnchor, str]] = ..., role: _Optional[_Union[SchematicRole, str]] = ..., text: _Optional[str] = ..., bars: _Optional[_Iterable[_Union[SchematicBar, _Mapping]]] = ..., dimmed: _Optional[bool] = ..., net_id: _Optional[int] = ...) -> None: ...
+
+class SchematicBar(_message.Message):
+    __slots__ = ("first", "end")
+    FIRST_FIELD_NUMBER: _ClassVar[int]
+    END_FIELD_NUMBER: _ClassVar[int]
+    first: int
+    end: int
+    def __init__(self, first: _Optional[int] = ..., end: _Optional[int] = ...) -> None: ...
+
+class SchematicWire(_message.Message):
+    __slots__ = ("net_id", "x1", "y1", "x2", "y2", "bus")
+    NET_ID_FIELD_NUMBER: _ClassVar[int]
+    X1_FIELD_NUMBER: _ClassVar[int]
+    Y1_FIELD_NUMBER: _ClassVar[int]
+    X2_FIELD_NUMBER: _ClassVar[int]
+    Y2_FIELD_NUMBER: _ClassVar[int]
+    BUS_FIELD_NUMBER: _ClassVar[int]
+    net_id: int
+    x1: int
+    y1: int
+    x2: int
+    y2: int
+    bus: bool
+    def __init__(self, net_id: _Optional[int] = ..., x1: _Optional[int] = ..., y1: _Optional[int] = ..., x2: _Optional[int] = ..., y2: _Optional[int] = ..., bus: _Optional[bool] = ...) -> None: ...
+
+class SchematicPart(_message.Message):
+    __slots__ = ("reference", "text", "left", "top", "right", "bottom", "board_key", "pins")
+    REFERENCE_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    LEFT_FIELD_NUMBER: _ClassVar[int]
+    TOP_FIELD_NUMBER: _ClassVar[int]
+    RIGHT_FIELD_NUMBER: _ClassVar[int]
+    BOTTOM_FIELD_NUMBER: _ClassVar[int]
+    BOARD_KEY_FIELD_NUMBER: _ClassVar[int]
+    PINS_FIELD_NUMBER: _ClassVar[int]
+    reference: str
+    text: str
+    left: int
+    top: int
+    right: int
+    bottom: int
+    board_key: str
+    pins: _containers.RepeatedCompositeFieldContainer[SchematicPin]
+    def __init__(self, reference: _Optional[str] = ..., text: _Optional[str] = ..., left: _Optional[int] = ..., top: _Optional[int] = ..., right: _Optional[int] = ..., bottom: _Optional[int] = ..., board_key: _Optional[str] = ..., pins: _Optional[_Iterable[_Union[SchematicPin, _Mapping]]] = ...) -> None: ...
+
+class SchematicPin(_message.Message):
+    __slots__ = ("number", "name", "x", "y", "net_id")
+    NUMBER_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    X_FIELD_NUMBER: _ClassVar[int]
+    Y_FIELD_NUMBER: _ClassVar[int]
+    NET_ID_FIELD_NUMBER: _ClassVar[int]
+    number: str
+    name: str
+    x: int
+    y: int
+    net_id: int
+    def __init__(self, number: _Optional[str] = ..., name: _Optional[str] = ..., x: _Optional[int] = ..., y: _Optional[int] = ..., net_id: _Optional[int] = ...) -> None: ...
+
+class SchematicNet(_message.Message):
+    __slots__ = ("net_id", "name", "full_name", "pin_texts")
+    NET_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    FULL_NAME_FIELD_NUMBER: _ClassVar[int]
+    PIN_TEXTS_FIELD_NUMBER: _ClassVar[int]
+    net_id: int
+    name: str
+    full_name: str
+    pin_texts: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, net_id: _Optional[int] = ..., name: _Optional[str] = ..., full_name: _Optional[str] = ..., pin_texts: _Optional[_Iterable[str]] = ...) -> None: ...
+
+class SchematicSheetBox(_message.Message):
+    __slots__ = ("x", "y", "width", "height", "sheet_key")
+    X_FIELD_NUMBER: _ClassVar[int]
+    Y_FIELD_NUMBER: _ClassVar[int]
+    WIDTH_FIELD_NUMBER: _ClassVar[int]
+    HEIGHT_FIELD_NUMBER: _ClassVar[int]
+    SHEET_KEY_FIELD_NUMBER: _ClassVar[int]
+    x: int
+    y: int
+    width: int
+    height: int
+    sheet_key: str
+    def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., sheet_key: _Optional[str] = ...) -> None: ...
