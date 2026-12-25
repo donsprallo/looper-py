@@ -8,6 +8,7 @@ payload. Addresses are the six bytes; `mac_address` reads the usual notation.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import StrEnum
 
 MAC_ADDRESS_BYTES = 6
 #: The EtherType that says a VLAN tag follows, IEEE 802.1Q.
@@ -73,6 +74,17 @@ class EthernetFrame:
         return head + bytes(self.payload)
 
 
+class EthernetLoss(StrEnum):
+    """Why nobody took a frame; `RecordedFrame.refused_text` says it in words."""
+
+    #: The link was down, or went down while the frame was on the wire.
+    LINK_DOWN = "link_down"
+    #: The firmware's buffer was shorter than the frame.
+    BUFFER_TOO_SHORT = "buffer_too_short"
+    #: The bus held as many frames as it can in that direction.
+    QUEUE_FULL = "queue_full"
+
+
 @dataclass(frozen=True)
 class EthernetHead:
     """What the server read out of the head of a recorded frame.
@@ -83,12 +95,21 @@ class EthernetHead:
         ethertype: What the payload is, read behind a VLAN tag.
         vlan: The number of its VLAN; None for a frame without a tag, 0 for
             one whose tag gives a priority alone.
+        data_offset: Where the payload begins in the frame; 0 from a server
+            that does not say it.
+        destination_text: ``broadcast`` or ``multicast``; empty for the
+            address of one station.
+        loss: Why nobody took the frame; None when it was taken, or when the
+            simulation's looper-rt does not say why.
     """
 
     destination: bytes
     source: bytes
     ethertype: int
     vlan: int | None = None
+    data_offset: int = 0
+    destination_text: str = ""
+    loss: EthernetLoss | None = None
 
 
 @dataclass(frozen=True)
@@ -112,6 +133,13 @@ class RecordedFrame:
         event_seq: Its place in the event stream.
         call_site: The firmware's line that sent it, as a link-time address
             `Simulation.call_sites` names; 0 when nobody knows.
+        data_offset: Where the payload begins in `raw`: 14, behind a VLAN tag 18.
+        destination_text: ``broadcast`` or ``multicast``; empty for the
+            address of one station.
+        loss: Why nobody took it; None when it was taken, or when the
+            simulation's looper-rt does not say why.
+        refused_text: The same in the server's words, ``The link was down.``;
+            empty when it was taken.
     """
 
     sim_us: int
@@ -126,6 +154,10 @@ class RecordedFrame:
     accepted: bool = True
     event_seq: int = 0
     call_site: int = 0
+    data_offset: int = HEAD_BYTES
+    destination_text: str = ""
+    loss: EthernetLoss | None = None
+    refused_text: str = ""
 
     @property
     def is_cut(self) -> bool:
@@ -133,9 +165,9 @@ class RecordedFrame:
         return len(self.raw) < self.length
 
 
-def payload_behind(head: EthernetHead, raw: bytes) -> bytes:
-    """The bytes of a whole frame that stand behind its EtherType."""
-    return raw[HEAD_BYTES if head.vlan is None else TAGGED_HEAD_BYTES :]
+def data_offset_of(head: EthernetHead) -> int:
+    """Where the payload begins, as the server says, or by the tag where it does not."""
+    return head.data_offset or (HEAD_BYTES if head.vlan is None else TAGGED_HEAD_BYTES)
 
 
 def _two_bytes(number: int) -> bytes:

@@ -9,7 +9,7 @@ looper.run, looper.connect                        # reaching a simulation
 looper.Simulation, looper.Expectations            # what you work with
 looper.Signal, looper.BusMessage                  # what you send
 looper.Pin, looper.Channel, looper.Bus            # what you read
-looper.EthernetFrame, looper.RecordedFrame, looper.mac_address  # Ethernet frames, sent and read
+looper.EthernetFrame, looper.RecordedFrame, looper.EthernetLoss, looper.mac_address  # Ethernet frames, sent and read
 looper.BusDecoder, looper.BusSignal, looper.DecoderState  # the signals of a DBC as channels
 looper.Variable, looper.Watch, looper.WatchFormat   # the firmware's variables
 looper.Footprint, looper.Region                   # the firmware's size on the target
@@ -162,6 +162,10 @@ looper.BenchProLockedError                        # a bench refused for want of 
 
 .. autoclass:: looper.RecordedFrame
    :members: is_cut
+
+.. autoclass:: looper.EthernetLoss
+   :members:
+   :undoc-members:
 
 .. autofunction:: looper.mac_address
 

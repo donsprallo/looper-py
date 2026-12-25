@@ -16,13 +16,15 @@ from pathlib import Path
 import pytest
 
 import looper
-from looper import EthernetFrame, mac_address
+from looper import EthernetFrame, EthernetLoss, mac_address
 from looper.decoding import tecmp
 from server_under_test import FIXTURES, run_alone, server_command
 
 NODE = FIXTURES / "ethernet_node"
 TECMP, ARP = tecmp.ETHERTYPE, 0x0806
 NODE_MAC, NODE_IP = mac_address("02:00:00:00:00:10"), bytes([192, 168, 0, 16])
+#: The line of the fixture's board code that comes after the bus is registered, link up.
+INSTALL = "    device_model_install();\n"
 CLIENT_MAC, CLIENT_IP = mac_address("02:00:00:00:00:99"), bytes([192, 168, 0, 99])
 
 
@@ -76,6 +78,8 @@ def test_an_injected_arp_request_is_answered(simulation: looper.Simulation) -> N
     assert (asked.direction, asked.raw) == ("inbound", request.raw)
     assert (answered.direction, answered.destination) == ("outbound", CLIENT_MAC)
     assert answered.payload[8:18] == NODE_MAC + NODE_IP
+    assert (asked.destination_text, answered.destination_text) == ("broadcast", "")
+    assert (asked.data_offset, asked.loss) == (14, None)
 
 
 def test_a_frame_the_bus_cannot_carry_is_refused(simulation: looper.Simulation) -> None:
@@ -85,10 +89,34 @@ def test_a_frame_the_bus_cannot_carry_is_refused(simulation: looper.Simulation) 
         simulation.ethernet.inject(bytes(13))
 
 
+def test_a_link_that_is_down_loses_what_the_firmware_sends(tmp_path: Path) -> None:
+    folder = _copied(tmp_path / "unplugged")
+    board = folder / "src" / "main.c"
+    written = board.read_text(encoding="utf-8")
+    assert INSTALL in written, "the fixture's board code is no longer the one changed here"
+    unplugged = "    (void)looper_ethernet_set_link(DEVICE_MODEL_ETHERNET_BUS, false);\n"
+    board.write_text(written.replace(INSTALL, unplugged + INSTALL), encoding="utf-8")
+
+    with looper.run(folder / "looper.toml", server=server_command(), virtual=True) as simulation:
+        check = simulation.expect()
+        check.ethernet().carried(ethertype=TECMP)
+        report = check.evaluate(for_seconds=0.035)
+
+        bus = simulation.ethernet.bus
+        assert (bus.link_up, bus.link_text) == (False, "The link of ETH0 is down.")
+        assert not report
+        assert "saw 0, and 3 refused (The link was down.)" in report.summary
+        assert {one.loss for one in simulation.ethernet.frames()} == {EthernetLoss.LINK_DOWN}
+
+
+def _copied(folder: Path) -> Path:
+    """A copy of the node without what was built of it: two of one fixture cannot run at once."""
+    shutil.copytree(NODE, folder, ignore=shutil.ignore_patterns("build", ".looper"))
+    return folder
+
+
 def test_two_simulations_at_once_keep_their_frames_apart(tmp_path: Path) -> None:
-    folders = [tmp_path / name for name in ("first", "second")]
-    for folder in folders:
-        shutil.copytree(NODE, folder, ignore=shutil.ignore_patterns("build", ".looper"))
+    folders = [_copied(tmp_path / name) for name in ("first", "second")]
     first_toml, second_toml = (folder / "looper.toml" for folder in folders)
     command = server_command()
 

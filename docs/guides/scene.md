@@ -741,9 +741,18 @@ A `looper.RecordedFrame` has the addresses as six bytes, the `ethertype` read
 behind a VLAN tag, the `vlan` (None without a tag), the `payload` behind the
 EtherType and the whole frame in `raw`. Where `[ethernet] keep_bytes` of
 `looper.toml` keeps only the first bytes, `frame.is_cut` says so and
-`frame.length` stays the real length.
+`frame.length` stays the real length. `frame.destination_text` is `broadcast` or
+`multicast` for an address of more than one station, and `frame.data_offset` is where
+the payload begins in `raw`.
 
-The recipe [Ethernet](../recipes/ethernet.md) counts and checks frames.
+A frame nobody took has `accepted` False, `loss` says why -- `looper.EthernetLoss`:
+`LINK_DOWN`, `BUFFER_TOO_SHORT` or `QUEUE_FULL` -- and `refused_text` says it in the
+server's words. With a looper-rt that does not say why, `loss` is None and
+`refused_text` tells what is certain. How the link stands now is
+`simulation.ethernet.bus.link_up`, and `link_text` says so while it is down.
+
+The recipe [Ethernet](../recipes/ethernet.md) counts and checks frames, and connects
+a tool of your own over UDP.
 
 ## The signals of a DBC
 

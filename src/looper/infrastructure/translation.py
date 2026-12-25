@@ -242,6 +242,10 @@ def buses_of(message: contract.BusList) -> tuple[Bus, ...]:
             max_payload_bytes=one.max_payload_bytes,
             accepts_ethernet_frames=one.accepts_ethernet_frames,
             address_names=tuple((name.value, name.text) for name in one.address_names),
+            link_up=one.link_up if one.HasField("link_up") else None,
+            link_text=one.link_text,
+            messages_unavailable_text=one.messages_unavailable_text,
+            jobs_unavailable_text=one.jobs_unavailable_text,
         )
         for one in message.buses
     )

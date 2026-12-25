@@ -233,7 +233,7 @@ from looper.domain.model.content_conditions import (
     SequenceCondition,
 )
 from looper.domain.model.displays import DisplayEntry, DisplayFrame
-from looper.domain.model.ethernet import EthernetFrame, RecordedFrame, mac_address
+from looper.domain.model.ethernet import EthernetFrame, EthernetLoss, RecordedFrame, mac_address
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.journal import FirmwareCall
 from looper.domain.model.leg_conditions import LegLevel, LegPattern
@@ -303,6 +303,7 @@ except PackageNotFoundError:
 __all__ = [
     "Ethernet",
     "EthernetFrame",
+    "EthernetLoss",
     "RecordedFrame",
     "mac_address",
     "BusDecoder",

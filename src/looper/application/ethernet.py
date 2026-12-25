@@ -10,7 +10,7 @@ from looper.application.bus_naming import bus_named
 from looper.application.journal_reading import journal_pages
 from looper.application.ports import Inspector, SimulationRefusedError
 from looper.domain.model import Exchange
-from looper.domain.model.ethernet import EthernetFrame, RecordedFrame, payload_behind
+from looper.domain.model.ethernet import EthernetFrame, RecordedFrame, data_offset_of
 from looper.domain.model.journal import JournalSelection
 from looper.domain.model.readings import Bus
 
@@ -51,7 +51,9 @@ class Ethernet:
 
     @property
     def bus(self) -> Bus:
-        """The bus itself, with its name and its number.
+        """The bus itself, with its name, its number and how its link stands now.
+
+        ``simulation.ethernet.bus.link_up`` is read anew each time.
 
         Raises:
             SimulationRefusedError: If there is no such Ethernet bus, or
@@ -104,6 +106,7 @@ def _frame_of(exchange: Exchange) -> RecordedFrame:
     head = exchange.ethernet
     if head is None:
         raise ValueError("an exchange without the head of a frame is none of an Ethernet bus")
+    data_offset = data_offset_of(head)
     return RecordedFrame(
         sim_us=exchange.sim_us,
         direction=exchange.direction,
@@ -111,10 +114,14 @@ def _frame_of(exchange: Exchange) -> RecordedFrame:
         source=head.source,
         ethertype=head.ethertype,
         vlan=head.vlan,
-        payload=payload_behind(head, exchange.payload),
+        payload=exchange.payload[data_offset:],
         raw=exchange.payload,
         length=exchange.length,
         accepted=exchange.accepted,
         event_seq=exchange.event_seq,
         call_site=exchange.call_site,
+        data_offset=data_offset,
+        destination_text=head.destination_text,
+        loss=head.loss,
+        refused_text=exchange.refused_text,
     )

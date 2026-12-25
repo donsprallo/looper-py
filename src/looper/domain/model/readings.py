@@ -380,6 +380,12 @@ class Bus:
             with ``simulation.ethernet.inject``.
         address_names: What some addresses on it are called, each with its
             number: on an Ethernet bus ``(0x99FE, "TECMP")``.
+        link_up: Whether an Ethernet bus's link is up now; None on every other
+            kind, and with a looper-rt that does not say it.
+        link_text: ``The link of ETH0 is down.``; empty while it is up.
+        messages_unavailable_text: Why a test can put no message on it, in the
+            server's words; empty where it can.
+        jobs_unavailable_text: Why it takes no send job; empty where it does.
     """
 
     bus_id: int
@@ -390,3 +396,7 @@ class Bus:
     max_payload_bytes: int = 0
     accepts_ethernet_frames: bool = False
     address_names: tuple[tuple[int, str], ...] = ()
+    link_up: bool | None = None
+    link_text: str = ""
+    messages_unavailable_text: str = ""
+    jobs_unavailable_text: str = ""
