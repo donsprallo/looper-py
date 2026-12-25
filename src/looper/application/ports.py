@@ -22,6 +22,7 @@ from looper.application.board_debug_port import BoardDebugInspector
 from looper.application.board_port import BoardInspector
 from looper.application.boot_port import BootInspector
 from looper.application.breakout_port import BreakoutInspector
+from looper.application.bus_decoder_port import BusDecoderInspector
 from looper.application.call_site_port import CallSiteInspector
 from looper.application.chain_port import ChainInspector
 from looper.application.chip_register_port import ChipRegisterInspector
@@ -122,8 +123,9 @@ class Inspector(
     TaskInspector,
     PackageInspector,
     ArchitectInspector,
-    # looper-srv#41
+    # looper-srv#41, #42
     EthernetInspector,
+    BusDecoderInspector,
     ABC,
 ):
     """Everything this library asks of a running simulation."""
@@ -172,7 +174,7 @@ class Inspector(
 
     @abstractmethod
     def read_channels(self) -> tuple[Channel, ...]:
-        """Every analog channel the firmware registered, with its value."""
+        """Every analog channel with its value, those decoded from a bus among them."""
 
     @abstractmethod
     def read_buses(self) -> tuple[Bus, ...]:

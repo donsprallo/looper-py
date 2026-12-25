@@ -745,6 +745,41 @@ EtherType and the whole frame in `raw`. Where `[ethernet] keep_bytes` of
 
 The recipe [Ethernet](../recipes/ethernet.md) counts and checks frames.
 
+## The signals of a DBC
+
+With a DBC on a CAN bus, the server reads the signals out of the frames, and a
+test reads each as any other channel, called `Message.Signal`:
+
+```python
+simulation.add_bus_decoder("CAN1", "can/gateway.dbc")
+
+signal = simulation.channel("SetpointRequest.Setpoint")
+check = simulation.expect()
+check.channel(signal.channel_id, signal.name).reaches(21.5)
+```
+
+The path is on the server's disk; a relative one counts from the folder the
+server was started in. Such a channel is silent (`is_silent`) until
+its first frame, and `signal.bus_signal` says which message, identifier and range
+it has. Nothing sets it: to change it, send the frame. Frames recorded before the
+decoder came are decoded too.
+
+| Argument | What it does |
+| --- | --- |
+| `prefix="hv"` | the channels are called `hv.Message.Signal`; needed where a name is there already |
+| `messages=["Status"]` | only these messages of the file |
+| `direction="inbound"` | the frames that reach the firmware; `"outbound"`, those it sends, when left out; `None` for both |
+| `replaces=decoder` | takes the place of another decoder in one step; when the new one is refused, the old one goes on |
+
+`simulation.bus_decoders()` lists the decoders with what each read so far, and
+`remove_bus_decoder(decoder)` takes one and its channels away. When the file
+changed on the disk, the decoder's `state` is `DecoderState.FILE_CHANGED`; the
+same path with `replaces=` reads it anew. A decoder stays over a restart of the
+simulation, but it and its channels get new numbers: look them up again by name.
+
+A project that always wants its signals has them in `looper.toml`, in
+`[[can.decode]]`.
+
 ## Reading the traffic back
 
 What crossed the buses is recorded, and a test can walk it rather than only

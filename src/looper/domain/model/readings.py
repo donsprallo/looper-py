@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 
 from looper.domain.model.breakouts import RunBreakouts
+from looper.domain.model.bus_decoders import BusSignal
 from looper.domain.model.call_sites import PinChange
 from looper.domain.model.ethernet import EthernetHead
 from looper.domain.model.event_loss import EventLoss
@@ -335,7 +336,7 @@ class Pin:
 
 @dataclass(frozen=True)
 class Channel:
-    """One analog channel the firmware registered.
+    """One analog channel the firmware registered, or a signal decoded from a bus.
 
     Attributes:
         channel_id: The number the simulation knows it by.
@@ -346,6 +347,9 @@ class Channel:
         value: The value now.
         is_drivable: Whether a signal may be applied to it.
         display_value: Value and unit as one string, or ``no data``.
+        is_silent: Whether it has had no value yet; `value` then says nothing.
+        bus_signal: The signal of a DBC it is decoded from, by the server;
+            None for a channel of the firmware. Nothing sets such a one.
     """
 
     channel_id: int
@@ -355,6 +359,8 @@ class Channel:
     value: float
     is_drivable: bool
     display_value: str = ""
+    is_silent: bool = False
+    bus_signal: BusSignal | None = None
 
 
 @dataclass(frozen=True)
