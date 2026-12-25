@@ -41,6 +41,33 @@ def test_no_frame_is_left_out(simulation):
     assert counters == list(range(10))
 ```
 
+## Example: read the logged values
+
+`looper.decoding` takes the bytes apart. Its functions need no simulation, so
+they read a recording of a real device as well.
+
+```python
+from looper.decoding import tecmp
+
+
+def test_the_values_rise(simulation):
+    simulation.advance(0.035)
+
+    values = []
+    for frame in simulation.ethernet.frames(ethertype=tecmp.ETHERTYPE):
+        for entry in tecmp.decode(frame.payload):
+            values.append(int.from_bytes(tecmp.can_data(entry).data, "big"))
+
+    assert values == [5, 10, 15]
+```
+
+An entry has a `channel_id`, a `timestamp_ns` and its `data`. `can_data` reads
+the CAN message in it; other kinds of data stay bytes. A length that does not
+fit raises a `ValueError` that says which one.
+
+`looper.decoding.xcp` does the same for the datagrams of XCP on Ethernet. It
+takes what a UDP socket received, not the payload of an Ethernet frame.
+
 ## Example: send one
 
 ```python

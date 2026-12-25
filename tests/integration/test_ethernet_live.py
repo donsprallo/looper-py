@@ -17,10 +17,11 @@ import pytest
 
 import looper
 from looper import EthernetFrame, mac_address
+from looper.decoding import tecmp
 from server_under_test import FIXTURES, run_alone, server_command
 
 NODE = FIXTURES / "ethernet_node"
-TECMP, ARP = 0x99FE, 0x0806
+TECMP, ARP = tecmp.ETHERTYPE, 0x0806
 NODE_MAC, NODE_IP = mac_address("02:00:00:00:00:10"), bytes([192, 168, 0, 16])
 CLIENT_MAC, CLIENT_IP = mac_address("02:00:00:00:00:99"), bytes([192, 168, 0, 99])
 
@@ -41,9 +42,10 @@ def simulation(_what_it_needs: None) -> Iterator[looper.Simulation]:
 
 
 def logged_values(simulation: looper.Simulation) -> list[int]:
-    """The value of every TECMP frame, two bytes behind 33 bytes of its header."""
+    """The value of every TECMP frame, the data of the CAN message in its one entry."""
     frames = simulation.ethernet.frames(ethertype=TECMP)
-    return [int.from_bytes(frame.payload[33:35], "big") for frame in frames]
+    entries = [entry for frame in frames for entry in tecmp.decode(frame.payload)]
+    return [int.from_bytes(tecmp.can_data(entry).data, "big") for entry in entries]
 
 
 def test_the_tecmp_frames_are_counted_and_checked(simulation: looper.Simulation) -> None:
