@@ -794,6 +794,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayWatch.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayFrame.FromString,
                 _registered_method=True)
+        self.ListPackages = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ListPackages',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PackageList.FromString,
+                _registered_method=True)
         self.Pair = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/Pair',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PairRequest.SerializeToString,
@@ -2067,6 +2072,16 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ListPackages(self, request, context):
+        """---- Packages (CAPABILITY_PACKAGES) ----
+        What the project imports, for the next build: each package, where it is
+        and what it offers, and whether the lock fits. It reads the server's disk
+        alone: nothing is resolved or fetched, and nothing goes online.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def Pair(self, request, context):
         """---- Server ----
         Trade a pairing code for a token. Only over TLS, on a server that
@@ -2839,6 +2854,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.WatchDisplay,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayWatch.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayFrame.SerializeToString,
+            ),
+            'ListPackages': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListPackages,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PackageList.SerializeToString,
             ),
             'Pair': grpc.unary_unary_rpc_method_handler(
                     servicer.Pair,
@@ -6950,6 +6970,33 @@ class Inspector:
             '/looper.inspector.v3.Inspector/WatchDisplay',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayWatch.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.DisplayFrame.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListPackages(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ListPackages',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PackageList.FromString,
             options,
             channel_credentials,
             insecure,

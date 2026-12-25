@@ -559,6 +559,12 @@ enum Capability {
   // and a signal graph may carry a node of kind "pwm" that feeds a leg's
   // switches into a model's gate inputs (looper-gui/plans/bldc-design.md).
   CAPABILITY_PWM_LEGS = 68;
+
+  // ---- Packages (looper-gui/plans/packages-ux.md, looper-srv#99) ----
+  // ListPackages, RestartView.packages_state/packages_problem_text/
+  // packages_command, BuildResult.command and BoardNode.package_text. In a
+  // simulation and for a project's code read from a looper.toml.
+  CAPABILITY_PACKAGES = 69;
 }
 
 enum ServerMode {
@@ -2031,6 +2037,12 @@ service Inspector {
   // when the client leaves; a refusal (no such display) ends it at once.
   rpc WatchDisplay(DisplayWatch) returns (stream DisplayFrame);
 
+  // ---- Packages (CAPABILITY_PACKAGES) ----
+  // What the project imports, for the next build: each package, where it is
+  // and what it offers, and whether the lock fits. It reads the server's disk
+  // alone: nothing is resolved or fetched, and nothing goes online.
+  rpc ListPackages(Empty) returns (PackageList);
+
   // ---- Server ----
   // Trade a pairing code for a token. Only over TLS, on a server that
   // listens beyond this PC; a server on this PC alone refuses it with
@@ -3022,9 +3034,13 @@ message ModelView {
   repeated string state_names = 13;
   // "project" or "built_in": whether the project's models directory holds
   // it, or looper-core ships it. A project model of the same name as a
-  // shipped one stands in for it, so a name is listed once.
+  // shipped one stands in for it, so a name is listed once. "schematic" for
+  // an analog front end, "package" for a package's (CAPABILITY_PACKAGES,
+  // package names it). More may come: a client that does not know a value
+  // shows origin_label and treats the model as one the project did not write.
   string origin = 14;
-  // Where it comes from, as a menu heads it: "Project" or "looper-core".
+  // Where it comes from, as a menu heads it: "Project", "looper-models" or
+  // the package's name, "looper-chips".
   string origin_label = 15;
   // The origin_label of a model of the same name this one hides, empty
   // when it hides none: "looper-core" for a project's copy of a shipped
@@ -3047,6 +3063,9 @@ message ModelView {
   // "leg_a, leg_b and leg_c follow each switch of a PWM leg: the step is
   // split at every edge."; empty without gate inputs.
   string gates_text = 22;
+  // The package it is from, "looper-chips"; empty unless origin is "package"
+  // (CAPABILITY_PACKAGES).
+  string package = 23;
 }
 
 message ModelNodeChoice {
@@ -4315,6 +4334,57 @@ message DebugView {
   string breakpoint_slots_text = 15;
 }
 
+// ---- Packages (CAPABILITY_PACKAGES, looper-srv docs/packages.md) ----
+
+// How the next build would find the project's packages.
+enum PackagesState {
+  PACKAGES_STATE_NONE = 0;             // the project has no [dependencies]
+  PACKAGES_STATE_FITS = 1;             // the lock fits and every package is here
+  PACKAGES_STATE_LOCK_MISSING = 2;
+  PACKAGES_STATE_LOCK_STALE = 3;       // resolved for something else than looper.toml asks for
+  PACKAGES_STATE_LOCK_UNREADABLE = 4;
+  PACKAGES_STATE_NOT_FETCHED = 5;      // a package is not on the server's computer
+  PACKAGES_STATE_CHANGED = 6;          // a package does not hold what the lock says
+  // A package is here and cannot be used: its manifest does not read, or it
+  // is written for another contract or another looper. Often without a command.
+  PACKAGES_STATE_UNUSABLE = 7;
+}
+
+message PackageList {
+  PackagesState state = 1;
+  // The first thing the next build would stop at, as it says it; empty when
+  // nothing is wrong. How many more there are.
+  string problem_text = 2;
+  // What to type to end it, exactly: "looper-srv deps update --definition
+  // looper-exti.toml". Run in the folder of the definition
+  // (Description.definition_path), on the server's computer. Empty where no
+  // command helps.
+  string command = 3;
+  // In the order a build looks a name up: the project's own as looper.toml
+  // lists them (direct), then what those brought along. The first of a name
+  // wins, so a client keeps the order. While the lock is stale the lock's
+  // packages; without a readable lock those looper.toml asks for.
+  repeated PackageView packages = 4;
+  uint32 more_problems = 5;
+  string empty_text = 6;          // "This project uses no packages."
+}
+
+message PackageView {
+  string name = 1;
+  string version_text = 2;        // "0.3.0", "local", "4f1c2e9", "not resolved"
+  string place_text = 3;          // "github.com/donsprallo/looper-chips", "../my-sensors"
+  string origin_text = 4;         // "cache of this computer", "copy in packages/", "folder beside the project"
+  string provides_text = 5;       // "12 components, 1 profile", "the component SDK"
+  string provides_detail_text = 6;    // "Components: tmp117, bme280", one line per kind
+  string commit = 7;              // all 40 or 64 digits; empty for a local package
+  string asked_text = 8;          // "asked for 0.3.0"
+  string brought_by_text = 9;     // "brought by looper-chips"; empty for a direct one
+  bool direct = 10;               // looper.toml names it itself
+  string problem_text = 11;       // why the next build could not use it; empty when it can
+  string address = 12;            // the repository's address or the path, whole, to be copied
+  string folder_path = 13;        // where its files are on the server's computer; empty while they are not
+}
+
 // ---- Restart ----
 
 message RestartRequest {
@@ -4343,6 +4413,10 @@ message BuildResult {
   string summary_text = 3;                 // "2 errors · 1 warning"
   repeated BuildDiagnostic diagnostics = 4;  // errors first
   string output = 5;                       // everything the compiler said
+  // CAPABILITY_PACKAGES: what to type to end what the build stopped at, when
+  // that is the project's packages: "looper-srv deps update". summary_text is
+  // then the whole sentence. Empty for every other failure.
+  string command = 6;
 }
 
 enum RestartPhase {
@@ -4371,6 +4445,13 @@ message RestartView {
   bool can_count = 13;
   string count_unavailable = 14;   // "The counting build is not offered for CMake projects yet."
   string pending_build_text = 15;  // while BUILDING: "Builds with line counts, then restarts."
+  // CAPABILITY_PACKAGES from here on. How the next build would find the
+  // project's packages, looked at again while the simulation runs: a change
+  // of looper.toml, of the lock or of a package shows within a second or two.
+  // The running simulation is not affected. As PackageList has them.
+  PackagesState packages_state = 16;
+  string packages_problem_text = 17;
+  string packages_command = 18;
 }
 
 // A power-cut sweep over the flash (DescribePowerCutSweep; Pro).
@@ -6258,6 +6339,9 @@ message StarterNeeds {
   uint32 analog_inputs = 3;
   // Models, by name as ListModels lists them.
   repeated string models = 4;
+  // PWM legs of the firmware the graph reads: PWM outputs with
+  // complementary = true in contract.toml.
+  uint32 pwm_legs = 5;
 }
 
 // ---- Tasks of an RTOS ----
@@ -6758,6 +6842,9 @@ message BoardNode {
   string owner_key = 36;
   bool outside_image = 37;       // not in the scope's image: drawn dimmed (DS2)
   string outside_image_text = 38;    // "not in image boot" (DS2)
+  // A device whose component is a package's: "from looper-chips 0.3.0", "from
+  // my-sensors" for a local one; empty for the project's own (CAPABILITY_PACKAGES).
+  string package_text = 39;
 }
 
 // A block or probe of the applied signal graph.

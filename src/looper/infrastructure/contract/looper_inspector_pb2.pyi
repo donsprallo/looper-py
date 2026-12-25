@@ -132,6 +132,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_SCENARIOS: _ClassVar[Capability]
     CAPABILITY_DEVICE_REGISTERS: _ClassVar[Capability]
     CAPABILITY_PWM_LEGS: _ClassVar[Capability]
+    CAPABILITY_PACKAGES: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -440,6 +441,17 @@ class HaltKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     HALT_FAULT: _ClassVar[HaltKind]
     HALT_HANG: _ClassVar[HaltKind]
     HALT_BENCH: _ClassVar[HaltKind]
+
+class PackagesState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    PACKAGES_STATE_NONE: _ClassVar[PackagesState]
+    PACKAGES_STATE_FITS: _ClassVar[PackagesState]
+    PACKAGES_STATE_LOCK_MISSING: _ClassVar[PackagesState]
+    PACKAGES_STATE_LOCK_STALE: _ClassVar[PackagesState]
+    PACKAGES_STATE_LOCK_UNREADABLE: _ClassVar[PackagesState]
+    PACKAGES_STATE_NOT_FETCHED: _ClassVar[PackagesState]
+    PACKAGES_STATE_CHANGED: _ClassVar[PackagesState]
+    PACKAGES_STATE_UNUSABLE: _ClassVar[PackagesState]
 
 class RestartPhase(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -856,6 +868,7 @@ CAPABILITY_SWITCH_NETWORKS: Capability
 CAPABILITY_SCENARIOS: Capability
 CAPABILITY_DEVICE_REGISTERS: Capability
 CAPABILITY_PWM_LEGS: Capability
+CAPABILITY_PACKAGES: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -1062,6 +1075,14 @@ HALT_IMAGE_BREAK: HaltKind
 HALT_FAULT: HaltKind
 HALT_HANG: HaltKind
 HALT_BENCH: HaltKind
+PACKAGES_STATE_NONE: PackagesState
+PACKAGES_STATE_FITS: PackagesState
+PACKAGES_STATE_LOCK_MISSING: PackagesState
+PACKAGES_STATE_LOCK_STALE: PackagesState
+PACKAGES_STATE_LOCK_UNREADABLE: PackagesState
+PACKAGES_STATE_NOT_FETCHED: PackagesState
+PACKAGES_STATE_CHANGED: PackagesState
+PACKAGES_STATE_UNUSABLE: PackagesState
 RESTART_PHASE_RUNNING: RestartPhase
 RESTART_PHASE_BUILDING: RestartPhase
 RESTART_PHASE_RESTARTING: RestartPhase
@@ -3642,7 +3663,7 @@ class ModelParameterView(_message.Message):
     def __init__(self, name: _Optional[str] = ..., default_value: _Optional[float] = ..., unit: _Optional[str] = ..., lowest: _Optional[float] = ..., highest: _Optional[float] = ..., description: _Optional[str] = ..., value_text: _Optional[str] = ..., tolerance_text: _Optional[str] = ...) -> None: ...
 
 class ModelView(_message.Message):
-    __slots__ = ("name", "description", "inputs", "outputs", "parameters", "step_us", "source", "problem", "kind", "execution", "execution_label", "execution_reason", "state_names", "origin", "origin_label", "stands_in_for", "group", "keywords", "edge_outputs", "edges_text", "gate_inputs", "gates_text")
+    __slots__ = ("name", "description", "inputs", "outputs", "parameters", "step_us", "source", "problem", "kind", "execution", "execution_label", "execution_reason", "state_names", "origin", "origin_label", "stands_in_for", "group", "keywords", "edge_outputs", "edges_text", "gate_inputs", "gates_text", "package")
     NAME_FIELD_NUMBER: _ClassVar[int]
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     INPUTS_FIELD_NUMBER: _ClassVar[int]
@@ -3665,6 +3686,7 @@ class ModelView(_message.Message):
     EDGES_TEXT_FIELD_NUMBER: _ClassVar[int]
     GATE_INPUTS_FIELD_NUMBER: _ClassVar[int]
     GATES_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PACKAGE_FIELD_NUMBER: _ClassVar[int]
     name: str
     description: str
     inputs: _containers.RepeatedScalarFieldContainer[str]
@@ -3687,7 +3709,8 @@ class ModelView(_message.Message):
     edges_text: str
     gate_inputs: _containers.RepeatedScalarFieldContainer[str]
     gates_text: str
-    def __init__(self, name: _Optional[str] = ..., description: _Optional[str] = ..., inputs: _Optional[_Iterable[str]] = ..., outputs: _Optional[_Iterable[str]] = ..., parameters: _Optional[_Iterable[_Union[ModelParameterView, _Mapping]]] = ..., step_us: _Optional[int] = ..., source: _Optional[str] = ..., problem: _Optional[str] = ..., kind: _Optional[str] = ..., execution: _Optional[str] = ..., execution_label: _Optional[str] = ..., execution_reason: _Optional[str] = ..., state_names: _Optional[_Iterable[str]] = ..., origin: _Optional[str] = ..., origin_label: _Optional[str] = ..., stands_in_for: _Optional[str] = ..., group: _Optional[str] = ..., keywords: _Optional[_Iterable[str]] = ..., edge_outputs: _Optional[_Iterable[str]] = ..., edges_text: _Optional[str] = ..., gate_inputs: _Optional[_Iterable[str]] = ..., gates_text: _Optional[str] = ...) -> None: ...
+    package: str
+    def __init__(self, name: _Optional[str] = ..., description: _Optional[str] = ..., inputs: _Optional[_Iterable[str]] = ..., outputs: _Optional[_Iterable[str]] = ..., parameters: _Optional[_Iterable[_Union[ModelParameterView, _Mapping]]] = ..., step_us: _Optional[int] = ..., source: _Optional[str] = ..., problem: _Optional[str] = ..., kind: _Optional[str] = ..., execution: _Optional[str] = ..., execution_label: _Optional[str] = ..., execution_reason: _Optional[str] = ..., state_names: _Optional[_Iterable[str]] = ..., origin: _Optional[str] = ..., origin_label: _Optional[str] = ..., stands_in_for: _Optional[str] = ..., group: _Optional[str] = ..., keywords: _Optional[_Iterable[str]] = ..., edge_outputs: _Optional[_Iterable[str]] = ..., edges_text: _Optional[str] = ..., gate_inputs: _Optional[_Iterable[str]] = ..., gates_text: _Optional[str] = ..., package: _Optional[str] = ...) -> None: ...
 
 class ModelNodeChoice(_message.Message):
     __slots__ = ("node", "when")
@@ -5334,6 +5357,52 @@ class DebugView(_message.Message):
     breakpoint_slots_text: str
     def __init__(self, available: _Optional[bool] = ..., attached: _Optional[bool] = ..., stopped: _Optional[bool] = ..., status_text: _Optional[str] = ..., stopped_at: _Optional[_Union[DebugFrame, _Mapping]] = ..., breakpoints: _Optional[_Iterable[_Union[BreakpointView, _Mapping]]] = ..., frames: _Optional[_Iterable[_Union[DebugFrame, _Mapping]]] = ..., variables: _Optional[_Iterable[_Union[DebugVariable, _Mapping]]] = ..., note: _Optional[str] = ..., watchpoints: _Optional[_Iterable[_Union[WatchpointView, _Mapping]]] = ..., watchpoint_slots: _Optional[int] = ..., slots_text: _Optional[str] = ..., halt: _Optional[_Union[HaltView, _Mapping]] = ..., breakpoint_slots: _Optional[int] = ..., breakpoint_slots_text: _Optional[str] = ...) -> None: ...
 
+class PackageList(_message.Message):
+    __slots__ = ("state", "problem_text", "command", "packages", "more_problems", "empty_text")
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    PROBLEM_TEXT_FIELD_NUMBER: _ClassVar[int]
+    COMMAND_FIELD_NUMBER: _ClassVar[int]
+    PACKAGES_FIELD_NUMBER: _ClassVar[int]
+    MORE_PROBLEMS_FIELD_NUMBER: _ClassVar[int]
+    EMPTY_TEXT_FIELD_NUMBER: _ClassVar[int]
+    state: PackagesState
+    problem_text: str
+    command: str
+    packages: _containers.RepeatedCompositeFieldContainer[PackageView]
+    more_problems: int
+    empty_text: str
+    def __init__(self, state: _Optional[_Union[PackagesState, str]] = ..., problem_text: _Optional[str] = ..., command: _Optional[str] = ..., packages: _Optional[_Iterable[_Union[PackageView, _Mapping]]] = ..., more_problems: _Optional[int] = ..., empty_text: _Optional[str] = ...) -> None: ...
+
+class PackageView(_message.Message):
+    __slots__ = ("name", "version_text", "place_text", "origin_text", "provides_text", "provides_detail_text", "commit", "asked_text", "brought_by_text", "direct", "problem_text", "address", "folder_path")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    VERSION_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PLACE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    ORIGIN_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PROVIDES_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PROVIDES_DETAIL_TEXT_FIELD_NUMBER: _ClassVar[int]
+    COMMIT_FIELD_NUMBER: _ClassVar[int]
+    ASKED_TEXT_FIELD_NUMBER: _ClassVar[int]
+    BROUGHT_BY_TEXT_FIELD_NUMBER: _ClassVar[int]
+    DIRECT_FIELD_NUMBER: _ClassVar[int]
+    PROBLEM_TEXT_FIELD_NUMBER: _ClassVar[int]
+    ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    FOLDER_PATH_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    version_text: str
+    place_text: str
+    origin_text: str
+    provides_text: str
+    provides_detail_text: str
+    commit: str
+    asked_text: str
+    brought_by_text: str
+    direct: bool
+    problem_text: str
+    address: str
+    folder_path: str
+    def __init__(self, name: _Optional[str] = ..., version_text: _Optional[str] = ..., place_text: _Optional[str] = ..., origin_text: _Optional[str] = ..., provides_text: _Optional[str] = ..., provides_detail_text: _Optional[str] = ..., commit: _Optional[str] = ..., asked_text: _Optional[str] = ..., brought_by_text: _Optional[str] = ..., direct: _Optional[bool] = ..., problem_text: _Optional[str] = ..., address: _Optional[str] = ..., folder_path: _Optional[str] = ...) -> None: ...
+
 class RestartRequest(_message.Message):
     __slots__ = ("rebuild", "time_model", "counting")
     REBUILD_FIELD_NUMBER: _ClassVar[int]
@@ -5359,21 +5428,23 @@ class BuildDiagnostic(_message.Message):
     def __init__(self, path: _Optional[str] = ..., line: _Optional[int] = ..., column: _Optional[int] = ..., severity: _Optional[str] = ..., message: _Optional[str] = ...) -> None: ...
 
 class BuildResult(_message.Message):
-    __slots__ = ("failed", "title_text", "summary_text", "diagnostics", "output")
+    __slots__ = ("failed", "title_text", "summary_text", "diagnostics", "output", "command")
     FAILED_FIELD_NUMBER: _ClassVar[int]
     TITLE_TEXT_FIELD_NUMBER: _ClassVar[int]
     SUMMARY_TEXT_FIELD_NUMBER: _ClassVar[int]
     DIAGNOSTICS_FIELD_NUMBER: _ClassVar[int]
     OUTPUT_FIELD_NUMBER: _ClassVar[int]
+    COMMAND_FIELD_NUMBER: _ClassVar[int]
     failed: bool
     title_text: str
     summary_text: str
     diagnostics: _containers.RepeatedCompositeFieldContainer[BuildDiagnostic]
     output: str
-    def __init__(self, failed: _Optional[bool] = ..., title_text: _Optional[str] = ..., summary_text: _Optional[str] = ..., diagnostics: _Optional[_Iterable[_Union[BuildDiagnostic, _Mapping]]] = ..., output: _Optional[str] = ...) -> None: ...
+    command: str
+    def __init__(self, failed: _Optional[bool] = ..., title_text: _Optional[str] = ..., summary_text: _Optional[str] = ..., diagnostics: _Optional[_Iterable[_Union[BuildDiagnostic, _Mapping]]] = ..., output: _Optional[str] = ..., command: _Optional[str] = ...) -> None: ...
 
 class RestartView(_message.Message):
-    __slots__ = ("phase", "can_restart", "restart_unavailable", "can_rebuild", "rebuild_unavailable", "last_build", "generation", "done_text", "refused_text", "refused_parameter", "pending_time_model_text", "counting", "can_count", "count_unavailable", "pending_build_text")
+    __slots__ = ("phase", "can_restart", "restart_unavailable", "can_rebuild", "rebuild_unavailable", "last_build", "generation", "done_text", "refused_text", "refused_parameter", "pending_time_model_text", "counting", "can_count", "count_unavailable", "pending_build_text", "packages_state", "packages_problem_text", "packages_command")
     PHASE_FIELD_NUMBER: _ClassVar[int]
     CAN_RESTART_FIELD_NUMBER: _ClassVar[int]
     RESTART_UNAVAILABLE_FIELD_NUMBER: _ClassVar[int]
@@ -5389,6 +5460,9 @@ class RestartView(_message.Message):
     CAN_COUNT_FIELD_NUMBER: _ClassVar[int]
     COUNT_UNAVAILABLE_FIELD_NUMBER: _ClassVar[int]
     PENDING_BUILD_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PACKAGES_STATE_FIELD_NUMBER: _ClassVar[int]
+    PACKAGES_PROBLEM_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PACKAGES_COMMAND_FIELD_NUMBER: _ClassVar[int]
     phase: RestartPhase
     can_restart: bool
     restart_unavailable: str
@@ -5404,7 +5478,10 @@ class RestartView(_message.Message):
     can_count: bool
     count_unavailable: str
     pending_build_text: str
-    def __init__(self, phase: _Optional[_Union[RestartPhase, str]] = ..., can_restart: _Optional[bool] = ..., restart_unavailable: _Optional[str] = ..., can_rebuild: _Optional[bool] = ..., rebuild_unavailable: _Optional[str] = ..., last_build: _Optional[_Union[BuildResult, _Mapping]] = ..., generation: _Optional[int] = ..., done_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., refused_parameter: _Optional[str] = ..., pending_time_model_text: _Optional[str] = ..., counting: _Optional[bool] = ..., can_count: _Optional[bool] = ..., count_unavailable: _Optional[str] = ..., pending_build_text: _Optional[str] = ...) -> None: ...
+    packages_state: PackagesState
+    packages_problem_text: str
+    packages_command: str
+    def __init__(self, phase: _Optional[_Union[RestartPhase, str]] = ..., can_restart: _Optional[bool] = ..., restart_unavailable: _Optional[str] = ..., can_rebuild: _Optional[bool] = ..., rebuild_unavailable: _Optional[str] = ..., last_build: _Optional[_Union[BuildResult, _Mapping]] = ..., generation: _Optional[int] = ..., done_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., refused_parameter: _Optional[str] = ..., pending_time_model_text: _Optional[str] = ..., counting: _Optional[bool] = ..., can_count: _Optional[bool] = ..., count_unavailable: _Optional[str] = ..., pending_build_text: _Optional[str] = ..., packages_state: _Optional[_Union[PackagesState, str]] = ..., packages_problem_text: _Optional[str] = ..., packages_command: _Optional[str] = ...) -> None: ...
 
 class PowerCutSweepRequest(_message.Message):
     __slots__ = ("every_bytes", "during", "off_for_us", "total_bytes")
@@ -8109,16 +8186,18 @@ class StarterView(_message.Message):
     def __init__(self, name: _Optional[str] = ..., display_name: _Optional[str] = ..., description: _Optional[str] = ..., search_words: _Optional[_Iterable[str]] = ..., graph_text: _Optional[str] = ..., needs: _Optional[_Union[StarterNeeds, _Mapping]] = ..., needs_text: _Optional[str] = ..., is_available: _Optional[bool] = ..., unavailable_text: _Optional[str] = ..., part: _Optional[bool] = ..., part_title: _Optional[str] = ...) -> None: ...
 
 class StarterNeeds(_message.Message):
-    __slots__ = ("input_pins", "output_pins", "analog_inputs", "models")
+    __slots__ = ("input_pins", "output_pins", "analog_inputs", "models", "pwm_legs")
     INPUT_PINS_FIELD_NUMBER: _ClassVar[int]
     OUTPUT_PINS_FIELD_NUMBER: _ClassVar[int]
     ANALOG_INPUTS_FIELD_NUMBER: _ClassVar[int]
     MODELS_FIELD_NUMBER: _ClassVar[int]
+    PWM_LEGS_FIELD_NUMBER: _ClassVar[int]
     input_pins: int
     output_pins: int
     analog_inputs: int
     models: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, input_pins: _Optional[int] = ..., output_pins: _Optional[int] = ..., analog_inputs: _Optional[int] = ..., models: _Optional[_Iterable[str]] = ...) -> None: ...
+    pwm_legs: int
+    def __init__(self, input_pins: _Optional[int] = ..., output_pins: _Optional[int] = ..., analog_inputs: _Optional[int] = ..., models: _Optional[_Iterable[str]] = ..., pwm_legs: _Optional[int] = ...) -> None: ...
 
 class TaskSwitch(_message.Message):
     __slots__ = ("from_context", "from_name", "to_context", "to_name", "reason")
@@ -8527,7 +8606,7 @@ class BoardNote(_message.Message):
     def __init__(self, text: _Optional[str] = ..., node_key: _Optional[str] = ...) -> None: ...
 
 class BoardNode(_message.Message):
-    __slots__ = ("key", "kind", "parent_key", "title", "subtitle", "bus_kind", "runtime_id", "registered", "unregistered_text", "hand_wired", "hand_wired_text", "is_input", "graph_can_drive", "graph_can_read", "drive_text", "hover_text", "driven_by_text", "driven_by_node_key", "read_by", "read_by_text", "reference_text", "reference_node_key", "endpoint_node_keys", "second_driver_text", "empty_text", "joined_text", "join_hint_text", "breakout_text", "part_ref", "part_text", "pin_number", "part_origin", "group_key", "images", "definition_place", "owner_key", "outside_image", "outside_image_text")
+    __slots__ = ("key", "kind", "parent_key", "title", "subtitle", "bus_kind", "runtime_id", "registered", "unregistered_text", "hand_wired", "hand_wired_text", "is_input", "graph_can_drive", "graph_can_read", "drive_text", "hover_text", "driven_by_text", "driven_by_node_key", "read_by", "read_by_text", "reference_text", "reference_node_key", "endpoint_node_keys", "second_driver_text", "empty_text", "joined_text", "join_hint_text", "breakout_text", "part_ref", "part_text", "pin_number", "part_origin", "group_key", "images", "definition_place", "owner_key", "outside_image", "outside_image_text", "package_text")
     class Kind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
         __slots__ = ()
         MCU: _ClassVar[BoardNode.Kind]
@@ -8592,6 +8671,7 @@ class BoardNode(_message.Message):
     OWNER_KEY_FIELD_NUMBER: _ClassVar[int]
     OUTSIDE_IMAGE_FIELD_NUMBER: _ClassVar[int]
     OUTSIDE_IMAGE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PACKAGE_TEXT_FIELD_NUMBER: _ClassVar[int]
     key: str
     kind: BoardNode.Kind
     parent_key: str
@@ -8630,7 +8710,8 @@ class BoardNode(_message.Message):
     owner_key: str
     outside_image: bool
     outside_image_text: str
-    def __init__(self, key: _Optional[str] = ..., kind: _Optional[_Union[BoardNode.Kind, str]] = ..., parent_key: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., bus_kind: _Optional[str] = ..., runtime_id: _Optional[int] = ..., registered: _Optional[bool] = ..., unregistered_text: _Optional[str] = ..., hand_wired: _Optional[bool] = ..., hand_wired_text: _Optional[str] = ..., is_input: _Optional[bool] = ..., graph_can_drive: _Optional[bool] = ..., graph_can_read: _Optional[bool] = ..., drive_text: _Optional[str] = ..., hover_text: _Optional[str] = ..., driven_by_text: _Optional[str] = ..., driven_by_node_key: _Optional[str] = ..., read_by: _Optional[_Iterable[_Union[BoardGraphRef, _Mapping]]] = ..., read_by_text: _Optional[str] = ..., reference_text: _Optional[str] = ..., reference_node_key: _Optional[str] = ..., endpoint_node_keys: _Optional[_Iterable[str]] = ..., second_driver_text: _Optional[str] = ..., empty_text: _Optional[str] = ..., joined_text: _Optional[str] = ..., join_hint_text: _Optional[str] = ..., breakout_text: _Optional[str] = ..., part_ref: _Optional[str] = ..., part_text: _Optional[str] = ..., pin_number: _Optional[str] = ..., part_origin: _Optional[_Union[PartOrigin, str]] = ..., group_key: _Optional[str] = ..., images: _Optional[_Iterable[str]] = ..., definition_place: _Optional[_Union[CodePlace, _Mapping]] = ..., owner_key: _Optional[str] = ..., outside_image: _Optional[bool] = ..., outside_image_text: _Optional[str] = ...) -> None: ...
+    package_text: str
+    def __init__(self, key: _Optional[str] = ..., kind: _Optional[_Union[BoardNode.Kind, str]] = ..., parent_key: _Optional[str] = ..., title: _Optional[str] = ..., subtitle: _Optional[str] = ..., bus_kind: _Optional[str] = ..., runtime_id: _Optional[int] = ..., registered: _Optional[bool] = ..., unregistered_text: _Optional[str] = ..., hand_wired: _Optional[bool] = ..., hand_wired_text: _Optional[str] = ..., is_input: _Optional[bool] = ..., graph_can_drive: _Optional[bool] = ..., graph_can_read: _Optional[bool] = ..., drive_text: _Optional[str] = ..., hover_text: _Optional[str] = ..., driven_by_text: _Optional[str] = ..., driven_by_node_key: _Optional[str] = ..., read_by: _Optional[_Iterable[_Union[BoardGraphRef, _Mapping]]] = ..., read_by_text: _Optional[str] = ..., reference_text: _Optional[str] = ..., reference_node_key: _Optional[str] = ..., endpoint_node_keys: _Optional[_Iterable[str]] = ..., second_driver_text: _Optional[str] = ..., empty_text: _Optional[str] = ..., joined_text: _Optional[str] = ..., join_hint_text: _Optional[str] = ..., breakout_text: _Optional[str] = ..., part_ref: _Optional[str] = ..., part_text: _Optional[str] = ..., pin_number: _Optional[str] = ..., part_origin: _Optional[_Union[PartOrigin, str]] = ..., group_key: _Optional[str] = ..., images: _Optional[_Iterable[str]] = ..., definition_place: _Optional[_Union[CodePlace, _Mapping]] = ..., owner_key: _Optional[str] = ..., outside_image: _Optional[bool] = ..., outside_image_text: _Optional[str] = ..., package_text: _Optional[str] = ...) -> None: ...
 
 class BoardGraphRef(_message.Message):
     __slots__ = ("text", "node_key", "probe")
