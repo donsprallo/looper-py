@@ -66,6 +66,7 @@ def test_a_pin_reset_from_the_test_begins_a_new_life(simulation: looper.Simulati
     lives = simulation.lives()
     assert [life.number for life in lives] == [1, 2]
     assert lives[0].cause == "pin"
+    assert simulation.run_state().life_text == "RST 1 · pin"
     assert simulation.retained().word(STARTS) == 2
 
 
