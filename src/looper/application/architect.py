@@ -12,10 +12,11 @@ from __future__ import annotations
 from collections.abc import Iterable
 from typing import TYPE_CHECKING
 
-from looper.application.code_reading import complete
+from looper.application.code_reading import complete, until_complete
 from looper.application.ports import SimulationRefusedError
 from looper.domain.model.code_contexts import CodeContexts
 from looper.domain.model.code_functions import CodeFunctions
+from looper.domain.model.module_usage import RunUsage
 from looper.domain.model.stack_bounds import StackBounds
 from looper.domain.model.state_machines import MachineName, StateMachine
 
@@ -54,6 +55,26 @@ class Architect:
     def functions(self, wait_seconds: float = WAIT_SECONDS) -> CodeFunctions:
         """Every function of the project with its measures."""
         return complete(self._inspector.read_code_functions, wait_seconds)
+
+    def module_usage(self, name: str = "", wait_seconds: float = WAIT_SECONDS) -> RunUsage:
+        """Which modules the run used so far, by the calls of their public functions.
+
+        Needs the counting build, ``looper.run(..., counting=True)``; any
+        other answers with `RunUsage.is_counting` False and a note.
+
+        Args:
+            name: Every module when empty. Else a module's path from the
+                source root, a part of it (``general-nvm-storage`` is every
+                module in a folder of that name), or a layer, ``layer:bsp``.
+            wait_seconds: How long to wait for every file to be read.
+
+        Raises:
+            SimulationRefusedError: For a name that means no module.
+        """
+        usage = self._inspector.read_module_usage(name)
+        if not usage.is_counting:
+            return usage
+        return until_complete(lambda: self._inspector.read_module_usage(name), wait_seconds)
 
     def state_machine(self, name: str, wait_seconds: float = WAIT_SECONDS) -> StateMachine:
         """The state machine the variable `name` holds, as it stands now.

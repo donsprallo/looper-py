@@ -11,6 +11,7 @@ from abc import ABC, abstractmethod
 
 from looper.domain.model.code_contexts import CodeContexts
 from looper.domain.model.code_functions import CodeFunctions
+from looper.domain.model.module_usage import RunUsage
 from looper.domain.model.stack_bounds import StackBounds
 from looper.domain.model.state_machines import MachineName, StateMachine
 
@@ -29,6 +30,10 @@ class ArchitectInspector(ABC):
     @abstractmethod
     def read_code_functions(self) -> CodeFunctions:
         """Every function with its measures."""
+
+    @abstractmethod
+    def read_module_usage(self, module: str) -> RunUsage:
+        """What ran of the modules `module` means, or of every one when it is empty."""
 
     @abstractmethod
     def read_machine_names(self) -> tuple[MachineName, ...]:

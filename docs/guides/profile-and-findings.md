@@ -175,6 +175,27 @@ A machine is named by the variable that holds its state. `states`,
 begin at that moment. When several objects hold a machine, name one:
 `follow(name, instance="left.state_")`.
 
+### The modules a run used
+
+A module can be linked into the firmware and never be used, because something
+beside it does its work. `expect_used` says so after a scenario:
+
+```python
+with looper.run("looper.toml", virtual=True, counting=True) as simulation:
+    simulation.advance(2.0)
+    simulation.expect_used("general-nvm-storage")
+
+    usage = simulation.architect.module_usage()    # every module, those that never ran first
+    assert usage.unused == ()
+```
+
+It passes when at least one public function of the module ran since the counts
+began, and otherwise fails with the server's sentence. A module is named by its
+path from the source root, by a part of it, or as a layer: `"layer:bsp"`. A name
+that means no module raises `SimulationRefusedError`, so that a misspelt one does
+not read like an unused module. The calls are those of the counting build; without
+`counting=True` the expectation fails and says how to get it.
+
 ### A licence
 
 The Architect is looper Pro. A server without a licence that unlocks it refuses

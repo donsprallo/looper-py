@@ -69,6 +69,11 @@ def test_only_the_instrumentation_that_differs_from_looper_toml_is_passed_on() -
     ]
 
 
+def test_the_counting_build_is_asked_for_by_name() -> None:
+    assert "--counting" in RunCommand(program=("looper-srv",), counting=True).arguments()
+    assert "--counting" not in RunCommand(program=("looper-srv",)).arguments()
+
+
 def test_a_run_starts_fresh_or_keeps_its_state_in_a_directory_of_its_own(tmp_path: Path) -> None:
     fresh = RunCommand(program=("looper-srv",), state="fresh").arguments()
     kept = RunCommand(program=("looper-srv",), state=tmp_path / "fresh").arguments()

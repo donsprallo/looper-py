@@ -88,6 +88,7 @@ class RunCommand:
         state: Where the run keeps its flash and OTP: ``"fresh"`` for erased,
             a directory (a path, not a string) to keep them in; ``"keep"`` or
             None for looper.toml's ``persist``.
+        counting: Whether to run the counting build, which counts every line.
     """
 
     program: tuple[str, ...]
@@ -101,6 +102,7 @@ class RunCommand:
     track_allocations: bool | None = None
     optimize: str | None = None
     state: str | os.PathLike[str] | None = None
+    counting: bool = False
 
     def arguments(self) -> list[str]:
         """The whole command line."""
@@ -112,6 +114,8 @@ class RunCommand:
             arguments.append("--virtual")
         if not self.build:
             arguments.append("--no-build")
+        if self.counting:
+            arguments.append("--counting")
         if self.time_model is not None:
             arguments.extend(["--time-model", self.time_model])
         for name, value in self.time_params:
