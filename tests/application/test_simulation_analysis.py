@@ -8,6 +8,7 @@ from doubles import ScriptedInspector
 from looper import (
     Findings,
     GraphProbe,
+    ProFeatureLockedError,
     Profile,
     ProfileEntry,
     SignalGraph,
@@ -65,6 +66,18 @@ def test_a_server_that_does_not_read_the_code_says_how_to_start_one_that_does() 
     with pytest.raises(SimulationRefusedError, match="looper-srv run") as refused:
         Simulation(inspector).findings()
     assert "does not read the project's code" in str(refused.value)
+
+
+def test_a_missing_licence_stays_its_own_refusal(monkeypatch: pytest.MonkeyPatch) -> None:
+    inspector = ScriptedInspector()
+
+    def locked() -> Findings:
+        raise ProFeatureLockedError("The Architect is part of looper Pro - no licence found")
+
+    monkeypatch.setattr(inspector, "read_findings", locked)
+
+    with pytest.raises(ProFeatureLockedError, match="^The Architect is part of looper Pro"):
+        Simulation(inspector).findings()
 
 
 def test_a_graph_reaches_the_simulation_as_it_was_built() -> None:

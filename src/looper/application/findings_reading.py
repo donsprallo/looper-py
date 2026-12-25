@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import time
 
-from looper.application.ports import Inspector, SimulationRefusedError
+from looper.application.ports import Inspector, ProFeatureLockedError, SimulationRefusedError
 from looper.domain.model import Findings
 
 #: How long to wait between two looks at an analysis still under way.
@@ -30,6 +30,7 @@ def complete_findings(inspector: Inspector, wait_seconds: float) -> Findings:
     """The findings once every file is read, or the partial ones when time runs out.
 
     Raises:
+        ProFeatureLockedError: Without a licence for the Architect.
         SimulationRefusedError: If the server does not analyse the project's code.
     """
     give_up_at = time.monotonic() + wait_seconds
@@ -44,5 +45,7 @@ def _read(inspector: Inspector) -> Findings:
     """One reading, with a refusal that says how to get an answer."""
     try:
         return inspector.read_findings()
+    except ProFeatureLockedError:
+        raise
     except SimulationRefusedError as refusal:
         raise SimulationRefusedError(NOT_SERVED.format(reason=refusal)) from refusal
