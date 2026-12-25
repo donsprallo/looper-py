@@ -202,6 +202,7 @@ recipes/reset
 recipes/update
 recipes/board
 recipes/bus
+recipes/ethernet
 recipes/switch-matrix
 recipes/sweeps
 recipes/property-tests

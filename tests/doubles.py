@@ -17,6 +17,7 @@ from call_site_doubles import ScriptedCallSites
 from chain_doubles import ScriptedChains
 from chip_register_doubles import ScriptedChipRegisters
 from display_doubles import ScriptedDisplays
+from ethernet_doubles import ScriptedEthernet
 from interrupt_doubles import ScriptedInterrupts
 from journal_doubles import ScriptedJournal
 from life_doubles import ScriptedLives
@@ -81,6 +82,7 @@ class ScriptedInspector(
     ScriptedJournal,
     ScriptedArchitect,
     ScriptedPackages,
+    ScriptedEthernet,
     Inspector,
 ):
     """Answers from fixed state and writes down every request."""
@@ -104,6 +106,7 @@ class ScriptedInspector(
         ScriptedJournal.__init__(self)
         ScriptedArchitect.__init__(self)
         ScriptedPackages.__init__(self)
+        ScriptedEthernet.__init__(self)
         self.description = Description(
             contract_version=3, firmware_name="blinky", capabilities=("pwm", "pin_measure")
         )

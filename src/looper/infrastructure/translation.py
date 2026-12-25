@@ -33,6 +33,7 @@ from looper.domain.model.event_loss import EventLoss, RingCount
 from looper.infrastructure import (
     breakout_translation,
     call_site_translation,
+    ethernet_translation,
     footprint_translation,
     interrupt_translation,
     mark_translation,
@@ -129,7 +130,7 @@ def event_page_of(message: contract.EventBatch) -> EventPage:
     """One page of the event stream: its samples, pin changes and exchanges, and where it stands."""
     return EventPage(
         samples=tuple(_sample_of(one) for one in message.events if one.HasField("sample")),
-        exchanges=tuple(_exchange_of(one) for one in message.events if one.HasField("exchange")),
+        exchanges=exchanges_of(message),
         next_event_seq=message.next_event_seq,
         sim_now_us=message.sim_now_us,
         lost=loss_of(message.lost),
@@ -236,6 +237,8 @@ def buses_of(message: contract.BusList) -> tuple[Bus, ...]:
             bitrate_bps=one.bitrate_bps,
             accepts_messages=one.accepts_messages,
             max_payload_bytes=one.max_payload_bytes,
+            accepts_ethernet_frames=one.accepts_ethernet_frames,
+            address_names=tuple((name.value, name.text) for name in one.address_names),
         )
         for one in message.buses
     )
@@ -313,6 +316,11 @@ def _sample_of(event: contract.Event) -> Sample:
     )
 
 
+def exchanges_of(message: contract.EventBatch) -> tuple[Exchange, ...]:
+    """The exchanges of a page of the event stream, oldest first."""
+    return tuple(_exchange_of(one) for one in message.events if one.HasField("exchange"))
+
+
 def _exchange_of(event: contract.Event) -> Exchange:
     exchange = event.exchange
     return Exchange(
@@ -335,6 +343,7 @@ def _exchange_of(event: contract.Event) -> Exchange:
         call_site=exchange.call_site,
         late_us=exchange.late_us,
         late_text=exchange.late_text,
+        ethernet=ethernet_translation.head_of(exchange),
     )
 
 

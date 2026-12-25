@@ -26,6 +26,7 @@ from looper.application.call_site_port import CallSiteInspector
 from looper.application.chain_port import ChainInspector
 from looper.application.chip_register_port import ChipRegisterInspector
 from looper.application.display_port import DisplayInspector
+from looper.application.ethernet_port import EthernetInspector
 from looper.application.graph_port import GraphInspector
 from looper.application.interrupt_port import InterruptInspector
 from looper.application.journal_port import JournalInspector
@@ -121,6 +122,8 @@ class Inspector(
     TaskInspector,
     PackageInspector,
     ArchitectInspector,
+    # looper-srv#41
+    EthernetInspector,
     ABC,
 ):
     """Everything this library asks of a running simulation."""

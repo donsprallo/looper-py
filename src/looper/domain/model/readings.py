@@ -14,6 +14,7 @@ from enum import StrEnum
 
 from looper.domain.model.breakouts import RunBreakouts
 from looper.domain.model.call_sites import PinChange
+from looper.domain.model.ethernet import EthernetHead
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.graph_switches import GraphSwitchMark
 from looper.domain.model.halt import Halt
@@ -118,6 +119,8 @@ class Exchange:
             this device; 0 on time.
         late_text: ``arrived 412 µs late: the bench runs loose (1 ms).``;
             empty on time.
+        ethernet: The head of the frame on an Ethernet bus, where `address`
+            is the EtherType and `payload` the whole frame; None elsewhere.
     """
 
     bus_id: int
@@ -139,6 +142,7 @@ class Exchange:
     call_site: int = 0
     late_us: int = 0
     late_text: str = ""
+    ethernet: EthernetHead | None = None
 
     @property
     def was_refused(self) -> bool:
@@ -359,13 +363,17 @@ class Bus:
 
     Attributes:
         bus_id: The number the simulation knows it by.
-        kind: ``spi``, ``i2c``, ``can`` or ``uart``.
+        kind: ``spi``, ``i2c``, ``can``, ``uart`` or ``ethernet``.
         name: What the firmware calls it.
         bitrate_bps: Its bit rate, zero when none was configured.
         accepts_messages: Whether a test may put a message on it. On SPI
             and I2C the firmware is the master and nothing else sends.
         max_payload_bytes: The most bytes one message on it may carry, as
             the simulation says; zero when it does not say.
+        accepts_ethernet_frames: Whether a test may put a whole frame on it,
+            with ``simulation.ethernet.inject``.
+        address_names: What some addresses on it are called, each with its
+            number: on an Ethernet bus ``(0x99FE, "TECMP")``.
     """
 
     bus_id: int
@@ -374,3 +382,5 @@ class Bus:
     bitrate_bps: int = 0
     accepts_messages: bool = False
     max_payload_bytes: int = 0
+    accepts_ethernet_frames: bool = False
+    address_names: tuple[tuple[int, str], ...] = ()
