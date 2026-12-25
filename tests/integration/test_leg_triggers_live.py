@@ -42,7 +42,7 @@ def _counted(simulation: looper.Simulation, condition: looper.TriggerCondition) 
 
 
 def test_the_run_halts_where_w_is_left_floating(simulation: looper.Simulation) -> None:
-    trigger = simulation.triggers.arm(simulation.triggers.legs({"W": PwmLeg.OFF}), post_us=1_000)
+    trigger = simulation.triggers.arm(simulation.triggers.legs({"W": PwmLeg.OFF}))
 
     simulation.advance(0.02)
     fired = simulation.triggers.current(trigger)
@@ -50,7 +50,7 @@ def test_the_run_halts_where_w_is_left_floating(simulation: looper.Simulation) -
     assert (fired.state, fired.fires) == (looper.TriggerState.HELD, 1)
     # It floated when the trigger was armed; the fourth step is the first to enter it.
     assert 6_000 < fired.last_fired_at_us < 8_000
-    assert round(simulation.simulated_seconds * 1_000_000) == fired.last_fired_at_us + 1_000
+    assert round(simulation.simulated_seconds * 1_000_000) == fired.last_fired_at_us
     assert simulation.pwm("W").leg is PwmLeg.OFF
     assert fired.description == "W floating"
 
