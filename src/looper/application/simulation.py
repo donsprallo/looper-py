@@ -75,6 +75,7 @@ from looper.domain.model.dma import DmaChannels
 from looper.domain.model.event_recording import EventRecording
 from looper.domain.model.footprint import Footprint
 from looper.domain.model.interrupts import Interrupts
+from looper.domain.model.packages import Packages
 from looper.domain.model.pwm import PwmOutput, PwmOutputs
 
 
@@ -197,8 +198,9 @@ class Simulation(
         Raises:
             ValueError: For `time_params` without `time_model`.
             SimulationRefusedError: If the server refused the model or a
-                parameter, or the build failed; the simulation then runs on
-                as it was.
+                parameter; the simulation then runs on as it was.
+            RebuildFailedError: If the build failed, a kind of the same; its
+                `command` ends it when the project's packages are the cause.
             TimeoutError: If the new simulation did not answer in time.
         """
         if time_params and time_model is None:
@@ -468,6 +470,20 @@ class Simulation(
                 sources it can read.
         """
         return complete(self._inspector.read_findings, wait_seconds)
+
+    def packages(self) -> Packages:
+        """The packages the project takes components, models and profiles from.
+
+        ``simulation.packages().state == "fits"`` says that the next build
+        finds every one as looper.lock has it; otherwise `Packages.problem`
+        and `Packages.command` say what is wrong and what to type. It reads
+        the server's disk alone and fetches nothing.
+
+        Raises:
+            SimulationUnreachableError: If the server is older than packages
+                and does not serve the call.
+        """
+        return self._inspector.read_packages()
 
     def pins(self) -> tuple[Pin, ...]:
         """Every pin the firmware registered, with its level now."""

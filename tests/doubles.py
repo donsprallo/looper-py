@@ -51,6 +51,7 @@ from looper.domain.model import (
 )
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.rtt import RttBytes
+from package_doubles import ScriptedPackages
 from pwm_doubles import ScriptedPwms
 from restart_doubles import ScriptedRestarts
 from scenario_doubles import ScriptedScenarios
@@ -79,6 +80,7 @@ class ScriptedInspector(
     ScriptedDisplays,
     ScriptedJournal,
     ScriptedArchitect,
+    ScriptedPackages,
     Inspector,
 ):
     """Answers from fixed state and writes down every request."""
@@ -101,6 +103,7 @@ class ScriptedInspector(
         ScriptedDisplays.__init__(self)
         ScriptedJournal.__init__(self)
         ScriptedArchitect.__init__(self)
+        ScriptedPackages.__init__(self)
         self.description = Description(
             contract_version=3, firmware_name="blinky", capabilities=("pwm", "pin_measure")
         )

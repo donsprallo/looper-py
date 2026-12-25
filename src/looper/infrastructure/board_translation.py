@@ -78,6 +78,7 @@ def node_of(node: contract.BoardNode) -> BoardNode:
         part_text=node.part_text,
         pin_number=node.pin_number,
         owner_key=node.owner_key,
+        package_text=node.package_text,
     )
 
 

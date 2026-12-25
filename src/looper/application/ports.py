@@ -30,6 +30,7 @@ from looper.application.graph_port import GraphInspector
 from looper.application.interrupt_port import InterruptInspector
 from looper.application.journal_port import JournalInspector
 from looper.application.life_port import LifeInspector
+from looper.application.package_port import PackageInspector
 from looper.application.pwm_port import PwmInspector
 from looper.application.restart_port import RestartInspector
 from looper.application.scenario_port import ScenarioInspector
@@ -71,6 +72,21 @@ class ProFeatureLockedError(SimulationRefusedError):
     """
 
 
+class RebuildFailedError(SimulationRefusedError):
+    """The build before a restart failed; the simulation runs on as it was.
+
+    Attributes:
+        command: What to type to end it when the project's packages stopped
+            the build, ``looper-srv deps update``; empty for any other failure.
+    """
+
+    def __init__(self, summary: str, command: str = "") -> None:
+        """Say what the build said, and what to type where a command helps."""
+        self.command = command
+        advice = f" (run: {command})" if command and command not in summary else ""
+        super().__init__(f"the build failed: {summary}{advice}; the simulation runs on as it was")
+
+
 class SimulationUnreachableError(ConnectionError):
     """The simulation, or the server in front of it, stopped answering."""
 
@@ -103,6 +119,7 @@ class Inspector(
     DisplayInspector,
     JournalInspector,
     TaskInspector,
+    PackageInspector,
     ArchitectInspector,
     ABC,
 ):

@@ -26,6 +26,8 @@ looper.PinLevel, looper.Polarity, looper.Comparison
 looper.TriggerMode, looper.TriggerState
 looper.SimulationRefusedError, looper.SimulationUnreachableError
 looper.ServerStartError, looper.ContractMismatchError  # LooperCliError: deprecated alias
+looper.Packages, looper.Package                   # what the project imports
+looper.RebuildFailedError                         # a rebuild that failed, with the command that helps
 looper.ProFeatureLockedError                        # a looper Pro part without a licence
 looper.Profile, looper.ProfileEntry               # where the time went
 looper.Findings, looper.Finding, looper.Dependency  # what the architecture analysis found (Pro)
@@ -311,6 +313,32 @@ The journal needs `record_calls = true` in `looper.toml` and is empty without.
 
 ```{eval-rst}
 .. autoclass:: looper.FirmwareCall
+```
+
+## Packages
+
+`simulation.packages()` lists the packages `looper.toml` imports, whether the
+**next** build finds them, and what to type if it does not. It is free, reads
+the server's disk alone and fetches nothing:
+
+```python
+packages = simulation.packages()
+assert packages.state == "fits", f"{packages.problem} Run: {packages.command}"
+assert packages.named("looper-chips").version == "0.3.0"
+```
+
+The running simulation keeps what it was built with. When the packages stop the
+build of `simulation.restart(rebuild=True)`, it raises `RebuildFailedError`, a
+`SimulationRefusedError` whose `command` is what helps, such as `looper-srv deps
+update`. `SignalModel.package` and `BoardNode.package_text` name the package a
+model or a device comes from. A server without packages does not know the call:
+`"packages"` is then missing in `simulation.description.capabilities`.
+
+```{eval-rst}
+.. autoclass:: looper.Packages
+   :members: named
+
+.. autoclass:: looper.Package
 ```
 
 ## The tasks of an RTOS
@@ -1278,6 +1306,8 @@ Needs the optional dependency `hypothesis` (`looper-py[hypothesis]`).
 
 ```{eval-rst}
 .. autoexception:: looper.SimulationRefusedError
+
+.. autoexception:: looper.RebuildFailedError
 
 .. autoexception:: looper.ProFeatureLockedError
 

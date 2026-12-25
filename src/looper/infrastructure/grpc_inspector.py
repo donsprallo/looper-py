@@ -70,6 +70,7 @@ from looper.infrastructure.grpc_events import GrpcEventCalls
 from looper.infrastructure.grpc_graph import GrpcGraphCalls
 from looper.infrastructure.grpc_interrupts import GrpcInterruptCalls
 from looper.infrastructure.grpc_journal import GrpcJournalCalls
+from looper.infrastructure.grpc_packages import GrpcPackageCalls
 from looper.infrastructure.grpc_pwm import GrpcPwmCalls
 from looper.infrastructure.grpc_restart import GrpcRestartCalls
 from looper.infrastructure.grpc_scenario_runs import GrpcScenarioRunCalls
@@ -136,6 +137,7 @@ class GrpcInspector(
     GrpcEventCalls,
     GrpcJournalCalls,
     GrpcTaskCalls,
+    GrpcPackageCalls,
     GrpcArchitectCalls,
     Inspector,
 ):

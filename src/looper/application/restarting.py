@@ -12,7 +12,11 @@ from __future__ import annotations
 import time
 from collections.abc import Mapping
 
-from looper.application.ports import SimulationRefusedError, SimulationUnreachableError
+from looper.application.ports import (
+    RebuildFailedError,
+    SimulationRefusedError,
+    SimulationUnreachableError,
+)
 from looper.application.restart_port import RestartInspector
 from looper.domain.model import RestartStep
 
@@ -33,8 +37,9 @@ def restart_simulation(
     """Restart and wait for the new simulation; what the server says it did.
 
     Raises:
-        SimulationRefusedError: If the server refused the time model, or the
-            build failed; the old simulation then runs on.
+        SimulationRefusedError: If the server refused the time model; the old
+            simulation then runs on.
+        RebuildFailedError: If the build failed; the old one runs on as well.
         TimeoutError: If the new simulation did not answer in time.
     """
     before = inspector.observe_restart().generation
@@ -50,9 +55,7 @@ def restart_simulation(
         return done.done_text
     if done.refused_text:
         raise SimulationRefusedError(done.refused_text)
-    raise SimulationRefusedError(
-        f"the build failed: {done.build_summary}; the simulation runs on as it was"
-    )
+    raise RebuildFailedError(done.build_summary, done.build_command)
 
 
 def _settled(

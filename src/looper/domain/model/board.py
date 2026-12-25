@@ -130,6 +130,8 @@ class BoardNode:
         owner_key: A pin a chip registered (a port expander's): that chip's key,
             ``device:I2C1:0x20``; empty for the MCU's own. ``parent_key`` stays
             ``mcu`` for such a pin.
+        package_text: A device whose component a package brings: ``from
+            looper-chips 0.3.0``; empty for the project's own.
     """
 
     key: str
@@ -170,6 +172,7 @@ class BoardNode:
     part_text: str = ""
     pin_number: str = ""
     owner_key: str = ""
+    package_text: str = ""
 
     @property
     def is_port(self) -> bool:
