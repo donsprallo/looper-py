@@ -19,6 +19,7 @@ from looper.domain.model import (
     EventPage,
     Exchange,
     Halt,
+    HeapSite,
     HeapUsage,
     MemoryUsage,
     Pin,
@@ -170,9 +171,21 @@ def memory_of(message: contract.MemoryView) -> MemoryUsage:
             live_bytes=heap.live_bytes,
             peak_bytes=heap.peak_bytes,
             is_watched=heap.is_watched,
+            outstanding=tuple(_heap_site_of(one) for one in heap.outstanding),
         ),
         stack_bytes=message.stack.deepest_bytes,
         stack_depth=message.stack.deepest_depth,
+    )
+
+
+def _heap_site_of(message: contract.AllocationSiteView) -> HeapSite:
+    return HeapSite(
+        function=message.function,
+        blocks=message.blocks,
+        bytes_used=message.bytes_used,
+        size_text=message.size_text,
+        origin=message.origin,
+        file_name=message.file_name,
     )
 
 

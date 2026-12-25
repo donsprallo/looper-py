@@ -169,6 +169,9 @@ looper.BenchProLockedError                        # a bench refused for want of 
 .. autoclass:: looper.MemoryUsage
 
 .. autoclass:: looper.HeapUsage
+   :members: site
+
+.. autoclass:: looper.HeapSite
 
 .. autoclass:: looper.Variable
 

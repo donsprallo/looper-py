@@ -81,7 +81,7 @@ which remains as a deprecated alias).
 | `clear_recordings()`, `clear_measurements()` | throwing away what was recorded and counted, between two phases of a test |
 | `watch_variable(variable_id, format="hex")`, `format_watch(channel_id, format)` | a global's value written as natural, decimal, hex, binary or a character; only `display_value` follows |
 | `footprint()` | the firmware's size on the target from the cross ELF: regions against their budgets, files, symbols |
-| `run_state()`, `timings()`, `memory()` | the run, the call counts and the heap and stack as they stand |
+| `run_state()`, `timings()`, `memory()` | the run, the call counts and the heap and stack as they stand; `memory().heap.site(function)` is what a function still holds |
 | `expect()` | begin declaring what should be true |
 | `triggers.arm(looper.Edge(pin_id), ...)`, `triggers.current(trigger)`, `triggers.disarm_own()` | have the simulation watch for a pin edge, pattern, pulse width or value, and read when it fired |
 

@@ -56,6 +56,25 @@ ok    the heap: expected everything freed again, saw 0 allocated, 0 freed
 ok    the heap: expected at most 256 bytes out at once, saw 120 bytes at the peak
 ```
 
+## Example: who holds what is out
+
+Some firmware allocates once and keeps the block. `simulation.memory().heap`
+names each function that holds blocks now:
+
+```python
+def test_only_the_history_holds_a_block(simulation):
+    heap = simulation.memory().heap
+
+    history = heap.site("blinky::History<double, 32>::push(double)")
+    assert (history.blocks, history.bytes_used) == (1, 256)
+
+    ours = {site.function for site in heap.outstanding if site.origin == "firmware"}
+    assert ours == {history.function}
+```
+
+`site(function)` raises `KeyError` for a function that holds nothing, and the
+message lists those that do.
+
 ## Reading the numbers
 
 - `never_allocates` and `nothing_leaked` look at the window only. A block
@@ -72,7 +91,8 @@ FAIL  the heap: expected no allocation at all, saw 3 allocations
 ```
 
 Something allocated during the window. The {rs}`Memory page of looper-gui <gui/memory.html>`
-shows where each block still out came from, by function.
+shows where each block still out came from, by function, and so does
+`simulation.memory().heap.outstanding`.
 
 ```text
 FAIL  the heap: expected everything freed again, saw 12 allocated, 9 freed
