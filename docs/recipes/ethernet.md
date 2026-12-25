@@ -68,6 +68,12 @@ fit raises a `ValueError` that says which one.
 `looper.decoding.xcp` does the same for the datagrams of XCP on Ethernet. It
 takes what a UDP socket received, not the payload of an Ethernet frame.
 
+```{note}
+`xcp.decode` reads the length and the counter in front of each packet as little
+endian. That is not confirmed against a recording of a real device. If the
+lengths do not fit yours, try `xcp.decode(datagram, byte_order="big")`.
+```
+
 ## Example: send one
 
 ```python

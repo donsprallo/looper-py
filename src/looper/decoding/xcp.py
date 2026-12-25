@@ -1,13 +1,17 @@
 """XCP on Ethernet: the packets in what a UDP socket sent or received.
 
 A datagram holds one message or several. Each is a length and a counter of 16
-bits, both little endian, and an XCP packet of that length::
+bits, and an XCP packet of that length::
 
     from looper.decoding import xcp
 
     for message in xcp.decode(datagram):
         if xcp.answer_kind(message) is xcp.AnswerKind.ERROR:
             print(xcp.error_name(message))
+
+That the length and the counter are little endian is **not confirmed against a
+recording** of a real device. Where one has them the other way round, pass
+``byte_order="big"``.
 
 The bytes are those behind the UDP head, not the payload of an Ethernet frame,
 which still has the IP and UDP heads in front.
@@ -23,9 +27,13 @@ from __future__ import annotations
 import struct
 from dataclasses import dataclass
 from enum import Enum
-from typing import Final
+from typing import Final, Literal
 
-_HEAD = struct.Struct("<HH")
+#: The order of the bytes in the length and the counter of a message.
+ByteOrder = Literal["little", "big"]
+
+_HEADS: Final = {"little": struct.Struct("<HH"), "big": struct.Struct(">HH")}
+_HEAD_SIZE: Final = 4
 _FIRST_COMMAND = 0xC0
 
 _COMMANDS: Final = {
@@ -138,11 +146,13 @@ class Message:
         return self.packet[0]
 
 
-def decode(datagram: bytes) -> tuple[Message, ...]:
+def decode(datagram: bytes, byte_order: ByteOrder = "little") -> tuple[Message, ...]:
     """Read the messages of a datagram, in their order.
 
     Args:
         datagram: What follows the UDP head.
+        byte_order: That of the length and the counter in front of each packet.
+            The default is not confirmed against a recording of a real device.
 
     Raises:
         ValueError: If a length does not fit the bytes.
@@ -150,9 +160,9 @@ def decode(datagram: bytes) -> tuple[Message, ...]:
     messages: list[Message] = []
     start = 0
     while start < len(datagram):
-        message = _message_at(datagram, start)
+        message = _message_at(datagram, start, _HEADS[byte_order])
         messages.append(message)
-        start += _HEAD.size + len(message.packet)
+        start += _HEAD_SIZE + len(message.packet)
     return tuple(messages)
 
 
@@ -196,19 +206,19 @@ def error_name(message: Message) -> str:
     return _ERRORS[code]
 
 
-def _message_at(datagram: bytes, start: int) -> Message:
+def _message_at(datagram: bytes, start: int, head: struct.Struct) -> Message:
     """Read the message that starts at a byte of the datagram."""
     left = len(datagram) - start
-    if left < _HEAD.size:
+    if left < head.size:
         raise ValueError(
-            f"an XCP message starts with a head of {_HEAD.size} bytes, "
+            f"an XCP message starts with a head of {head.size} bytes, "
             f"at byte {start} there are {left} left"
         )
-    length, counter = _HEAD.unpack_from(datagram, start)
-    left -= _HEAD.size
+    length, counter = head.unpack_from(datagram, start)
+    left -= head.size
     if length == 0:
         raise ValueError(f"the XCP message at byte {start} names 0 bytes, a packet has at least 1")
     if length > left:
         raise ValueError(f"the XCP message at byte {start} names {length} bytes, there are {left}")
-    first = start + _HEAD.size
+    first = start + head.size
     return Message(counter, bytes(datagram[first : first + length]))
