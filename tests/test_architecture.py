@@ -53,6 +53,14 @@ def test_the_application_knows_neither_grpc_nor_the_infrastructure(path: Path) -
     assert not forbidden, f"{path.name} imports {sorted(forbidden)}"
 
 
+@pytest.mark.parametrize("path", sources_of("decoding"), ids=lambda path: path.name)
+def test_the_decoding_needs_nothing_but_itself(path: Path) -> None:
+    roots = {
+        name for name in imports_of(path) if name.split(".")[0] in {"looper", "grpc", "google"}
+    }
+    assert not {name for name in roots if not name.startswith("looper.decoding")}
+
+
 @pytest.mark.parametrize("path", sorted(PACKAGE.rglob("*.py")), ids=lambda path: path.name)
 def test_nothing_imports_looper_core(path: Path) -> None:
     assert not {name for name in imports_of(path) if name.startswith("looper_core")}

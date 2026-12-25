@@ -1326,6 +1326,19 @@ explains how they are used.
    :undoc-members:
 ```
 
+## Decoding
+
+Pure functions that take the bytes of a frame or a datagram apart, without a
+simulation.
+
+```{eval-rst}
+.. automodule:: looper.decoding.tecmp
+   :members:
+
+.. automodule:: looper.decoding.xcp
+   :members:
+```
+
 ## Strategies for property tests
 
 Needs the optional dependency `hypothesis` (`looper-py[hypothesis]`).
