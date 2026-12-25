@@ -141,7 +141,11 @@ def _starter_of(message: contract.StarterView) -> Starter:
         search_words=tuple(message.search_words),
         graph_text=message.graph_text,
         needs=StarterNeeds(
-            needs.input_pins, needs.output_pins, needs.analog_inputs, tuple(needs.models)
+            input_pins=needs.input_pins,
+            output_pins=needs.output_pins,
+            analog_inputs=needs.analog_inputs,
+            models=tuple(needs.models),
+            pwm_legs=needs.pwm_legs,
         ),
         needs_text=message.needs_text,
         is_available=message.is_available,

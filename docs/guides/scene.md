@@ -543,6 +543,7 @@ starters.names                                   # ('mains_zero_cross', 'frequen
 dimmer = starters.named("phase_angle_dimmer")
 dimmer.needs_text        # 'an input pin, an output pin and the models Triac and HalfCycleRms'
 dimmer.is_available, dimmer.unavailable_text
+dimmer.needs.output_pins, dimmer.needs.pwm_legs  # 1, 0: a motor on half bridges needs PWM legs
 dimmer.graph_text        # the window's clipboard document, to paste in the editor
 ```
 
