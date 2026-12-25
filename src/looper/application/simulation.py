@@ -22,6 +22,7 @@ from looper.application.board_debugging import BoardDebugging
 from looper.application.board_reading import BoardReading
 from looper.application.bootloader import Otp
 from looper.application.breakout_access import BreakoutAccess
+from looper.application.bus_decoding import BusDecoding
 from looper.application.call_site_window import call_sites_by_address
 from looper.application.chain_runs import run_until_chain
 from looper.application.code_reading import complete
@@ -92,6 +93,7 @@ class Simulation(
     BoardDebugging,
     DisplayReading,
     JournalReading,
+    BusDecoding,
 ):
     """One running simulation, as a test sees it.
 
@@ -535,7 +537,11 @@ class Simulation(
         return self._inspector.read_pins()
 
     def channels(self) -> tuple[Channel, ...]:
-        """Every analog channel the firmware registered, with its value now."""
+        """Every analog channel, with its value now.
+
+        Those the firmware registered, and behind them the signals a decoder
+        reads out of a bus (`add_bus_decoder`), each called ``Message.Signal``.
+        """
         return self._inspector.read_channels()
 
     def buses(self) -> tuple[Bus, ...]:

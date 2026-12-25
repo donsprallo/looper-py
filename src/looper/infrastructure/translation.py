@@ -32,6 +32,7 @@ from looper.domain.model import (
 from looper.domain.model.event_loss import EventLoss, RingCount
 from looper.infrastructure import (
     breakout_translation,
+    bus_decoder_translation,
     call_site_translation,
     ethernet_translation,
     footprint_translation,
@@ -212,7 +213,7 @@ def pins_of(message: contract.SimulationView) -> tuple[Pin, ...]:
 
 
 def channels_of(message: contract.ChannelList) -> tuple[Channel, ...]:
-    """Every analog channel the firmware registered."""
+    """Every analog channel, those decoded from a bus behind the firmware's own."""
     return tuple(
         Channel(
             channel_id=one.channel_id,
@@ -222,6 +223,8 @@ def channels_of(message: contract.ChannelList) -> tuple[Channel, ...]:
             value=one.value,
             is_drivable=one.is_drivable,
             display_value=one.display_value,
+            is_silent=one.is_silent,
+            bus_signal=bus_decoder_translation.signal_of(one),
         )
         for one in message.channels
     )

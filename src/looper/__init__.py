@@ -219,6 +219,7 @@ from looper.domain.model.breakouts import (
     HostPort,
     RunBreakouts,
 )
+from looper.domain.model.bus_decoders import BusDecoder, BusSignal, DecoderState
 from looper.domain.model.code_contexts import (
     CodeContext,
     CodeContexts,
@@ -303,6 +304,9 @@ __all__ = [
     "EthernetFrame",
     "RecordedFrame",
     "mac_address",
+    "BusDecoder",
+    "BusSignal",
+    "DecoderState",
     "DisplayEntry",
     "DisplayFrame",
     "Bench",
