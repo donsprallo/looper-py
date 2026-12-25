@@ -33,6 +33,7 @@ from looper.application.expectations import Expectations
 from looper.application.memories import Flash, FlashPartition, Retained
 from looper.application.ports import (
     ProFeatureLockedError,
+    RebuildFailedError,
     SimulationRefusedError,
     SimulationUnreachableError,
 )
@@ -232,6 +233,7 @@ from looper.domain.model.content_conditions import (
 from looper.domain.model.displays import DisplayEntry, DisplayFrame
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.journal import FirmwareCall
+from looper.domain.model.packages import Package, Packages
 from looper.domain.model.pwm import (
     PinMeasurement,
     PwmChange,
@@ -454,6 +456,9 @@ __all__ = [
     "ProFeatureLockedError",
     "InvalidArgumentError",
     "SimulationRefusedError",
+    "Package",
+    "Packages",
+    "RebuildFailedError",
     "SimulationUnreachableError",
     "Trigger",
     "TriggerMode",

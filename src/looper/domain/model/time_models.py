@@ -102,6 +102,7 @@ class RestartStep:
             choice as a whole.
         build_failed: Whether the last build asked for failed.
         build_summary: What the compiler said, in short, such as ``2 errors``.
+        build_command: What to type when the project's packages stopped it.
         done_text: What the last restart did, such as ``Restarted at 0 s ·
             same build · time model adaptive (was fixed 250 µs)``.
     """
@@ -112,4 +113,5 @@ class RestartStep:
     refused_parameter: str = ""
     build_failed: bool = False
     build_summary: str = ""
+    build_command: str = ""
     done_text: str = ""

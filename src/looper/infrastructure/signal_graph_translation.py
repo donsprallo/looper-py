@@ -185,6 +185,7 @@ def _model_of(message: contract.ModelView) -> SignalModel:
         edges_text=message.edges_text,
         gate_inputs=tuple(message.gate_inputs),
         gates_text=message.gates_text,
+        package=message.package,
     )
 
 

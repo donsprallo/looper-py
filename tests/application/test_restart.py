@@ -6,7 +6,7 @@ import pytest
 
 from doubles import ScriptedInspector
 from looper import Simulation
-from looper.application.ports import SimulationRefusedError
+from looper.application.ports import RebuildFailedError, SimulationRefusedError
 from looper.domain.model import ActiveTimeModel, Description, TimeModel
 
 
@@ -67,6 +67,16 @@ def test_a_build_that_fails_leaves_the_simulation_running_and_says_what_the_comp
 
     with pytest.raises(SimulationRefusedError, match="the build failed: 1 error"):
         Simulation(inspector).restart(rebuild=True, timeout_s=2.0)
+
+
+def test_a_build_the_packages_stopped_carries_the_command_that_helps() -> None:
+    inspector = ScriptedInspector()
+    inspector.build_fails = True
+    inspector.build_command = "looper-srv deps update"
+
+    with pytest.raises(RebuildFailedError, match=r"1 error \(run: looper-srv") as failed:
+        Simulation(inspector).restart(rebuild=True, timeout_s=2.0)
+    assert failed.value.command == "looper-srv deps update"
 
 
 def test_the_connection_that_drops_during_the_restart_is_asked_again() -> None:

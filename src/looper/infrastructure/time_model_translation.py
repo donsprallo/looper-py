@@ -103,5 +103,6 @@ def restart_step_of(view: contract.RestartView) -> RestartStep:
         refused_parameter=view.refused_parameter,
         build_failed=view.last_build.failed,
         build_summary=view.last_build.summary_text,
+        build_command=view.last_build.command,
         done_text=view.done_text,
     )

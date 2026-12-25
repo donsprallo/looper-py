@@ -43,7 +43,8 @@ class SignalModel:
         outputs: What its outputs are called, in order.
         parameters: Its parameters and their defaults.
         kind: ``linear`` or ``state``.
-        origin: ``project`` or ``built_in``.
+        origin: ``project``, ``built_in``, ``schematic`` or ``package``;
+            a newer server may say more.
         problem: Why it cannot be used; empty when it can.
         group: The heading a library lists it under, such as ``Power
             switches``; empty for none.
@@ -56,6 +57,7 @@ class SignalModel:
             edge within a step, such as ``("leg_a", "leg_b", "leg_c")``: each
             takes a `SignalGraph.pwm_leg` or a value node and nothing else.
         gates_text: What that means, in the server's words; empty for none.
+        package: The package it is from, ``looper-chips``; empty for any other.
     """
 
     name: str
@@ -72,6 +74,7 @@ class SignalModel:
     edges_text: str = ""
     gate_inputs: tuple[str, ...] = ()
     gates_text: str = ""
+    package: str = ""
 
     def output(self, name: str) -> int:
         """The position of an output, for `SignalGraph.drive` and `SignalGraph.drive_pin`.

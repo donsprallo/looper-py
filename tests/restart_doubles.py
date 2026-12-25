@@ -23,6 +23,7 @@ class ScriptedRestarts(RestartInspector):
         self.counting_asked: list[bool | None] = []
         self.refuse_with = ""
         self.build_fails = False
+        self.build_command = ""
         self.looks_while_restarting = 0
         self.time_model_now: ActiveTimeModel | None = None
 
@@ -44,7 +45,12 @@ class ScriptedRestarts(RestartInspector):
         if self.build_fails:
             failed = RestartStep(phase="running", generation=self.restart.generation)
             self.restart = RestartStep(
-                **{**failed.__dict__, "build_failed": True, "build_summary": "1 error"}
+                **{
+                    **failed.__dict__,
+                    "build_failed": True,
+                    "build_summary": "1 error",
+                    "build_command": self.build_command,
+                }
             )
             return RestartStep(phase="building", generation=self.restart.generation)
         self._restarted(time_model, time_params)
