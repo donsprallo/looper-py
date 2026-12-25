@@ -257,6 +257,13 @@ class LossReason(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     LOSS_REASON_CLIENT_TOO_SLOW: _ClassVar[LossReason]
     LOSS_REASON_RETENTION: _ClassVar[LossReason]
 
+class EthernetLoss(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    ETHERNET_LOSS_NONE: _ClassVar[EthernetLoss]
+    ETHERNET_LOSS_LINK_DOWN: _ClassVar[EthernetLoss]
+    ETHERNET_LOSS_BUFFER_TOO_SHORT: _ClassVar[EthernetLoss]
+    ETHERNET_LOSS_QUEUE_FULL: _ClassVar[EthernetLoss]
+
 class Direction(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     DIRECTION_UNSPECIFIED: _ClassVar[Direction]
@@ -709,6 +716,7 @@ class BreakoutKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     BREAKOUT_KIND_SOCKETCAND: _ClassVar[BreakoutKind]
     BREAKOUT_KIND_TRANSPORT: _ClassVar[BreakoutKind]
     BREAKOUT_KIND_SOCKETCAN: _ClassVar[BreakoutKind]
+    BREAKOUT_KIND_UDP: _ClassVar[BreakoutKind]
 
 class BreakoutProtocol(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -983,6 +991,10 @@ LOSS_REASON_UNSPECIFIED: LossReason
 LOSS_REASON_RING_FULL: LossReason
 LOSS_REASON_CLIENT_TOO_SLOW: LossReason
 LOSS_REASON_RETENTION: LossReason
+ETHERNET_LOSS_NONE: EthernetLoss
+ETHERNET_LOSS_LINK_DOWN: EthernetLoss
+ETHERNET_LOSS_BUFFER_TOO_SHORT: EthernetLoss
+ETHERNET_LOSS_QUEUE_FULL: EthernetLoss
 DIRECTION_UNSPECIFIED: Direction
 DIRECTION_OUTBOUND: Direction
 DIRECTION_INBOUND: Direction
@@ -1259,6 +1271,7 @@ BREAKOUT_KIND_PTY: BreakoutKind
 BREAKOUT_KIND_SOCKETCAND: BreakoutKind
 BREAKOUT_KIND_TRANSPORT: BreakoutKind
 BREAKOUT_KIND_SOCKETCAN: BreakoutKind
+BREAKOUT_KIND_UDP: BreakoutKind
 BREAKOUT_PROTOCOL_RAW: BreakoutProtocol
 BREAKOUT_PROTOCOL_SLCAN: BreakoutProtocol
 BREAKOUT_OVERFLOW_HOLD: BreakoutOverflow
@@ -2103,16 +2116,22 @@ class Exchange(_message.Message):
     def __init__(self, bus_id: _Optional[int] = ..., start_us: _Optional[int] = ..., end_us: _Optional[int] = ..., direction: _Optional[_Union[Direction, str]] = ..., address_value: _Optional[int] = ..., payload: _Optional[bytes] = ..., response: _Optional[bytes] = ..., payload_length: _Optional[int] = ..., response_length: _Optional[int] = ..., accepted: _Optional[bool] = ..., refusal: _Optional[_Union[Refusal, str]] = ..., source: _Optional[_Union[Source, str]] = ..., source_name: _Optional[str] = ..., source_id: _Optional[int] = ..., requested_at_us: _Optional[int] = ..., command_seq: _Optional[int] = ..., can: _Optional[_Union[CanDetail, _Mapping]] = ..., uart: _Optional[_Union[UartDetail, _Mapping]] = ..., i2c: _Optional[_Union[I2cDetail, _Mapping]] = ..., spi: _Optional[_Union[SpiDetail, _Mapping]] = ..., ethernet: _Optional[_Union[EthernetDetail, _Mapping]] = ..., sender_text: _Optional[str] = ..., sender_device: _Optional[str] = ..., acknowledged_by_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., host_text: _Optional[str] = ..., call_site: _Optional[int] = ..., late_us: _Optional[int] = ..., late_text: _Optional[str] = ..., register_accesses: _Optional[_Iterable[_Union[RegisterAccess, _Mapping]]] = ..., register_access_count: _Optional[int] = ...) -> None: ...
 
 class EthernetDetail(_message.Message):
-    __slots__ = ("destination", "source", "ethertype", "vlan")
+    __slots__ = ("destination", "source", "ethertype", "vlan", "loss", "data_offset", "destination_text")
     DESTINATION_FIELD_NUMBER: _ClassVar[int]
     SOURCE_FIELD_NUMBER: _ClassVar[int]
     ETHERTYPE_FIELD_NUMBER: _ClassVar[int]
     VLAN_FIELD_NUMBER: _ClassVar[int]
+    LOSS_FIELD_NUMBER: _ClassVar[int]
+    DATA_OFFSET_FIELD_NUMBER: _ClassVar[int]
+    DESTINATION_TEXT_FIELD_NUMBER: _ClassVar[int]
     destination: bytes
     source: bytes
     ethertype: int
     vlan: int
-    def __init__(self, destination: _Optional[bytes] = ..., source: _Optional[bytes] = ..., ethertype: _Optional[int] = ..., vlan: _Optional[int] = ...) -> None: ...
+    loss: EthernetLoss
+    data_offset: int
+    destination_text: str
+    def __init__(self, destination: _Optional[bytes] = ..., source: _Optional[bytes] = ..., ethertype: _Optional[int] = ..., vlan: _Optional[int] = ..., loss: _Optional[_Union[EthernetLoss, str]] = ..., data_offset: _Optional[int] = ..., destination_text: _Optional[str] = ...) -> None: ...
 
 class CanDetail(_message.Message):
     __slots__ = ("extended", "remote", "dlc", "fd", "brs", "esi", "error_frame")
@@ -4952,7 +4971,7 @@ class FootprintSymbol(_message.Message):
     def __init__(self, name: _Optional[str] = ..., file: _Optional[str] = ..., section: _Optional[str] = ..., kind: _Optional[_Union[SectionKind, str]] = ..., address: _Optional[int] = ..., size: _Optional[int] = ..., size_text: _Optional[str] = ..., region: _Optional[str] = ...) -> None: ...
 
 class BusView(_message.Message):
-    __slots__ = ("bus_id", "kind", "name", "bitrate_bps", "display_bitrate", "accepts_messages", "takes_address", "address_label", "takes_extended", "max_payload_bytes", "max_address", "max_extended_address", "takes_line_ending", "supports_fd", "supports_remote", "exchange_unit", "has_time_model", "controller_latency_us", "queue_depth", "queue_unit", "wires", "wires_unavailable_reason", "framing_text", "address_names", "accepts_ethernet_frames")
+    __slots__ = ("bus_id", "kind", "name", "bitrate_bps", "display_bitrate", "accepts_messages", "takes_address", "address_label", "takes_extended", "max_payload_bytes", "max_address", "max_extended_address", "takes_line_ending", "supports_fd", "supports_remote", "exchange_unit", "has_time_model", "controller_latency_us", "queue_depth", "queue_unit", "wires", "wires_unavailable_reason", "framing_text", "address_names", "accepts_ethernet_frames", "link_up", "link_text", "messages_unavailable_text", "jobs_unavailable_text")
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
@@ -4978,6 +4997,10 @@ class BusView(_message.Message):
     FRAMING_TEXT_FIELD_NUMBER: _ClassVar[int]
     ADDRESS_NAMES_FIELD_NUMBER: _ClassVar[int]
     ACCEPTS_ETHERNET_FRAMES_FIELD_NUMBER: _ClassVar[int]
+    LINK_UP_FIELD_NUMBER: _ClassVar[int]
+    LINK_TEXT_FIELD_NUMBER: _ClassVar[int]
+    MESSAGES_UNAVAILABLE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    JOBS_UNAVAILABLE_TEXT_FIELD_NUMBER: _ClassVar[int]
     bus_id: int
     kind: str
     name: str
@@ -5003,7 +5026,11 @@ class BusView(_message.Message):
     framing_text: str
     address_names: _containers.RepeatedCompositeFieldContainer[AddressName]
     accepts_ethernet_frames: bool
-    def __init__(self, bus_id: _Optional[int] = ..., kind: _Optional[str] = ..., name: _Optional[str] = ..., bitrate_bps: _Optional[int] = ..., display_bitrate: _Optional[str] = ..., accepts_messages: _Optional[bool] = ..., takes_address: _Optional[bool] = ..., address_label: _Optional[str] = ..., takes_extended: _Optional[bool] = ..., max_payload_bytes: _Optional[int] = ..., max_address: _Optional[int] = ..., max_extended_address: _Optional[int] = ..., takes_line_ending: _Optional[bool] = ..., supports_fd: _Optional[bool] = ..., supports_remote: _Optional[bool] = ..., exchange_unit: _Optional[_Union[ExchangeUnit, str]] = ..., has_time_model: _Optional[bool] = ..., controller_latency_us: _Optional[int] = ..., queue_depth: _Optional[int] = ..., queue_unit: _Optional[_Union[ExchangeUnit, str]] = ..., wires: _Optional[_Iterable[_Union[WireDecl, _Mapping]]] = ..., wires_unavailable_reason: _Optional[str] = ..., framing_text: _Optional[str] = ..., address_names: _Optional[_Iterable[_Union[AddressName, _Mapping]]] = ..., accepts_ethernet_frames: _Optional[bool] = ...) -> None: ...
+    link_up: bool
+    link_text: str
+    messages_unavailable_text: str
+    jobs_unavailable_text: str
+    def __init__(self, bus_id: _Optional[int] = ..., kind: _Optional[str] = ..., name: _Optional[str] = ..., bitrate_bps: _Optional[int] = ..., display_bitrate: _Optional[str] = ..., accepts_messages: _Optional[bool] = ..., takes_address: _Optional[bool] = ..., address_label: _Optional[str] = ..., takes_extended: _Optional[bool] = ..., max_payload_bytes: _Optional[int] = ..., max_address: _Optional[int] = ..., max_extended_address: _Optional[int] = ..., takes_line_ending: _Optional[bool] = ..., supports_fd: _Optional[bool] = ..., supports_remote: _Optional[bool] = ..., exchange_unit: _Optional[_Union[ExchangeUnit, str]] = ..., has_time_model: _Optional[bool] = ..., controller_latency_us: _Optional[int] = ..., queue_depth: _Optional[int] = ..., queue_unit: _Optional[_Union[ExchangeUnit, str]] = ..., wires: _Optional[_Iterable[_Union[WireDecl, _Mapping]]] = ..., wires_unavailable_reason: _Optional[str] = ..., framing_text: _Optional[str] = ..., address_names: _Optional[_Iterable[_Union[AddressName, _Mapping]]] = ..., accepts_ethernet_frames: _Optional[bool] = ..., link_up: _Optional[bool] = ..., link_text: _Optional[str] = ..., messages_unavailable_text: _Optional[str] = ..., jobs_unavailable_text: _Optional[str] = ...) -> None: ...
 
 class AddressName(_message.Message):
     __slots__ = ("value", "text")
@@ -9623,7 +9650,7 @@ class HostPort(_message.Message):
     def __init__(self, kind: _Optional[_Union[BreakoutKind, str]] = ..., name: _Optional[str] = ..., partner: _Optional[str] = ..., state_text: _Optional[str] = ..., free: _Optional[bool] = ..., real: _Optional[bool] = ..., preselected: _Optional[bool] = ...) -> None: ...
 
 class BreakoutRequest(_message.Message):
-    __slots__ = ("breakout_id", "bus_id", "uart_port", "kind", "port", "number", "link", "overflow", "when", "protocol")
+    __slots__ = ("breakout_id", "bus_id", "uart_port", "kind", "port", "number", "link", "overflow", "when", "protocol", "peer")
     BREAKOUT_ID_FIELD_NUMBER: _ClassVar[int]
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     UART_PORT_FIELD_NUMBER: _ClassVar[int]
@@ -9634,6 +9661,7 @@ class BreakoutRequest(_message.Message):
     OVERFLOW_FIELD_NUMBER: _ClassVar[int]
     WHEN_FIELD_NUMBER: _ClassVar[int]
     PROTOCOL_FIELD_NUMBER: _ClassVar[int]
+    PEER_FIELD_NUMBER: _ClassVar[int]
     breakout_id: int
     bus_id: int
     uart_port: int
@@ -9644,7 +9672,8 @@ class BreakoutRequest(_message.Message):
     overflow: BreakoutOverflow
     when: When
     protocol: BreakoutProtocol
-    def __init__(self, breakout_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., uart_port: _Optional[int] = ..., kind: _Optional[_Union[BreakoutKind, str]] = ..., port: _Optional[str] = ..., number: _Optional[int] = ..., link: _Optional[str] = ..., overflow: _Optional[_Union[BreakoutOverflow, str]] = ..., when: _Optional[_Union[When, _Mapping]] = ..., protocol: _Optional[_Union[BreakoutProtocol, str]] = ...) -> None: ...
+    peer: str
+    def __init__(self, breakout_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., uart_port: _Optional[int] = ..., kind: _Optional[_Union[BreakoutKind, str]] = ..., port: _Optional[str] = ..., number: _Optional[int] = ..., link: _Optional[str] = ..., overflow: _Optional[_Union[BreakoutOverflow, str]] = ..., when: _Optional[_Union[When, _Mapping]] = ..., protocol: _Optional[_Union[BreakoutProtocol, str]] = ..., peer: _Optional[str] = ...) -> None: ...
 
 class CloseBreakoutRequest(_message.Message):
     __slots__ = ("breakout_id", "when")
@@ -9673,7 +9702,7 @@ class BreakoutsState(_message.Message):
     def __init__(self, revision: _Optional[int] = ..., breakouts: _Optional[_Iterable[_Union[BreakoutView, _Mapping]]] = ...) -> None: ...
 
 class BreakoutView(_message.Message):
-    __slots__ = ("breakout_id", "bus_id", "bus_label", "uart_port", "bus_kind", "kind", "overflow", "origin", "origin_text", "where_text", "state_text", "program_text", "clients", "count_in", "count_out", "unit", "waiting_on_host", "dropped_in", "not_taken_out", "traffic_text", "notes_text", "instruction_text", "hover_text", "toml_text", "via_text", "failed", "closable", "close_text", "port", "number", "link", "opened_at_us", "protocol", "listen_only", "hosting_device")
+    __slots__ = ("breakout_id", "bus_id", "bus_label", "uart_port", "bus_kind", "kind", "overflow", "origin", "origin_text", "where_text", "state_text", "program_text", "clients", "count_in", "count_out", "unit", "waiting_on_host", "dropped_in", "not_taken_out", "traffic_text", "notes_text", "instruction_text", "hover_text", "toml_text", "via_text", "failed", "closable", "close_text", "port", "number", "link", "opened_at_us", "protocol", "listen_only", "hosting_device", "listen_address", "peer", "refused_in")
     BREAKOUT_ID_FIELD_NUMBER: _ClassVar[int]
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     BUS_LABEL_FIELD_NUMBER: _ClassVar[int]
@@ -9709,6 +9738,9 @@ class BreakoutView(_message.Message):
     PROTOCOL_FIELD_NUMBER: _ClassVar[int]
     LISTEN_ONLY_FIELD_NUMBER: _ClassVar[int]
     HOSTING_DEVICE_FIELD_NUMBER: _ClassVar[int]
+    LISTEN_ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    PEER_FIELD_NUMBER: _ClassVar[int]
+    REFUSED_IN_FIELD_NUMBER: _ClassVar[int]
     breakout_id: int
     bus_id: int
     bus_label: str
@@ -9744,7 +9776,10 @@ class BreakoutView(_message.Message):
     protocol: BreakoutProtocol
     listen_only: bool
     hosting_device: str
-    def __init__(self, breakout_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., bus_label: _Optional[str] = ..., uart_port: _Optional[int] = ..., bus_kind: _Optional[str] = ..., kind: _Optional[_Union[BreakoutKind, str]] = ..., overflow: _Optional[_Union[BreakoutOverflow, str]] = ..., origin: _Optional[_Union[BreakoutOrigin, str]] = ..., origin_text: _Optional[str] = ..., where_text: _Optional[str] = ..., state_text: _Optional[str] = ..., program_text: _Optional[str] = ..., clients: _Optional[int] = ..., count_in: _Optional[int] = ..., count_out: _Optional[int] = ..., unit: _Optional[str] = ..., waiting_on_host: _Optional[int] = ..., dropped_in: _Optional[int] = ..., not_taken_out: _Optional[int] = ..., traffic_text: _Optional[str] = ..., notes_text: _Optional[str] = ..., instruction_text: _Optional[str] = ..., hover_text: _Optional[str] = ..., toml_text: _Optional[str] = ..., via_text: _Optional[str] = ..., failed: _Optional[bool] = ..., closable: _Optional[bool] = ..., close_text: _Optional[str] = ..., port: _Optional[str] = ..., number: _Optional[int] = ..., link: _Optional[str] = ..., opened_at_us: _Optional[int] = ..., protocol: _Optional[_Union[BreakoutProtocol, str]] = ..., listen_only: _Optional[bool] = ..., hosting_device: _Optional[str] = ...) -> None: ...
+    listen_address: str
+    peer: str
+    refused_in: int
+    def __init__(self, breakout_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., bus_label: _Optional[str] = ..., uart_port: _Optional[int] = ..., bus_kind: _Optional[str] = ..., kind: _Optional[_Union[BreakoutKind, str]] = ..., overflow: _Optional[_Union[BreakoutOverflow, str]] = ..., origin: _Optional[_Union[BreakoutOrigin, str]] = ..., origin_text: _Optional[str] = ..., where_text: _Optional[str] = ..., state_text: _Optional[str] = ..., program_text: _Optional[str] = ..., clients: _Optional[int] = ..., count_in: _Optional[int] = ..., count_out: _Optional[int] = ..., unit: _Optional[str] = ..., waiting_on_host: _Optional[int] = ..., dropped_in: _Optional[int] = ..., not_taken_out: _Optional[int] = ..., traffic_text: _Optional[str] = ..., notes_text: _Optional[str] = ..., instruction_text: _Optional[str] = ..., hover_text: _Optional[str] = ..., toml_text: _Optional[str] = ..., via_text: _Optional[str] = ..., failed: _Optional[bool] = ..., closable: _Optional[bool] = ..., close_text: _Optional[str] = ..., port: _Optional[str] = ..., number: _Optional[int] = ..., link: _Optional[str] = ..., opened_at_us: _Optional[int] = ..., protocol: _Optional[_Union[BreakoutProtocol, str]] = ..., listen_only: _Optional[bool] = ..., hosting_device: _Optional[str] = ..., listen_address: _Optional[str] = ..., peer: _Optional[str] = ..., refused_in: _Optional[int] = ...) -> None: ...
 
 class BreakoutEvent(_message.Message):
     __slots__ = ("breakout_id", "kind", "bus_id", "uart_port", "data", "can_id", "extended", "remote", "count", "unit", "text", "client")

@@ -1671,7 +1671,7 @@ class InspectorServicer:
         installed (com0com), a pty is made on Linux and macOS, TCP and
         socketcand listen on 127.0.0.1. What the host sends enters at a pass
         boundary, what the firmware sends leaves at its end in simulated time.
-        One breakout per UART port and per CAN bus. A breakout made here lasts
+        One breakout per UART port, CAN bus and Ethernet bus. A breakout made here lasts
         until the server ends (a restart keeps it); `[[breakouts]]` of
         looper.toml are opened at 0 s of every start. Answered in a simulation;
         a project's code without one and a board at a probe are refused with

@@ -1170,7 +1170,8 @@ message Exchange {
   // nobody did. refused_text says why nobody did, naming the other device's
   // state: "No node acknowledged it: gateway's CAN1 is not started (it is in
   // init mode)." or "No node acknowledged it: gateway is resetting (life
-  // 2)."
+  // 2)." On an Ethernet bus refused_text says why nobody took the frame: "The
+  // link was down." (EthernetDetail.loss).
   string sender_text = 24;
   string sender_device = 25;
   string acknowledged_by_text = 26;
@@ -1215,6 +1216,27 @@ message EthernetDetail {
   uint32 ethertype = 3;       // behind the VLAN tag
   // The VLAN's number, when the frame is tagged; 0 is a priority tag.
   optional uint32 vlan = 4;
+  // Why nobody took the frame; Exchange.refused_text says it in words. NONE:
+  // it was taken, or the simulation's looper-rt does not say it. Numbered as
+  // the runtime numbers it (looper-rt EventEthernetDetail.cause).
+  EthernetLoss loss = 5;
+  // 6-9: kept free for the runtime.
+  // Where the data begins in the payload: 14, behind a VLAN tag 18. 0 from an
+  // older server.
+  uint32 data_offset = 10;
+  // What the destination is besides an address: "broadcast" or "multicast";
+  // empty for one station's.
+  string destination_text = 11;
+}
+
+enum EthernetLoss {
+  ETHERNET_LOSS_NONE = 0;
+  // The link was down, or went down while the frame was on the wire.
+  ETHERNET_LOSS_LINK_DOWN = 1;
+  // The firmware's buffer was shorter than the frame.
+  ETHERNET_LOSS_BUFFER_TOO_SHORT = 2;
+  // The bus held as many frames as it can in that direction.
+  ETHERNET_LOSS_QUEUE_FULL = 3;
 }
 
 enum Direction { DIRECTION_UNSPECIFIED = 0; DIRECTION_OUTBOUND = 1; DIRECTION_INBOUND = 2; }
@@ -1939,7 +1961,7 @@ service Inspector {
   // installed (com0com), a pty is made on Linux and macOS, TCP and
   // socketcand listen on 127.0.0.1. What the host sends enters at a pass
   // boundary, what the firmware sends leaves at its end in simulated time.
-  // One breakout per UART port and per CAN bus. A breakout made here lasts
+  // One breakout per UART port, CAN bus and Ethernet bus. A breakout made here lasts
   // until the server ends (a restart keeps it); `[[breakouts]]` of
   // looper.toml are opened at 0 s of every start. Answered in a simulation;
   // a project's code without one and a board at a probe are refused with
@@ -4154,6 +4176,16 @@ message BusView {
   repeated AddressName address_names = 33;
   // Whether a client can send a frame with BusMessage.ethernet_frame.
   bool accepts_ethernet_frames = 34;
+  // An Ethernet bus: whether its link is up now; unset on the other kinds and
+  // with a looper-rt that does not say it. link_text is said only while it is
+  // down: "The link of ETH0 is down."
+  optional bool link_up = 35;
+  string link_text = 36;
+  // Why a client can send no address and bytes (accepts_messages is false),
+  // and why no SendJob, in the server's words: "The firmware is the master on
+  // a spi bus, so nothing can be sent to it". Empty where it can.
+  string messages_unavailable_text = 37;
+  string jobs_unavailable_text = 38;
 }
 
 message AddressName { uint32 value = 1; string text = 2; }
@@ -7615,6 +7647,11 @@ enum BreakoutKind {
   // Linux: an existing SocketCAN interface, port = "vcan0"; a real adapter
   // ("can0") is Pro, PRO_FEATURE_BREAKOUT_REAL_PORT (plans/link/stage-2.md, L2-8).
   BREAKOUT_KIND_SOCKETCAN = 6;
+  // A UDP port, one MAC frame of 14 to 1518 bytes a datagram; Ethernet
+  // (looper-srv docs/ethernet.md, looper-srv#41). BreakoutRequest.number is
+  // the UDP port, 0 for any free one, and `peer` where the firmware's frames
+  // go. An older server refuses a breakout of an Ethernet bus with a sentence.
+  BREAKOUT_KIND_UDP = 7;
 }
 
 // What a breakout speaks on the host side (plans/link/stage-2.md, L2-7).
@@ -7738,6 +7775,11 @@ message BreakoutRequest {
   BreakoutOverflow overflow = 8;
   When when = 9;
   BreakoutProtocol protocol = 10;     // CAN over com/pty/tcp needs SLCAN; UART only RAW (L2-7)
+  // UDP: where the firmware's frames go, "127.0.0.1:47000"; empty: to whoever
+  // wrote last. A client names an address of this computer only (127.0.0.0/8);
+  // one beyond it is for looper.toml's [[breakouts]] and refused here with a
+  // sentence. ChangeBreakout: unset keeps the peer.
+  optional string peer = 11;
 }
 
 message CloseBreakoutRequest {
@@ -7773,7 +7815,7 @@ message BreakoutView {
   uint32 bus_id = 2;
   string bus_label = 3;           // "UART1"
   uint32 uart_port = 4;
-  string bus_kind = 5;            // "uart", "can"
+  string bus_kind = 5;            // "uart", "can", "ethernet"
   BreakoutKind kind = 6;
   BreakoutOverflow overflow = 7;
   BreakoutOrigin origin = 8;
@@ -7838,6 +7880,14 @@ message BreakoutView {
   BreakoutProtocol protocol = 33;     // L2-7
   bool listen_only = 34;              // the tool opened the channel listen-only (L2-7)
   string hosting_device = 35;         // the device whose server holds it; empty off a bench (L2-9)
+  // UDP: the address it listens on, "127.0.0.1", and the peer it was asked
+  // for, empty when the frames go to whoever wrote last.
+  string listen_address = 36;
+  string peer = 37;
+  // UDP: datagrams that were refused: no MAC frame by their length, or on a
+  // breakout beyond this computer from another address than the peer's. Each
+  // is a BreakoutEvent DROPPED_IN whose text says why, and no Exchange.
+  uint64 refused_in = 38;
 }
 
 // Something at a breakout, at the simulated time of the boundary that saw
@@ -7866,7 +7916,8 @@ message BreakoutEvent {
   Kind kind = 2;
   uint32 bus_id = 3;
   uint32 uart_port = 4;
-  // A UART's bytes; a CAN frame's data.
+  // A UART's bytes; a CAN frame's data; an Ethernet frame's first 64 bytes,
+  // the whole of it is in its Exchange.
   bytes data = 5;
   // A CAN frame.
   uint32 can_id = 6;
