@@ -11,10 +11,11 @@ import pytest
 
 from looper import BusSignal, DecoderState, SimulationRefusedError
 from looper.domain.model.bus_decoders import DecoderRequest
-from looper.domain.model.ethernet import EthernetHead
+from looper.domain.model.ethernet import EthernetHead, EthernetLoss
 from looper.domain.model.journal import JournalSelection
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
+from looper.infrastructure.ethernet_translation import LOSSES
 from looper.infrastructure.grpc_inspector import GrpcInspector
 
 NODE, CLIENT = bytes.fromhex("020000000010"), bytes.fromhex("020000000099")
@@ -34,12 +35,28 @@ class Servicer(service.InspectorServicer):  # type: ignore[misc]
             name="ETH0",
             accepts_ethernet_frames=True,
             address_names=names,
+            link_up=False,
+            link_text="The link of ETH0 is down.",
         )
-        return contract.BusList(buses=[bus])
+        spi = contract.BusView(
+            bus_id=2,
+            kind="spi",
+            name="SPI1",
+            messages_unavailable_text="It is the master",
+        )
+        return contract.BusList(buses=[bus, spi])
 
     def ReadEvents(self, request: Any, context: Any) -> contract.EventBatch:
         self.asked.append(request)
-        detail = contract.EthernetDetail(destination=NODE, source=CLIENT, ethertype=0x99FE, vlan=0)
+        detail = contract.EthernetDetail(
+            destination=NODE,
+            source=CLIENT,
+            ethertype=0x99FE,
+            vlan=0,
+            data_offset=18,
+            destination_text="multicast",
+            loss=contract.ETHERNET_LOSS_BUFFER_TOO_SHORT,
+        )
         exchange = contract.Exchange(
             bus_id=1, address_value=0x99FE, payload=bytes(64), payload_length=90, ethernet=detail
         )
@@ -96,10 +113,27 @@ def served() -> Iterator[tuple[Servicer, GrpcInspector]]:
 def test_the_bus_says_what_it_takes_and_names_its_ethertypes(
     served: tuple[Servicer, GrpcInspector],
 ) -> None:
-    (bus,) = served[1].read_buses()
+    bus, _ = served[1].read_buses()
 
     assert (bus.kind, bus.accepts_ethernet_frames) == ("ethernet", True)
     assert bus.address_names == ((0x99FE, "TECMP"),)
+
+
+def test_a_bus_says_how_its_link_stands_and_why_it_takes_no_message(
+    served: tuple[Servicer, GrpcInspector],
+) -> None:
+    ethernet, spi = served[1].read_buses()
+
+    assert (ethernet.link_up, ethernet.link_text) == (False, "The link of ETH0 is down.")
+    # A bus without a link is not one whose link is down.
+    assert (spi.link_up, spi.link_text) == (None, "")
+    assert spi.messages_unavailable_text == "It is the master"
+
+
+def test_every_loss_of_the_contract_has_a_name() -> None:
+    named = {number for number in contract.EthernetLoss.values() if number}
+
+    assert set(LOSSES) == named
 
 
 def test_frames_are_asked_for_by_bus_and_ethertype(
@@ -116,7 +150,9 @@ def test_frames_are_asked_for_by_bus_and_ethertype(
     assert list(asked.bus_addresses) == [0x99FE]
     (frame,) = page.frames
     # A priority tag is a tag: VLAN 0 is not the same as none.
-    assert frame.ethernet == EthernetHead(NODE, CLIENT, 0x99FE, vlan=0)
+    assert frame.ethernet == EthernetHead(
+        NODE, CLIENT, 0x99FE, 0, 18, "multicast", EthernetLoss.BUFFER_TOO_SHORT
+    )
     assert (len(frame.payload), frame.length) == (64, 90)
 
 

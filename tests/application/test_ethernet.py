@@ -8,7 +8,7 @@ import pytest
 
 from doubles import ScriptedInspector
 from looper import Bus, EthernetFrame, Exchange, Simulation, SimulationRefusedError, mac_address
-from looper.domain.model.ethernet import EthernetHead
+from looper.domain.model.ethernet import EthernetHead, EthernetLoss
 
 NODE = mac_address("02:00:00:00:00:10")
 CLIENT = mac_address("02:00:00:00:00:99")
@@ -110,3 +110,25 @@ def test_an_expectation_of_frames_is_checked_in_its_window(inspector: ScriptedIn
 
     report = check.evaluate(for_seconds=0.001)
     assert report, report.summary
+
+
+def test_a_lost_frame_says_why_and_one_for_everybody_says_so(inspector: ScriptedInspector) -> None:
+    head = EthernetHead(
+        b"\xff" * 6,
+        CLIENT,
+        ARP,
+        data_offset=14,
+        destination_text="broadcast",
+        loss=EthernetLoss.QUEUE_FULL,
+    )
+    lost = replace(exchange(1, 1, ARP), accepted=False, refused_text="It was full.", ethernet=head)
+    inspector.recorded = (lost,)
+
+    (frame,) = Simulation(inspector).ethernet.frames(ARP)
+
+    assert (frame.accepted, frame.loss, frame.refused_text) == (
+        False,
+        EthernetLoss.QUEUE_FULL,
+        "It was full.",
+    )
+    assert (frame.destination_text, frame.data_offset) == ("broadcast", 14)

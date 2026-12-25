@@ -476,8 +476,8 @@ check.ethernet().never_carried(0x88B5)
 ```
 
 `carried` also narrows by `source`, the six bytes of an address, and by `vlan`. A
-frame nobody took -- the link down, a queue full -- is named in the report and not
-counted; `nothing_refused()` expects that there is none. What the frames say, a
+frame nobody took -- the link down, a queue full -- is named in the report with its
+reason and not counted; `nothing_refused()` expects that there is none. What the frames say, a
 test reads with [`simulation.ethernet.frames`](scene.md#ethernet-frames).
 
 ## The profile

@@ -96,6 +96,7 @@ def test_arp_is_answered(simulation):
     simulation.advance(0.002)
 
     asked, answered = simulation.ethernet.frames(ethertype=0x0806)
+    assert asked.destination_text == "broadcast"
     assert answered.destination == TESTER_MAC
 ```
 
@@ -105,10 +106,17 @@ bytes, and `ljust(46, ...)` does it here.
 ## When it fails
 
 ```text
-FAIL  ETH0 0x99FE: expected at least 10 frames, saw 0, and 10 refused
+FAIL  ETH0 0x99FE: expected at least 10 frames, saw 0, and 10 refused (The link was down.)
 ```
 
-The firmware sent ten frames and nobody took them: the link was down.
+The firmware sent ten frames and nobody took them. The reason stands behind the count.
+Each frame has it too, in `frame.loss` and `frame.refused_text`:
+
+```python
+lost = [frame for frame in simulation.ethernet.frames() if not frame.accepted]
+assert {frame.loss for frame in lost} == {looper.EthernetLoss.LINK_DOWN}
+assert not simulation.ethernet.bus.link_up      # how it stands now
+```
 
 A firmware without an Ethernet driver of looper-rt has no such bus:
 

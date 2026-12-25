@@ -66,11 +66,9 @@ class FrameCount(Check):
         """Count the frames that crossed; one nobody took did not get across."""
         meant = [one for one in observed.exchanges_on(self.bus_id) if self.wanted.matches(one)]
         count = sum(one.accepted for one in meant)
-        refused = len(meant) - count
         met = count >= self.at_least and (self.at_most is None or count <= self.at_most)
-        seen = f"{count}" + (f", and {refused} refused" if refused else "")
-        subject = self.wanted.describe(self.name)
-        return Outcome(subject, self._expected(), seen + observed.exchange_loss_note, met=met)
+        seen = f"{count}" + _refused_note(meant) + observed.exchange_loss_note
+        return Outcome(self.wanted.describe(self.name), self._expected(), seen, met=met)
 
     def _expected(self) -> str:
         if self.at_most is None:
@@ -78,3 +76,12 @@ class FrameCount(Check):
         if self.at_most == 0:
             return "no frame"
         return f"{self.at_least} to {self.at_most} frames"
+
+
+def _refused_note(frames: list[Exchange]) -> str:
+    """How many frames nobody took, and why, each reason once in the server's words."""
+    refused = [one for one in frames if not one.accepted]
+    if not refused:
+        return ""
+    reasons = " ".join(dict.fromkeys(one.refused_text for one in refused if one.refused_text))
+    return f", and {len(refused)} refused" + (f" ({reasons})" if reasons else "")

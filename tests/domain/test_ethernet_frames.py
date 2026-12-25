@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import pytest
 
 from looper import EthernetFrame, Exchange, mac_address
 from looper.domain.checks.ethernet_checks import FrameCount, FrameFilter
 from looper.domain.model import Observation
-from looper.domain.model.ethernet import EthernetHead
+from looper.domain.model.ethernet import EthernetHead, data_offset_of
 
 NODE = mac_address("02:00:00:00:00:10")
 CLIENT = mac_address("02-00-00-00-00-99")
@@ -107,3 +109,26 @@ def test_the_frames_of_one_kind_are_counted(
     outcome = FrameCount(1, "ETH0", wanted, at_least, at_most).evaluate(FRAMES)
 
     assert outcome.line.startswith(line)
+
+
+def test_a_count_says_once_why_frames_were_refused() -> None:
+    down = replace(exchange(0x99FE, accepted=False), refused_text="The link was down.")
+    observed = replace(FRAMES, exchanges=(down, down))
+
+    outcome = FrameCount(1, "ETH0", FrameFilter(0x99FE), at_least=1).evaluate(observed)
+
+    assert outcome.line.endswith("saw 0, and 2 refused (The link was down.)")
+
+
+@pytest.mark.parametrize(
+    ("head", "offset"),
+    [
+        (EthernetHead(NODE, CLIENT, 0x99FE), 14),
+        (EthernetHead(NODE, CLIENT, 0x99FE, vlan=5), 18),
+        (EthernetHead(NODE, CLIENT, 0x99FE, vlan=5, data_offset=22), 22),
+    ],
+)
+def test_the_payload_begins_where_the_server_says_or_behind_the_tag(
+    head: EthernetHead, offset: int
+) -> None:
+    assert data_offset_of(head) == offset
