@@ -103,6 +103,39 @@ def test_arp_is_answered(simulation):
 A frame arrives as it is written. A real network card fills a short one up to 60
 bytes, and `ljust(46, ...)` does it here.
 
+## Example: connect a tool of your own
+
+A logger or a test tool that is a program of its own does not read the recording. Open the
+bus on a UDP port for it. One datagram is one frame, from its destination address on:
+
+```python
+import socket
+
+
+def test_the_tool_gets_the_values(simulation):
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as tool:
+        tool.bind(("127.0.0.1", 0))
+        tool.settimeout(5.0)
+        peer = f"127.0.0.1:{tool.getsockname()[1]}"
+        breakout = simulation.open_breakout("ETH0", as_="udp", peer=peer)
+
+        simulation.advance(0.012)
+        frame = tool.recv(2048)
+        assert frame[12:14] == b"\x99\xfe"
+
+        tool.sendto(frame, ("127.0.0.1", breakout.number))      # to the firmware
+```
+
+- `port=` chooses the port. Without it any free one is taken, so that two simulations at
+  once do not meet; `breakout.number` names it.
+- `peer=` is where the firmware's frames go. Without it they go to whoever wrote last, and
+  to nobody before that.
+- Only programs on this computer are reached. An address beyond it is refused here; it
+  belongs into `[[breakouts]]` of `looper.toml`.
+
+UDP can lose a frame, and nobody counts it. A test that needs every frame reads
+`simulation.ethernet.frames`.
+
 ## When it fails
 
 ```text
