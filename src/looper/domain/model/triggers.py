@@ -24,6 +24,7 @@ from looper.domain.model.content_conditions import (
 from looper.domain.model.directions import Crossing as Crossing
 from looper.domain.model.directions import Polarity as Polarity
 from looper.domain.model.event_conditions import Interrupt, ResetSeen
+from looper.domain.model.leg_conditions import LegPattern
 
 
 class Comparison(StrEnum):
@@ -199,6 +200,7 @@ TriggerCondition = (
     | ExchangeCondition
     | AnalogCondition
     | SequenceCondition
+    | LegPattern
 )
 
 

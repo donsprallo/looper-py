@@ -1317,6 +1317,10 @@ explains how they are used.
 
 .. autoclass:: looper.SequenceCondition
 
+.. autoclass:: looper.LegPattern
+
+.. autoclass:: looper.LegLevel
+
 .. autoclass:: looper.Polarity
    :members:
    :undoc-members:

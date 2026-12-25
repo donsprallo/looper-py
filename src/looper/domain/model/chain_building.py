@@ -41,6 +41,7 @@ from looper.domain.model.content_conditions import (
     SequenceCondition,
 )
 from looper.domain.model.event_conditions import Interrupt, ResetSeen
+from looper.domain.model.leg_conditions import LegPattern
 from looper.domain.model.triggers import (
     BusReceived,
     BusTimeout,
@@ -72,6 +73,8 @@ CONDITION_KINDS: dict[type, str] = {
     ExchangeCondition: "bus_received",
     AnalogCondition: "analog",
     SequenceCondition: "sequence",
+    # No block of its own: the server refuses it in a chain, and says why.
+    LegPattern: "pin_pattern",
 }
 
 #: The logic blocks without settings, by the contract's name.

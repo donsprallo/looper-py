@@ -33,7 +33,12 @@ from looper.domain.model.content_conditions import (
     SequenceCondition,
 )
 from looper.domain.model.event_conditions import Interrupt, ResetSeen
+from looper.domain.model.leg_conditions import LegLevel, LegPattern
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
+from looper.infrastructure.pwm_translation import LEGS
+
+#: The contract's number of a leg's state.
+LEG_NUMBERS = {state: number for number, state in LEGS.items()}
 
 POLARITIES = {
     Polarity.RISE: contract.EDGE_RISE,
@@ -137,6 +142,9 @@ def condition_of(condition: TriggerCondition) -> contract.TriggerCondition:
             return contract.TriggerCondition(analog=_analog_of(condition))
         case SequenceCondition():
             return contract.TriggerCondition(sequence=_sequence_of(condition))
+        case LegPattern(legs):
+            pattern = contract.PwmLegsCondition(legs=[_leg_of(leg) for leg in legs])
+            return contract.TriggerCondition(pwm_legs=pattern)
 
 
 def trigger_of(view: contract.TriggerView) -> Trigger:
@@ -163,6 +171,13 @@ def _edge_of(edge: Edge) -> contract.EdgeCondition:
 
 def _levels_of(levels: tuple[PinLevel, ...]) -> list[contract.PinLevelCondition]:
     return [contract.PinLevelCondition(pin_id=level.pin_id, high=level.high) for level in levels]
+
+
+def _leg_of(leg: LegLevel) -> contract.PwmLegLevel:
+    comparison = Comparison.NE if leg.negated else Comparison.EQ
+    return contract.PwmLegLevel(
+        name=leg.name, state=LEG_NUMBERS[leg.state], op=COMPARISONS[comparison]
+    )
 
 
 def _width_of(width: Width) -> contract.WidthCondition:

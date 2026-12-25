@@ -104,6 +104,7 @@ counter = simulation.watch_variable(variable.variable_id).channel_id
 | `looper.ResetSeen(cause)` | a boot begins after a reset of that cause |
 | `simulation.triggers.exchange(bus, ...)` | what crossed a bus has the bytes asked for; see [What crossed a bus](#what-crossed-a-bus) |
 | `simulation.triggers.analog(channel, ...)` | an analog channel rises above, falls below or crosses a level; see [An analog level](#an-analog-level) |
+| `simulation.triggers.legs({name: state, ...})` | half bridges enter these states together; see [The states of PWM legs](#the-states-of-pwm-legs) |
 | `looper.SequenceCondition(first, second, within_us, second_absent)` | `second` follows `first` within `within_us` (0: no limit), or with `second_absent=True` the window passes without it; looper-srv's pytest export writes it for a Logic trigger of two steps |
 
 The six rows from `BusReceived` to `ResetSeen` are the conditions of [chains](chains.md) too -- a trigger is a
@@ -200,6 +201,50 @@ microsecond of a crossing, use a *Threshold* of the [signal graph](scene.md).
 
 Both conditions need a server with the capability `content_triggers`, and a
 server without it refuses them.
+
+### The states of PWM legs
+
+A PWM output with `complementary = true` in `contract.toml` is a leg, a half
+bridge that stands in one of the five states of `looper.PwmLeg` (see
+[PWM legs and commutation](expectations.md#pwm-legs-and-commutation)).
+`triggers.legs(...)` builds the condition from the outputs' names in the
+contract:
+
+```python
+from looper import SIX_STEP_FORWARD, PwmLeg
+
+# phase W is left floating
+triggers.arm(triggers.legs({"W": PwmLeg.OFF}), post_us=1_000)
+
+# the first step of the table, on all three phases at once: once per electrical turn
+step = dict(zip("UVW", SIX_STEP_FORWARD[0]))
+triggers.arm(triggers.legs(step), mode=looper.TriggerMode.NORMAL)
+```
+
+- It fires when the legs **enter** the states, at the instant of the change that
+  made it so. If they stand there already when it is armed, it waits until they
+  have left and come back. A new duty in the same state enters nothing.
+- Phases that change at the same instant are one change. What holds only between two of
+  them, while one phase is set after the other, never fires.
+- A **stopped** output stands in no state here, not even in `OFF`, so a stop of
+  the bridge does not fire. The checks `takes_legs` and `follows` count it as `OFF`.
+
+The condition itself is `looper.LegPattern`, a tuple of
+`looper.LegLevel(name, state, negated)`. With `negated=True` the leg stands in any
+state but that one:
+
+```python
+leaves = looper.LegPattern((looper.LegLevel("W", PwmLeg.OFF, negated=True),))
+low = triggers.legs({"W": PwmLeg.LOW})
+looper.SequenceCondition(triggers.legs({"W": PwmLeg.OFF}), low, within_us=2_000, second_absent=True)
+```
+
+The simulation refuses an output that is no leg (*FAN is no PWM leg: it is on or
+off and has a duty.*) and an older looper-rt (*Triggers on a leg's state need a
+newer looper-rt; update looper-rt and rebuild.*). It is a trigger's condition: a
+[chain](chains.md) does not take it, and its block says so in `chains()`. Whether the
+server and the firmware's looper-rt have it says `"pwm_leg_triggers" in
+simulation.description.capabilities`.
 
 ## Label, before and after
 
