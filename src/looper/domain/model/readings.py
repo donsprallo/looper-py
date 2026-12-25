@@ -17,6 +17,7 @@ from looper.domain.model.call_sites import PinChange
 from looper.domain.model.event_loss import EventLoss
 from looper.domain.model.graph_switches import GraphSwitchMark
 from looper.domain.model.halt import Halt
+from looper.domain.model.heap import HeapUsage
 from looper.domain.model.interrupt_facts import InterruptMark
 from looper.domain.model.marks import FlashMark, ResetMark
 from looper.domain.model.pwm import PwmChange
@@ -266,25 +267,6 @@ class CallTiming:
     def unanswered_calls(self) -> int:
         """Calls that were handed the zero value."""
         return self.calls - self.answered_calls
-
-
-@dataclass(frozen=True)
-class HeapUsage:
-    """What passed through the allocator.
-
-    Attributes:
-        allocations: Calls that returned a block.
-        frees: Blocks given back.
-        live_bytes: What is out now.
-        peak_bytes: The most that was ever out at once.
-        is_watched: Whether the allocator is wrapped in this build.
-    """
-
-    allocations: int = 0
-    frees: int = 0
-    live_bytes: int = 0
-    peak_bytes: int = 0
-    is_watched: bool = False
 
 
 @dataclass(frozen=True)

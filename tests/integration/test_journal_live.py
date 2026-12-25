@@ -1,4 +1,4 @@
-"""The recorded events of looper's C++ blinky, read by kind (looper-py#17).
+"""The recorded events and the heap of looper's C++ blinky (looper-py#17).
 
 The LED toggles every 500 ms, and the constructor of the global LED object
 calls the hardware layer before ``main``.
@@ -71,3 +71,15 @@ def test_the_calls_of_one_function_name_their_line(simulation: looper.Simulation
     assert {call.function for call in calls} == {"adapter_blinky_gpio_set"}
     place = simulation.call_sites([calls[0].call_site])[calls[0].call_site]
     assert place.place_text.startswith("board_io.cpp:")
+
+
+def test_the_heap_names_who_holds_its_blocks(simulation: looper.Simulation) -> None:
+    simulation.advance(0.1)
+
+    heap = simulation.memory().heap
+
+    # The history reserved for its 32 values once and keeps the block.
+    held = heap.site("blinky::History<double, 32>::push(double)")
+    assert (held.blocks, held.bytes_used, held.origin) == (1, 32 * 8, "firmware")
+    ours = {site.function for site in heap.outstanding if site.origin == "firmware"}
+    assert ours == {held.function}

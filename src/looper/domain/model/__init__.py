@@ -56,6 +56,7 @@ from looper.domain.model.graph_state import (
 )
 from looper.domain.model.graph_switches import GraphPartSwitch, GraphSwitchMark
 from looper.domain.model.halt import Halt
+from looper.domain.model.heap import HeapSite, HeapUsage
 from looper.domain.model.interrupts import ContextLoad, InterruptLock, Interrupts, InterruptSource
 from looper.domain.model.lives import Life, LifeDump, Lives
 from looper.domain.model.marks import FlashMark, ResetMark
@@ -72,7 +73,6 @@ from looper.domain.model.readings import (
     Description,
     EventPage,
     Exchange,
-    HeapUsage,
     MemoryUsage,
     Pin,
     RunStatus,
@@ -181,6 +181,7 @@ __all__ = [
     "FIRMWARE_ORIGIN",
     "Finding",
     "Findings",
+    "HeapSite",
     "HeapUsage",
     "Image",
     "MemoryUsage",
