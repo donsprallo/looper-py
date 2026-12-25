@@ -244,8 +244,7 @@ def test_the_starters_are_listed_and_available_on_blinky(simulation: looper.Simu
         "ntc",
     )
     # blinky has PWM pins but no legs of a half bridge, which the motor drive needs.
-    missing = {starter.name: starter.unavailable_text for starter in starters if not starter.is_available}
-    assert list(missing) == ["bldc_drive"], missing
+    assert [starter.name for starter in starters if not starter.is_available] == ["bldc_drive"]
     dimmer = starters.named("phase_angle_dimmer")
     assert "Triac" in dimmer.needs.models
     assert dimmer.graph_text.startswith("{")
