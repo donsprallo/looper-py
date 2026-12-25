@@ -450,6 +450,7 @@ class Simulation(
         says in `is_complete` whether it got that far.
 
         Raises:
+            ProFeatureLockedError: Without a licence for the Architect.
             SimulationRefusedError: If the server does not analyse the
                 project's code: it does when `looper-srv run` or
                 `looper-srv inspect` was started from a looper.toml whose
