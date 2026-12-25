@@ -574,6 +574,17 @@ enum Capability {
   // channels (ChannelView.bus_signal), their samples behind each frame in the
   // stream. Free, in every simulation.
   CAPABILITY_BUS_DECODE = 70;
+  // ---- Ethernet (looper-srv docs/ethernet.md, looper-srv#41) ----
+  // Buses of kind "ethernet" carry MAC frames: Exchange.ethernet,
+  // BusMessage.ethernet_frame, BusView.address_names. Free. Every simulation
+  // built with a looper-rt that has looper_ethernet.h, also one without such
+  // a bus.
+  CAPABILITY_BUS_ETHERNET = 71;
+  // ---- Triggers on PWM legs ----
+  // TriggerCondition.pwm_legs: a Logic trigger on the states PWM legs stand
+  // in. With CAPABILITY_PWM_LEGS and a runtime that looks at them
+  // (looper-srv#117); without it such a trigger is refused.
+  CAPABILITY_PWM_LEG_TRIGGERS = 72;
 }
 
 enum ServerMode {
@@ -786,6 +797,17 @@ message EventFilter {
   repeated CodeLine call_lines = 11;
   // RTT events of these channels; empty: every channel (CAPABILITY_RTT).
   repeated uint32 rtt_channels = 12;
+  // Exchanges whose address_value is one of these, whatever the width of a
+  // CAN identifier; empty: every address. Samples decoded from a frame
+  // (CAPABILITY_BUS_DECODE) are chosen by channel_ids and kinds alone. A
+  // server from before this field sends every address.
+  repeated uint32 bus_addresses = 13;
+  // Bytes of an exchange's payload, and of its response, to send at most;
+  // 0: all that were kept. payload_length and response_length stay the real
+  // lengths, so a cut half shows as one. For a table that shows the first
+  // bytes and reads the rest of a row when it is chosen. A server from before
+  // this field sends all of them.
+  uint32 payload_limit = 14;
 }
 
 enum EventKind {
@@ -1111,8 +1133,13 @@ message Exchange {
   uint64 start_us = 2;
   uint64 end_us = 3;
   Direction direction = 4;
-  uint32 address_value = 5;   // the number; a client formats it
-  bytes payload = 6;          // at most LOOPER_BUS_PAYLOAD_CAPACITY (64) kept
+  // The number; a client formats it. On an Ethernet bus the EtherType, the one
+  // behind a VLAN tag.
+  uint32 address_value = 5;
+  // At most LOOPER_BUS_PAYLOAD_CAPACITY (64) bytes kept; on an Ethernet bus
+  // the whole frame from its destination address on, or its first
+  // `[ethernet] keep_bytes`.
+  bytes payload = 6;
   bytes response = 7;
   uint32 payload_length = 8;  // the real length; > payload.size() means cut
   uint32 response_length = 9;
@@ -1131,6 +1158,8 @@ message Exchange {
     UartDetail uart = 21;
     I2cDetail i2c = 22;
     SpiDetail spi = 23;
+    // Numbered as the runtime numbers it (looper-rt EventExchange.ethernet).
+    EthernetDetail ethernet = 52;
   }
   // On a bus joined on a bench (CAPABILITY_BENCH), in the server's words;
   // empty on every other bus. A frame another device sent (SOURCE_LINK):
@@ -1178,6 +1207,16 @@ message Exchange {
   uint32 register_access_count = 51;
 }
 
+// What the head of a MAC frame says (CAPABILITY_BUS_ETHERNET). The bytes
+// themselves are the exchange's payload, without the check sequence.
+message EthernetDetail {
+  bytes destination = 1;      // six bytes
+  bytes source = 2;           // six bytes
+  uint32 ethertype = 3;       // behind the VLAN tag
+  // The VLAN's number, when the frame is tagged; 0 is a priority tag.
+  optional uint32 vlan = 4;
+}
+
 enum Direction { DIRECTION_UNSPECIFIED = 0; DIRECTION_OUTBOUND = 1; DIRECTION_INBOUND = 2; }
 
 enum Source {
@@ -1215,6 +1254,11 @@ message CommandApplied {
   // simulation executed it, with absolute times. Replaying the log through
   // that protocol in HELD mode reproduces the session (T6).
   bytes encoded = 3;
+  // `encoded` is only the first 256 bytes of the request and must not be
+  // replayed: a long Ethernet frame. What it sent is the Exchange with this
+  // command_seq. A server with a looper-rt before CAPABILITY_BUS_ETHERNET
+  // cuts a long request without saying so.
+  bool truncated = 4;
 }
 
 message JobEvent {
@@ -1277,6 +1321,12 @@ message BusMessage {
   bool brs = 9;
   optional uint32 chunk_bytes = 10;   // UART
   optional uint32 byte_gap_us = 11;   // UART: simulated time between bytes
+  // A whole MAC frame for an Ethernet bus (CAPABILITY_BUS_ETHERNET): from the
+  // destination address on, without the check sequence, 14 to 1518 bytes.
+  // `address`, `payload` and `extended` stay unset; the EtherType is in the
+  // frame. No other bus takes one, and no SendJob: a job's message carries 64
+  // bytes at most.
+  bytes ethernet_frame = 12;
 }
 
 message BusMessageRequest { BusMessage message = 1; When when = 2; }
@@ -1405,6 +1455,7 @@ message TriggerCondition {
     ResetCondition reset = 15;
     // 16 is the runtime's own number of a sequence's block, not a condition.
     PwmCondition pwm = 17;              // a Logic trigger's (CAPABILITY_PWM); refused in a chain for now
+    PwmLegsCondition pwm_legs = 18;     // a Logic trigger's (CAPABILITY_PWM_LEG_TRIGGERS); refused in a chain for now
   }
 }
 
@@ -1474,6 +1525,22 @@ message PwmCondition {
   PwmTest test = 3;
   Comparison op = 4;              // PWM_TEST_DUTY: LT, LE, GT, GE (EQ, NE compare exactly)
   double duty = 5;                // PWM_TEST_DUTY: a share from 0 to 1, 0.9 for 90 %
+}
+
+// PWM legs that stand in these states at one moment: one ("W=floating"), or
+// a step of a commutation ("U=chop V=low W=floating"); they may be on
+// different timers. It fires when it BECOMES true, at the instant of the
+// PwmChange that made it so, and after every change of that instant was
+// taken: what holds only between two changes of a commutation never fires. A
+// new duty in the same state enters nothing. A stopped output stands in no
+// state, so neither EQ nor NE matches it; PWM_TEST_DISABLED asks for that. A
+// sequence takes it as either part.
+message PwmLegsCondition { repeated PwmLegLevel legs = 1; }   // one or more, each output once
+message PwmLegLevel {
+  uint32 pwm_id = 1;              // as PwmView.pwm_id; 0: by `name`
+  string name = 2;                // contract.toml's [pwm.NAME], "W", when pwm_id is 0
+  PwmLegState state = 3;
+  Comparison op = 4;              // EQ: in this state; NE: in any other one
 }
 
 message TriggerChoice { uint32 trigger_id = 1; string by_client = 2; }
@@ -2674,6 +2741,11 @@ message BusSignalSource {
   // "only while Mode is 1"; empty for a signal every frame carries. While it
   // is not there the channel keeps its last value and gives no sample.
   string multiplex_text = 9;
+  // Digits after the point its values have, from the DBC's factor and offset:
+  // 0.1 gives 1, 0.05 gives 2, a whole factor 0. Unset for a floating point
+  // signal and for a factor like 1/3, whose digits say nothing, and by a
+  // server from before this field.
+  optional uint32 decimals = 10;
 }
 
 message ChannelList {
@@ -2698,10 +2770,29 @@ message AddBusDecoderRequest {
   // In front of every channel's name with a dot: "hv" gives
   // "hv.Status.Voltage". Empty: "Status.Voltage".
   string prefix = 5;
+  // The decoder this one takes the place of, in one step; 0: none. Its names
+  // count as free. When this one is refused, the old one keeps decoding. With
+  // the same path and choices it reads a changed file anew. The channels are
+  // new ones with new numbers. One of looper.toml is refused: its entry would
+  // be back at the next restart. A server from before this field ignores it
+  // and adds beside the old one, or refuses the names it has.
+  uint32 replaces_decoder_id = 6;
 }
 
 message RemoveBusDecoderRequest {
   uint32 decoder_id = 1;
+}
+
+// How a decoder is doing; BusDecoderView.text says it in words.
+enum BusDecoderState {
+  BUS_DECODER_STATE_UNSPECIFIED = 0;    // a server from before this field
+  BUS_DECODER_STATE_DECODES = 1;
+  // A restart could not make it; it has no channels, and the next one tries it
+  // again.
+  BUS_DECODER_STATE_FAILED = 2;
+  // It decodes with the file as it was read; the one on the disk is another by
+  // now, or gone.
+  BUS_DECODER_STATE_FILE_CHANGED = 3;
 }
 
 // A DBC on a bus and what became of it.
@@ -2723,6 +2814,7 @@ message BusDecoderView {
   string text = 10;
   repeated string messages = 11;  // as asked for; empty: every message
   string prefix = 12;
+  BusDecoderState state = 13;
 }
 
 message BusDecoderList {
@@ -4027,6 +4119,10 @@ message BusView {
   string name = 3;
   uint32 bitrate_bps = 4;
   string display_bitrate = 5;
+  // Whether a client can send an address and a payload, once or in a job.
+  // False on an Ethernet bus, which takes whole frames instead
+  // (accepts_ethernet_frames), so that no older client offers a form that
+  // cannot work there.
   bool accepts_messages = 6;
   // C5
   bool takes_address = 7;
@@ -4052,7 +4148,15 @@ message BusView {
   string wires_unavailable_reason = 31;
   // How a UART byte is framed on the wire: "8N1". Empty for other kinds.
   string framing_text = 32;
+  // What some numbers of Exchange.address_value are called, by number: on an
+  // Ethernet bus 0x99FE is "TECMP" (CAPABILITY_BUS_ETHERNET). Empty for the
+  // other kinds.
+  repeated AddressName address_names = 33;
+  // Whether a client can send a frame with BusMessage.ethernet_frame.
+  bool accepts_ethernet_frames = 34;
 }
+
+message AddressName { uint32 value = 1; string text = 2; }
 
 // ---- Bus as wires (CAPABILITY_BUS_WIRES) ----
 

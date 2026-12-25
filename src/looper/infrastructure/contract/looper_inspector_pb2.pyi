@@ -134,6 +134,8 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_PWM_LEGS: _ClassVar[Capability]
     CAPABILITY_PACKAGES: _ClassVar[Capability]
     CAPABILITY_BUS_DECODE: _ClassVar[Capability]
+    CAPABILITY_BUS_ETHERNET: _ClassVar[Capability]
+    CAPABILITY_PWM_LEG_TRIGGERS: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -353,6 +355,13 @@ class BusDecoderDirection(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     BUS_DECODER_DIRECTION_SENT: _ClassVar[BusDecoderDirection]
     BUS_DECODER_DIRECTION_RECEIVED: _ClassVar[BusDecoderDirection]
     BUS_DECODER_DIRECTION_BOTH: _ClassVar[BusDecoderDirection]
+
+class BusDecoderState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    BUS_DECODER_STATE_UNSPECIFIED: _ClassVar[BusDecoderState]
+    BUS_DECODER_STATE_DECODES: _ClassVar[BusDecoderState]
+    BUS_DECODER_STATE_FAILED: _ClassVar[BusDecoderState]
+    BUS_DECODER_STATE_FILE_CHANGED: _ClassVar[BusDecoderState]
 
 class PinPull(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -891,6 +900,8 @@ CAPABILITY_DEVICE_REGISTERS: Capability
 CAPABILITY_PWM_LEGS: Capability
 CAPABILITY_PACKAGES: Capability
 CAPABILITY_BUS_DECODE: Capability
+CAPABILITY_BUS_ETHERNET: Capability
+CAPABILITY_PWM_LEG_TRIGGERS: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -1032,6 +1043,10 @@ BUS_DECODER_DIRECTION_UNSPECIFIED: BusDecoderDirection
 BUS_DECODER_DIRECTION_SENT: BusDecoderDirection
 BUS_DECODER_DIRECTION_RECEIVED: BusDecoderDirection
 BUS_DECODER_DIRECTION_BOTH: BusDecoderDirection
+BUS_DECODER_STATE_UNSPECIFIED: BusDecoderState
+BUS_DECODER_STATE_DECODES: BusDecoderState
+BUS_DECODER_STATE_FAILED: BusDecoderState
+BUS_DECODER_STATE_FILE_CHANGED: BusDecoderState
 PIN_PULL_NONE: PinPull
 PIN_PULL_UP: PinPull
 PIN_PULL_DOWN: PinPull
@@ -1720,7 +1735,7 @@ class ReadEventsRequest(_message.Message):
     def __init__(self, epoch: _Optional[int] = ..., from_event_seq: _Optional[int] = ..., max_events: _Optional[int] = ..., filter: _Optional[_Union[EventFilter, _Mapping]] = ..., with_levels: _Optional[bool] = ..., from_us: _Optional[int] = ..., to_us: _Optional[int] = ...) -> None: ...
 
 class EventFilter(_message.Message):
-    __slots__ = ("kinds", "channel_ids", "bus_ids", "sample_stride", "pin_ids", "call_functions", "interrupt_ids", "dma_ids", "chain_ids", "pwm_ids", "call_lines", "rtt_channels")
+    __slots__ = ("kinds", "channel_ids", "bus_ids", "sample_stride", "pin_ids", "call_functions", "interrupt_ids", "dma_ids", "chain_ids", "pwm_ids", "call_lines", "rtt_channels", "bus_addresses", "payload_limit")
     KINDS_FIELD_NUMBER: _ClassVar[int]
     CHANNEL_IDS_FIELD_NUMBER: _ClassVar[int]
     BUS_IDS_FIELD_NUMBER: _ClassVar[int]
@@ -1733,6 +1748,8 @@ class EventFilter(_message.Message):
     PWM_IDS_FIELD_NUMBER: _ClassVar[int]
     CALL_LINES_FIELD_NUMBER: _ClassVar[int]
     RTT_CHANNELS_FIELD_NUMBER: _ClassVar[int]
+    BUS_ADDRESSES_FIELD_NUMBER: _ClassVar[int]
+    PAYLOAD_LIMIT_FIELD_NUMBER: _ClassVar[int]
     kinds: _containers.RepeatedScalarFieldContainer[EventKind]
     channel_ids: _containers.RepeatedScalarFieldContainer[int]
     bus_ids: _containers.RepeatedScalarFieldContainer[int]
@@ -1745,7 +1762,9 @@ class EventFilter(_message.Message):
     pwm_ids: _containers.RepeatedScalarFieldContainer[int]
     call_lines: _containers.RepeatedCompositeFieldContainer[CodeLine]
     rtt_channels: _containers.RepeatedScalarFieldContainer[int]
-    def __init__(self, kinds: _Optional[_Iterable[_Union[EventKind, str]]] = ..., channel_ids: _Optional[_Iterable[int]] = ..., bus_ids: _Optional[_Iterable[int]] = ..., sample_stride: _Optional[int] = ..., pin_ids: _Optional[_Iterable[int]] = ..., call_functions: _Optional[_Iterable[str]] = ..., interrupt_ids: _Optional[_Iterable[int]] = ..., dma_ids: _Optional[_Iterable[int]] = ..., chain_ids: _Optional[_Iterable[int]] = ..., pwm_ids: _Optional[_Iterable[int]] = ..., call_lines: _Optional[_Iterable[_Union[CodeLine, _Mapping]]] = ..., rtt_channels: _Optional[_Iterable[int]] = ...) -> None: ...
+    bus_addresses: _containers.RepeatedScalarFieldContainer[int]
+    payload_limit: int
+    def __init__(self, kinds: _Optional[_Iterable[_Union[EventKind, str]]] = ..., channel_ids: _Optional[_Iterable[int]] = ..., bus_ids: _Optional[_Iterable[int]] = ..., sample_stride: _Optional[int] = ..., pin_ids: _Optional[_Iterable[int]] = ..., call_functions: _Optional[_Iterable[str]] = ..., interrupt_ids: _Optional[_Iterable[int]] = ..., dma_ids: _Optional[_Iterable[int]] = ..., chain_ids: _Optional[_Iterable[int]] = ..., pwm_ids: _Optional[_Iterable[int]] = ..., call_lines: _Optional[_Iterable[_Union[CodeLine, _Mapping]]] = ..., rtt_channels: _Optional[_Iterable[int]] = ..., bus_addresses: _Optional[_Iterable[int]] = ..., payload_limit: _Optional[int] = ...) -> None: ...
 
 class EventBatch(_message.Message):
     __slots__ = ("epoch", "events", "lost", "next_event_seq", "sim_now_us", "epoch_changed", "levels")
@@ -2018,7 +2037,7 @@ class Call(_message.Message):
     def __init__(self, function: _Optional[str] = ..., peripheral: _Optional[str] = ..., call_site: _Optional[int] = ...) -> None: ...
 
 class Exchange(_message.Message):
-    __slots__ = ("bus_id", "start_us", "end_us", "direction", "address_value", "payload", "response", "payload_length", "response_length", "accepted", "refusal", "source", "source_name", "source_id", "requested_at_us", "command_seq", "can", "uart", "i2c", "spi", "sender_text", "sender_device", "acknowledged_by_text", "refused_text", "host_text", "call_site", "late_us", "late_text", "register_accesses", "register_access_count")
+    __slots__ = ("bus_id", "start_us", "end_us", "direction", "address_value", "payload", "response", "payload_length", "response_length", "accepted", "refusal", "source", "source_name", "source_id", "requested_at_us", "command_seq", "can", "uart", "i2c", "spi", "ethernet", "sender_text", "sender_device", "acknowledged_by_text", "refused_text", "host_text", "call_site", "late_us", "late_text", "register_accesses", "register_access_count")
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     START_US_FIELD_NUMBER: _ClassVar[int]
     END_US_FIELD_NUMBER: _ClassVar[int]
@@ -2039,6 +2058,7 @@ class Exchange(_message.Message):
     UART_FIELD_NUMBER: _ClassVar[int]
     I2C_FIELD_NUMBER: _ClassVar[int]
     SPI_FIELD_NUMBER: _ClassVar[int]
+    ETHERNET_FIELD_NUMBER: _ClassVar[int]
     SENDER_TEXT_FIELD_NUMBER: _ClassVar[int]
     SENDER_DEVICE_FIELD_NUMBER: _ClassVar[int]
     ACKNOWLEDGED_BY_TEXT_FIELD_NUMBER: _ClassVar[int]
@@ -2069,6 +2089,7 @@ class Exchange(_message.Message):
     uart: UartDetail
     i2c: I2cDetail
     spi: SpiDetail
+    ethernet: EthernetDetail
     sender_text: str
     sender_device: str
     acknowledged_by_text: str
@@ -2079,7 +2100,19 @@ class Exchange(_message.Message):
     late_text: str
     register_accesses: _containers.RepeatedCompositeFieldContainer[RegisterAccess]
     register_access_count: int
-    def __init__(self, bus_id: _Optional[int] = ..., start_us: _Optional[int] = ..., end_us: _Optional[int] = ..., direction: _Optional[_Union[Direction, str]] = ..., address_value: _Optional[int] = ..., payload: _Optional[bytes] = ..., response: _Optional[bytes] = ..., payload_length: _Optional[int] = ..., response_length: _Optional[int] = ..., accepted: _Optional[bool] = ..., refusal: _Optional[_Union[Refusal, str]] = ..., source: _Optional[_Union[Source, str]] = ..., source_name: _Optional[str] = ..., source_id: _Optional[int] = ..., requested_at_us: _Optional[int] = ..., command_seq: _Optional[int] = ..., can: _Optional[_Union[CanDetail, _Mapping]] = ..., uart: _Optional[_Union[UartDetail, _Mapping]] = ..., i2c: _Optional[_Union[I2cDetail, _Mapping]] = ..., spi: _Optional[_Union[SpiDetail, _Mapping]] = ..., sender_text: _Optional[str] = ..., sender_device: _Optional[str] = ..., acknowledged_by_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., host_text: _Optional[str] = ..., call_site: _Optional[int] = ..., late_us: _Optional[int] = ..., late_text: _Optional[str] = ..., register_accesses: _Optional[_Iterable[_Union[RegisterAccess, _Mapping]]] = ..., register_access_count: _Optional[int] = ...) -> None: ...
+    def __init__(self, bus_id: _Optional[int] = ..., start_us: _Optional[int] = ..., end_us: _Optional[int] = ..., direction: _Optional[_Union[Direction, str]] = ..., address_value: _Optional[int] = ..., payload: _Optional[bytes] = ..., response: _Optional[bytes] = ..., payload_length: _Optional[int] = ..., response_length: _Optional[int] = ..., accepted: _Optional[bool] = ..., refusal: _Optional[_Union[Refusal, str]] = ..., source: _Optional[_Union[Source, str]] = ..., source_name: _Optional[str] = ..., source_id: _Optional[int] = ..., requested_at_us: _Optional[int] = ..., command_seq: _Optional[int] = ..., can: _Optional[_Union[CanDetail, _Mapping]] = ..., uart: _Optional[_Union[UartDetail, _Mapping]] = ..., i2c: _Optional[_Union[I2cDetail, _Mapping]] = ..., spi: _Optional[_Union[SpiDetail, _Mapping]] = ..., ethernet: _Optional[_Union[EthernetDetail, _Mapping]] = ..., sender_text: _Optional[str] = ..., sender_device: _Optional[str] = ..., acknowledged_by_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., host_text: _Optional[str] = ..., call_site: _Optional[int] = ..., late_us: _Optional[int] = ..., late_text: _Optional[str] = ..., register_accesses: _Optional[_Iterable[_Union[RegisterAccess, _Mapping]]] = ..., register_access_count: _Optional[int] = ...) -> None: ...
+
+class EthernetDetail(_message.Message):
+    __slots__ = ("destination", "source", "ethertype", "vlan")
+    DESTINATION_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_FIELD_NUMBER: _ClassVar[int]
+    ETHERTYPE_FIELD_NUMBER: _ClassVar[int]
+    VLAN_FIELD_NUMBER: _ClassVar[int]
+    destination: bytes
+    source: bytes
+    ethertype: int
+    vlan: int
+    def __init__(self, destination: _Optional[bytes] = ..., source: _Optional[bytes] = ..., ethertype: _Optional[int] = ..., vlan: _Optional[int] = ...) -> None: ...
 
 class CanDetail(_message.Message):
     __slots__ = ("extended", "remote", "dlc", "fd", "brs", "esi", "error_frame")
@@ -2124,14 +2157,16 @@ class SpiDetail(_message.Message):
     def __init__(self, chip_select: _Optional[int] = ...) -> None: ...
 
 class CommandApplied(_message.Message):
-    __slots__ = ("command_seq", "description", "encoded")
+    __slots__ = ("command_seq", "description", "encoded", "truncated")
     COMMAND_SEQ_FIELD_NUMBER: _ClassVar[int]
     DESCRIPTION_FIELD_NUMBER: _ClassVar[int]
     ENCODED_FIELD_NUMBER: _ClassVar[int]
+    TRUNCATED_FIELD_NUMBER: _ClassVar[int]
     command_seq: int
     description: str
     encoded: bytes
-    def __init__(self, command_seq: _Optional[int] = ..., description: _Optional[str] = ..., encoded: _Optional[bytes] = ...) -> None: ...
+    truncated: bool
+    def __init__(self, command_seq: _Optional[int] = ..., description: _Optional[str] = ..., encoded: _Optional[bytes] = ..., truncated: _Optional[bool] = ...) -> None: ...
 
 class JobEvent(_message.Message):
     __slots__ = ("job_id", "kind", "text")
@@ -2224,7 +2259,7 @@ class WatchStarted(_message.Message):
     def __init__(self, watch: _Optional[_Union[WatchView, _Mapping]] = ..., ack: _Optional[_Union[Ack, _Mapping]] = ...) -> None: ...
 
 class BusMessage(_message.Message):
-    __slots__ = ("bus_id", "address", "payload", "extended", "dlc", "remote", "fd", "brs", "chunk_bytes", "byte_gap_us")
+    __slots__ = ("bus_id", "address", "payload", "extended", "dlc", "remote", "fd", "brs", "chunk_bytes", "byte_gap_us", "ethernet_frame")
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     ADDRESS_FIELD_NUMBER: _ClassVar[int]
     PAYLOAD_FIELD_NUMBER: _ClassVar[int]
@@ -2235,6 +2270,7 @@ class BusMessage(_message.Message):
     BRS_FIELD_NUMBER: _ClassVar[int]
     CHUNK_BYTES_FIELD_NUMBER: _ClassVar[int]
     BYTE_GAP_US_FIELD_NUMBER: _ClassVar[int]
+    ETHERNET_FRAME_FIELD_NUMBER: _ClassVar[int]
     bus_id: int
     address: int
     payload: bytes
@@ -2245,7 +2281,8 @@ class BusMessage(_message.Message):
     brs: bool
     chunk_bytes: int
     byte_gap_us: int
-    def __init__(self, bus_id: _Optional[int] = ..., address: _Optional[int] = ..., payload: _Optional[bytes] = ..., extended: _Optional[bool] = ..., dlc: _Optional[int] = ..., remote: _Optional[bool] = ..., fd: _Optional[bool] = ..., brs: _Optional[bool] = ..., chunk_bytes: _Optional[int] = ..., byte_gap_us: _Optional[int] = ...) -> None: ...
+    ethernet_frame: bytes
+    def __init__(self, bus_id: _Optional[int] = ..., address: _Optional[int] = ..., payload: _Optional[bytes] = ..., extended: _Optional[bool] = ..., dlc: _Optional[int] = ..., remote: _Optional[bool] = ..., fd: _Optional[bool] = ..., brs: _Optional[bool] = ..., chunk_bytes: _Optional[int] = ..., byte_gap_us: _Optional[int] = ..., ethernet_frame: _Optional[bytes] = ...) -> None: ...
 
 class BusMessageRequest(_message.Message):
     __slots__ = ("message", "when")
@@ -2402,7 +2439,7 @@ class TriggerSpec(_message.Message):
     def __init__(self, label: _Optional[str] = ..., condition: _Optional[_Union[TriggerCondition, _Mapping]] = ..., mode: _Optional[_Union[TriggerMode, str]] = ..., pre_us: _Optional[int] = ..., post_us: _Optional[int] = ..., capture_us: _Optional[int] = ..., armed_by: _Optional[str] = ..., replaces_trigger_id: _Optional[int] = ..., when: _Optional[_Union[When, _Mapping]] = ...) -> None: ...
 
 class TriggerCondition(_message.Message):
-    __slots__ = ("edge", "pattern", "edge_while", "width", "quiet", "value", "analog", "exchange", "sequence", "bus_received", "bus_timeout", "clock", "start", "interrupt", "reset", "pwm")
+    __slots__ = ("edge", "pattern", "edge_while", "width", "quiet", "value", "analog", "exchange", "sequence", "bus_received", "bus_timeout", "clock", "start", "interrupt", "reset", "pwm", "pwm_legs")
     EDGE_FIELD_NUMBER: _ClassVar[int]
     PATTERN_FIELD_NUMBER: _ClassVar[int]
     EDGE_WHILE_FIELD_NUMBER: _ClassVar[int]
@@ -2419,6 +2456,7 @@ class TriggerCondition(_message.Message):
     INTERRUPT_FIELD_NUMBER: _ClassVar[int]
     RESET_FIELD_NUMBER: _ClassVar[int]
     PWM_FIELD_NUMBER: _ClassVar[int]
+    PWM_LEGS_FIELD_NUMBER: _ClassVar[int]
     edge: EdgeCondition
     pattern: PatternCondition
     edge_while: EdgeWhileCondition
@@ -2435,7 +2473,8 @@ class TriggerCondition(_message.Message):
     interrupt: InterruptCondition
     reset: ResetCondition
     pwm: PwmCondition
-    def __init__(self, edge: _Optional[_Union[EdgeCondition, _Mapping]] = ..., pattern: _Optional[_Union[PatternCondition, _Mapping]] = ..., edge_while: _Optional[_Union[EdgeWhileCondition, _Mapping]] = ..., width: _Optional[_Union[WidthCondition, _Mapping]] = ..., quiet: _Optional[_Union[QuietCondition, _Mapping]] = ..., value: _Optional[_Union[ValueCondition, _Mapping]] = ..., analog: _Optional[_Union[AnalogCondition, _Mapping]] = ..., exchange: _Optional[_Union[ExchangeCondition, _Mapping]] = ..., sequence: _Optional[_Union[SequenceCondition, _Mapping]] = ..., bus_received: _Optional[_Union[BusReceivedCondition, _Mapping]] = ..., bus_timeout: _Optional[_Union[BusTimeoutCondition, _Mapping]] = ..., clock: _Optional[_Union[ClockCondition, _Mapping]] = ..., start: _Optional[_Union[StartCondition, _Mapping]] = ..., interrupt: _Optional[_Union[InterruptCondition, _Mapping]] = ..., reset: _Optional[_Union[ResetCondition, _Mapping]] = ..., pwm: _Optional[_Union[PwmCondition, _Mapping]] = ...) -> None: ...
+    pwm_legs: PwmLegsCondition
+    def __init__(self, edge: _Optional[_Union[EdgeCondition, _Mapping]] = ..., pattern: _Optional[_Union[PatternCondition, _Mapping]] = ..., edge_while: _Optional[_Union[EdgeWhileCondition, _Mapping]] = ..., width: _Optional[_Union[WidthCondition, _Mapping]] = ..., quiet: _Optional[_Union[QuietCondition, _Mapping]] = ..., value: _Optional[_Union[ValueCondition, _Mapping]] = ..., analog: _Optional[_Union[AnalogCondition, _Mapping]] = ..., exchange: _Optional[_Union[ExchangeCondition, _Mapping]] = ..., sequence: _Optional[_Union[SequenceCondition, _Mapping]] = ..., bus_received: _Optional[_Union[BusReceivedCondition, _Mapping]] = ..., bus_timeout: _Optional[_Union[BusTimeoutCondition, _Mapping]] = ..., clock: _Optional[_Union[ClockCondition, _Mapping]] = ..., start: _Optional[_Union[StartCondition, _Mapping]] = ..., interrupt: _Optional[_Union[InterruptCondition, _Mapping]] = ..., reset: _Optional[_Union[ResetCondition, _Mapping]] = ..., pwm: _Optional[_Union[PwmCondition, _Mapping]] = ..., pwm_legs: _Optional[_Union[PwmLegsCondition, _Mapping]] = ...) -> None: ...
 
 class EdgeCondition(_message.Message):
     __slots__ = ("pin_id", "polarity")
@@ -2562,6 +2601,24 @@ class PwmCondition(_message.Message):
     op: Comparison
     duty: float
     def __init__(self, pwm_id: _Optional[int] = ..., name: _Optional[str] = ..., test: _Optional[_Union[PwmTest, str]] = ..., op: _Optional[_Union[Comparison, str]] = ..., duty: _Optional[float] = ...) -> None: ...
+
+class PwmLegsCondition(_message.Message):
+    __slots__ = ("legs",)
+    LEGS_FIELD_NUMBER: _ClassVar[int]
+    legs: _containers.RepeatedCompositeFieldContainer[PwmLegLevel]
+    def __init__(self, legs: _Optional[_Iterable[_Union[PwmLegLevel, _Mapping]]] = ...) -> None: ...
+
+class PwmLegLevel(_message.Message):
+    __slots__ = ("pwm_id", "name", "state", "op")
+    PWM_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    OP_FIELD_NUMBER: _ClassVar[int]
+    pwm_id: int
+    name: str
+    state: PwmLegState
+    op: Comparison
+    def __init__(self, pwm_id: _Optional[int] = ..., name: _Optional[str] = ..., state: _Optional[_Union[PwmLegState, str]] = ..., op: _Optional[_Union[Comparison, str]] = ...) -> None: ...
 
 class TriggerChoice(_message.Message):
     __slots__ = ("trigger_id", "by_client")
@@ -3408,7 +3465,7 @@ class ChannelView(_message.Message):
     def __init__(self, channel_id: _Optional[int] = ..., name: _Optional[str] = ..., unit: _Optional[str] = ..., direction: _Optional[str] = ..., value: _Optional[float] = ..., is_drivable: _Optional[bool] = ..., signal: _Optional[_Union[SignalView, _Mapping]] = ..., is_silent: _Optional[bool] = ..., display_value: _Optional[str] = ..., is_driven_by_graph: _Optional[bool] = ..., is_settable: _Optional[bool] = ..., settable_text: _Optional[str] = ..., value_text: _Optional[str] = ..., last_writer_text: _Optional[str] = ..., last_written_us: _Optional[int] = ..., last_writer_node_key: _Optional[str] = ..., read_period_us: _Optional[int] = ..., read_period_text: _Optional[str] = ..., bus_signal: _Optional[_Union[BusSignalSource, _Mapping]] = ...) -> None: ...
 
 class BusSignalSource(_message.Message):
-    __slots__ = ("decoder_id", "bus_id", "message_name", "signal_name", "address", "extended", "minimum", "maximum", "multiplex_text")
+    __slots__ = ("decoder_id", "bus_id", "message_name", "signal_name", "address", "extended", "minimum", "maximum", "multiplex_text", "decimals")
     DECODER_ID_FIELD_NUMBER: _ClassVar[int]
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     MESSAGE_NAME_FIELD_NUMBER: _ClassVar[int]
@@ -3418,6 +3475,7 @@ class BusSignalSource(_message.Message):
     MINIMUM_FIELD_NUMBER: _ClassVar[int]
     MAXIMUM_FIELD_NUMBER: _ClassVar[int]
     MULTIPLEX_TEXT_FIELD_NUMBER: _ClassVar[int]
+    DECIMALS_FIELD_NUMBER: _ClassVar[int]
     decoder_id: int
     bus_id: int
     message_name: str
@@ -3427,7 +3485,8 @@ class BusSignalSource(_message.Message):
     minimum: float
     maximum: float
     multiplex_text: str
-    def __init__(self, decoder_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., message_name: _Optional[str] = ..., signal_name: _Optional[str] = ..., address: _Optional[int] = ..., extended: _Optional[bool] = ..., minimum: _Optional[float] = ..., maximum: _Optional[float] = ..., multiplex_text: _Optional[str] = ...) -> None: ...
+    decimals: int
+    def __init__(self, decoder_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., message_name: _Optional[str] = ..., signal_name: _Optional[str] = ..., address: _Optional[int] = ..., extended: _Optional[bool] = ..., minimum: _Optional[float] = ..., maximum: _Optional[float] = ..., multiplex_text: _Optional[str] = ..., decimals: _Optional[int] = ...) -> None: ...
 
 class ChannelList(_message.Message):
     __slots__ = ("channels",)
@@ -3440,18 +3499,20 @@ class ListBusDecodersRequest(_message.Message):
     def __init__(self) -> None: ...
 
 class AddBusDecoderRequest(_message.Message):
-    __slots__ = ("bus_id", "path", "direction", "messages", "prefix")
+    __slots__ = ("bus_id", "path", "direction", "messages", "prefix", "replaces_decoder_id")
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     PATH_FIELD_NUMBER: _ClassVar[int]
     DIRECTION_FIELD_NUMBER: _ClassVar[int]
     MESSAGES_FIELD_NUMBER: _ClassVar[int]
     PREFIX_FIELD_NUMBER: _ClassVar[int]
+    REPLACES_DECODER_ID_FIELD_NUMBER: _ClassVar[int]
     bus_id: int
     path: str
     direction: BusDecoderDirection
     messages: _containers.RepeatedScalarFieldContainer[str]
     prefix: str
-    def __init__(self, bus_id: _Optional[int] = ..., path: _Optional[str] = ..., direction: _Optional[_Union[BusDecoderDirection, str]] = ..., messages: _Optional[_Iterable[str]] = ..., prefix: _Optional[str] = ...) -> None: ...
+    replaces_decoder_id: int
+    def __init__(self, bus_id: _Optional[int] = ..., path: _Optional[str] = ..., direction: _Optional[_Union[BusDecoderDirection, str]] = ..., messages: _Optional[_Iterable[str]] = ..., prefix: _Optional[str] = ..., replaces_decoder_id: _Optional[int] = ...) -> None: ...
 
 class RemoveBusDecoderRequest(_message.Message):
     __slots__ = ("decoder_id",)
@@ -3460,7 +3521,7 @@ class RemoveBusDecoderRequest(_message.Message):
     def __init__(self, decoder_id: _Optional[int] = ...) -> None: ...
 
 class BusDecoderView(_message.Message):
-    __slots__ = ("decoder_id", "bus_id", "path", "direction", "from_definition", "channel_ids", "decoded_frames", "unknown_frames", "short_frames", "text", "messages", "prefix")
+    __slots__ = ("decoder_id", "bus_id", "path", "direction", "from_definition", "channel_ids", "decoded_frames", "unknown_frames", "short_frames", "text", "messages", "prefix", "state")
     DECODER_ID_FIELD_NUMBER: _ClassVar[int]
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     PATH_FIELD_NUMBER: _ClassVar[int]
@@ -3473,6 +3534,7 @@ class BusDecoderView(_message.Message):
     TEXT_FIELD_NUMBER: _ClassVar[int]
     MESSAGES_FIELD_NUMBER: _ClassVar[int]
     PREFIX_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
     decoder_id: int
     bus_id: int
     path: str
@@ -3485,7 +3547,8 @@ class BusDecoderView(_message.Message):
     text: str
     messages: _containers.RepeatedScalarFieldContainer[str]
     prefix: str
-    def __init__(self, decoder_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., path: _Optional[str] = ..., direction: _Optional[_Union[BusDecoderDirection, str]] = ..., from_definition: _Optional[bool] = ..., channel_ids: _Optional[_Iterable[int]] = ..., decoded_frames: _Optional[int] = ..., unknown_frames: _Optional[int] = ..., short_frames: _Optional[int] = ..., text: _Optional[str] = ..., messages: _Optional[_Iterable[str]] = ..., prefix: _Optional[str] = ...) -> None: ...
+    state: BusDecoderState
+    def __init__(self, decoder_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., path: _Optional[str] = ..., direction: _Optional[_Union[BusDecoderDirection, str]] = ..., from_definition: _Optional[bool] = ..., channel_ids: _Optional[_Iterable[int]] = ..., decoded_frames: _Optional[int] = ..., unknown_frames: _Optional[int] = ..., short_frames: _Optional[int] = ..., text: _Optional[str] = ..., messages: _Optional[_Iterable[str]] = ..., prefix: _Optional[str] = ..., state: _Optional[_Union[BusDecoderState, str]] = ...) -> None: ...
 
 class BusDecoderList(_message.Message):
     __slots__ = ("decoders", "revision")
@@ -4889,7 +4952,7 @@ class FootprintSymbol(_message.Message):
     def __init__(self, name: _Optional[str] = ..., file: _Optional[str] = ..., section: _Optional[str] = ..., kind: _Optional[_Union[SectionKind, str]] = ..., address: _Optional[int] = ..., size: _Optional[int] = ..., size_text: _Optional[str] = ..., region: _Optional[str] = ...) -> None: ...
 
 class BusView(_message.Message):
-    __slots__ = ("bus_id", "kind", "name", "bitrate_bps", "display_bitrate", "accepts_messages", "takes_address", "address_label", "takes_extended", "max_payload_bytes", "max_address", "max_extended_address", "takes_line_ending", "supports_fd", "supports_remote", "exchange_unit", "has_time_model", "controller_latency_us", "queue_depth", "queue_unit", "wires", "wires_unavailable_reason", "framing_text")
+    __slots__ = ("bus_id", "kind", "name", "bitrate_bps", "display_bitrate", "accepts_messages", "takes_address", "address_label", "takes_extended", "max_payload_bytes", "max_address", "max_extended_address", "takes_line_ending", "supports_fd", "supports_remote", "exchange_unit", "has_time_model", "controller_latency_us", "queue_depth", "queue_unit", "wires", "wires_unavailable_reason", "framing_text", "address_names", "accepts_ethernet_frames")
     BUS_ID_FIELD_NUMBER: _ClassVar[int]
     KIND_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
@@ -4913,6 +4976,8 @@ class BusView(_message.Message):
     WIRES_FIELD_NUMBER: _ClassVar[int]
     WIRES_UNAVAILABLE_REASON_FIELD_NUMBER: _ClassVar[int]
     FRAMING_TEXT_FIELD_NUMBER: _ClassVar[int]
+    ADDRESS_NAMES_FIELD_NUMBER: _ClassVar[int]
+    ACCEPTS_ETHERNET_FRAMES_FIELD_NUMBER: _ClassVar[int]
     bus_id: int
     kind: str
     name: str
@@ -4936,7 +5001,17 @@ class BusView(_message.Message):
     wires: _containers.RepeatedCompositeFieldContainer[WireDecl]
     wires_unavailable_reason: str
     framing_text: str
-    def __init__(self, bus_id: _Optional[int] = ..., kind: _Optional[str] = ..., name: _Optional[str] = ..., bitrate_bps: _Optional[int] = ..., display_bitrate: _Optional[str] = ..., accepts_messages: _Optional[bool] = ..., takes_address: _Optional[bool] = ..., address_label: _Optional[str] = ..., takes_extended: _Optional[bool] = ..., max_payload_bytes: _Optional[int] = ..., max_address: _Optional[int] = ..., max_extended_address: _Optional[int] = ..., takes_line_ending: _Optional[bool] = ..., supports_fd: _Optional[bool] = ..., supports_remote: _Optional[bool] = ..., exchange_unit: _Optional[_Union[ExchangeUnit, str]] = ..., has_time_model: _Optional[bool] = ..., controller_latency_us: _Optional[int] = ..., queue_depth: _Optional[int] = ..., queue_unit: _Optional[_Union[ExchangeUnit, str]] = ..., wires: _Optional[_Iterable[_Union[WireDecl, _Mapping]]] = ..., wires_unavailable_reason: _Optional[str] = ..., framing_text: _Optional[str] = ...) -> None: ...
+    address_names: _containers.RepeatedCompositeFieldContainer[AddressName]
+    accepts_ethernet_frames: bool
+    def __init__(self, bus_id: _Optional[int] = ..., kind: _Optional[str] = ..., name: _Optional[str] = ..., bitrate_bps: _Optional[int] = ..., display_bitrate: _Optional[str] = ..., accepts_messages: _Optional[bool] = ..., takes_address: _Optional[bool] = ..., address_label: _Optional[str] = ..., takes_extended: _Optional[bool] = ..., max_payload_bytes: _Optional[int] = ..., max_address: _Optional[int] = ..., max_extended_address: _Optional[int] = ..., takes_line_ending: _Optional[bool] = ..., supports_fd: _Optional[bool] = ..., supports_remote: _Optional[bool] = ..., exchange_unit: _Optional[_Union[ExchangeUnit, str]] = ..., has_time_model: _Optional[bool] = ..., controller_latency_us: _Optional[int] = ..., queue_depth: _Optional[int] = ..., queue_unit: _Optional[_Union[ExchangeUnit, str]] = ..., wires: _Optional[_Iterable[_Union[WireDecl, _Mapping]]] = ..., wires_unavailable_reason: _Optional[str] = ..., framing_text: _Optional[str] = ..., address_names: _Optional[_Iterable[_Union[AddressName, _Mapping]]] = ..., accepts_ethernet_frames: _Optional[bool] = ...) -> None: ...
+
+class AddressName(_message.Message):
+    __slots__ = ("value", "text")
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    value: int
+    text: str
+    def __init__(self, value: _Optional[int] = ..., text: _Optional[str] = ...) -> None: ...
 
 class WireDecl(_message.Message):
     __slots__ = ("wire_id", "name", "idle_high", "description")
