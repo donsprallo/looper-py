@@ -42,7 +42,7 @@ TERMINAL = (
 )
 SPI = (
     "SPI1 cannot be broken out: the firmware waits inside each transfer, "
-    "and the host cannot answer in time. UART and CAN can."
+    "and the host cannot answer in time. UART, CAN and Ethernet can."
 )
 #: How long a host program waits for what the firmware sent, in wall-clock seconds.
 READ_SECONDS = 0.2

@@ -27,7 +27,7 @@ TERMINAL = (
 @pytest.fixture
 def inspector() -> ScriptedInspector:
     scripted = ScriptedInspector()
-    scripted.buses = (Bus(2, "can", "CAN1"), Bus(3, "uart", "UART1"))
+    scripted.buses = (Bus(2, "can", "CAN1"), Bus(3, "uart", "UART1"), Bus(4, "ethernet", "ETH0"))
     return scripted
 
 
@@ -70,7 +70,7 @@ def test_a_name_for_a_numbered_kind_is_a_type_error(inspector: ScriptedInspector
 
 
 def test_an_unknown_bus_is_refused_with_the_names_there_are(inspector: ScriptedInspector) -> None:
-    with pytest.raises(SimulationRefusedError, match="CAN1, UART1"):
+    with pytest.raises(SimulationRefusedError, match="CAN1, ETH0, UART1"):
         Simulation(inspector).open_breakout("UART7", as_="tcp")
 
 
@@ -133,3 +133,28 @@ def test_socketcan_names_its_interface(inspector: ScriptedInspector) -> None:
     assert inspector.breakout_requests == [
         BreakoutRequest(bus_id=2, kind=BreakoutKind.SOCKETCAN, port="vcan0")
     ]
+
+
+def test_ethernet_goes_out_on_a_udp_port_to_a_peer(inspector: ScriptedInspector) -> None:
+    Simulation(inspector).open_breakout("ETH0", as_="udp", port=47001, peer="127.0.0.1:47000")
+
+    assert inspector.breakout_requests == [
+        BreakoutRequest(bus_id=4, kind=BreakoutKind.UDP, number=47001, peer="127.0.0.1:47000")
+    ]
+
+
+def test_a_name_for_a_udp_port_is_a_type_error(inspector: ScriptedInspector) -> None:
+    with pytest.raises(TypeError, match="UDP port"):
+        Simulation(inspector).open_breakout("ETH0", as_="udp", port="127.0.0.1:47001")
+
+
+@pytest.mark.parametrize("peer", [None, "", "127.0.0.1:47002"])
+def test_a_peer_left_out_of_a_change_is_not_an_empty_one(
+    inspector: ScriptedInspector, peer: str | None
+) -> None:
+    simulation = Simulation(inspector)
+    opened = simulation.open_breakout("ETH0", as_="udp", peer="127.0.0.1:47000")
+
+    simulation.change_breakout(opened, overflow="drop", peer=peer)
+
+    assert inspector.breakout_requests[-1].peer == peer

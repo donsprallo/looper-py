@@ -88,4 +88,5 @@ def _request_of(request: BreakoutRequest) -> contract.BreakoutRequest:
             if request.protocol is BreakoutProtocol.SLCAN
             else contract.BREAKOUT_PROTOCOL_RAW
         ),
+        peer=request.peer,
     )

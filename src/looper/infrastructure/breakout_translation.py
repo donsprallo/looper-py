@@ -31,6 +31,7 @@ KIND_VALUES = {
     BreakoutKind.PTY: contract.BREAKOUT_KIND_PTY,
     BreakoutKind.SOCKETCAND: contract.BREAKOUT_KIND_SOCKETCAND,
     BreakoutKind.SOCKETCAN: contract.BREAKOUT_KIND_SOCKETCAN,
+    BreakoutKind.UDP: contract.BREAKOUT_KIND_UDP,
     BreakoutKind.TRANSPORT: contract.BREAKOUT_KIND_TRANSPORT,
 }
 OVERFLOW_VALUES = {
@@ -156,6 +157,9 @@ def breakout_of(view: contract.BreakoutView, notice_text: str = "") -> Breakout:
         ),
         listen_only=view.listen_only,
         hosting_device=view.hosting_device,
+        listen_address=view.listen_address,
+        peer=view.peer,
+        refused_in=view.refused_in,
     )
 
 

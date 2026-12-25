@@ -892,7 +892,7 @@ it can), each an empty string by default.
 
 ## Breakouts: a bus out to the host
 
-A breakout opens a UART port or a CAN bus of the simulation on the computer
+A breakout opens a UART port, a CAN bus or an Ethernet bus of the simulation on the computer
 the server runs on, so that a program there talks to the firmware as it talks
 to a board: pyserial over `socket://`, python-can's socketcand interface,
 PuTTY, SavvyCAN. looper opens a port and never creates one; what may be
@@ -919,10 +919,11 @@ port = serial.serial_for_url(f"socket://127.0.0.1:{breakout.number}", timeout=0.
 
 `open_breakout(bus, as_=..., port=..., uart_port=..., overflow=...)` takes
 what `[[breakouts]]` of `looper.toml` takes: `as_` is `tcp`, `pty` (Linux,
-macOS) or `com` (Windows, one end of a com0com pair) for a UART and
-`socketcand` for CAN; `port` is the TCP number of `tcp` and `socketcand` (left
-out: any free one, socketcand 29536), the pty's link or the COM port's name;
-`overflow` is `hold` (nothing is lost) or `drop` (COM and pty only). The
+macOS) or `com` (Windows, one end of a com0com pair) for a UART,
+`socketcand` for CAN and `udp` for Ethernet; `port` is the TCP number of `tcp`
+and `socketcand` (left out: any free one, socketcand 29536), the UDP port, the
+pty's link or the COM port's name; `overflow` is `hold` (nothing is lost) or
+`drop` (COM, pty and UDP only). The
 breakout it returns says where the host reaches it -- `number`, `where_text`
 `127.0.0.1:27000`, `instruction_text` -- and `notice_text` what was done. It
 opens at the next boundary of the run: what the host sends enters at a loop
@@ -933,7 +934,7 @@ so a halted clock is advanced for anything to move.
 available or not and why, with the COM ports of the computer.
 `breakouts()` lists every breakout -- of `looper.toml`, of the board code and
 of every client -- with its state and counts; `.on("UART1", uart_port=1)` is
-one bus's. `change_breakout(breakout, port=..., overflow=...)` opens one again
+one bus's. `change_breakout(breakout, port=..., overflow=..., peer=...)` opens one again
 with other settings, `close_breakout(breakout)` closes it and returns the
 server's notice. A breakout lasts until the server ends; a restart keeps it.
 
@@ -969,6 +970,17 @@ server's sentence.
 
 .. autoclass:: looper.RunBreakouts
 ```
+
+### Ethernet over UDP
+
+`open_breakout("ETH0", as_="udp")` opens an Ethernet bus on a UDP port of
+127.0.0.1, `Breakout.number`. One datagram is one MAC frame of 14 to 1518 bytes,
+from the destination address on and without the check sequence; anything else is
+refused and counted in `Breakout.refused_in`. The firmware's frames go to `peer`,
+`"127.0.0.1:47000"`, or without one to whoever wrote last.
+`change_breakout(breakout, peer=...)` names another, and `peer=""` none. UDP
+itself may lose a datagram that nobody counts, also under `hold`. It is free. The
+recipe [Ethernet](../recipes/ethernet.md) has an example.
 
 ### SLCAN, SocketCAN and a breakout on a bench
 

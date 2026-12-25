@@ -201,3 +201,37 @@ def test_a_breakout_on_a_bench_names_the_device_that_holds_it() -> None:
     read = breakout_translation.breakout_of(view)
 
     assert (read.hosting_device, read.via_text) == ("thermostat", "via thermostat")
+
+
+@pytest.mark.parametrize(
+    ("peer", "is_sent"), [(None, False), ("", True), ("127.0.0.1:47000", True)]
+)
+def test_a_udp_breakout_goes_out_with_its_peer_only_where_one_was_said(
+    inspector: GrpcInspector, servicer: BreakoutServicer, peer: str | None, is_sent: bool
+) -> None:
+    inspector.open_breakout(BreakoutRequest(bus_id=1, kind=BreakoutKind.UDP, peer=peer))
+
+    sent = servicer.requests[0]
+    assert sent.kind == contract.BREAKOUT_KIND_UDP
+    assert (sent.HasField("peer"), sent.peer) == (is_sent, peer or "")
+
+
+def test_a_udp_breakout_says_where_it_listens_and_what_it_refused() -> None:
+    view = contract.BreakoutView(
+        breakout_id=1,
+        kind=contract.BREAKOUT_KIND_UDP,
+        listen_address="127.0.0.1",
+        peer="127.0.0.1:47000",
+        refused_in=3,
+    )
+
+    read = breakout_translation.breakout_of(view)
+
+    assert read.kind is BreakoutKind.UDP
+    assert (read.listen_address, read.peer, read.refused_in) == ("127.0.0.1", "127.0.0.1:47000", 3)
+
+
+def test_every_kind_of_the_contract_has_a_name() -> None:
+    numbers = {number for number in contract.BreakoutKind.values() if number}
+
+    assert set(breakout_translation.KIND_VALUES.values()) == numbers

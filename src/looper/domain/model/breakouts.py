@@ -1,4 +1,4 @@
-"""Breakouts: a UART port or a CAN bus of the simulation opened on the host.
+"""Breakouts: a UART port, a CAN bus or an Ethernet bus of the simulation opened on the host.
 
 A program on the computer the server runs on -- a terminal, pyserial over
 ``socket://``, python-can's socketcand interface -- then talks to the
@@ -27,6 +27,9 @@ class BreakoutKind(StrEnum):
     #: Linux: an existing SocketCAN interface, ``port="vcan0"``; a real adapter (``can0``) is Pro.
     #: candump, Wireshark, python-can ``socketcan`` see the simulation directly.
     SOCKETCAN = "socketcan"
+    #: A UDP port on 127.0.0.1, for Ethernet: one MAC frame a datagram, from its
+    #: destination address on.
+    UDP = "udp"
     #: A transport the board code made; listed, never opened or closed by a client.
     TRANSPORT = "transport"
 
@@ -75,7 +78,7 @@ class BreakoutKindOption:
         licence_text: The sentence for a kind only Pro opens here; else empty.
         overflows: The overflow rules it takes, hold first.
         preselected: The kind the dialog opens on.
-        number_text: TCP and socketcand: what number 0 asks for, ``29536``.
+        number_text: TCP, socketcand and UDP: what number 0 asks for, ``29536``.
     """
 
     kind: BreakoutKind
@@ -163,7 +166,7 @@ class Breakout:
         bus_id: The bus.
         bus_label: ``UART1``.
         uart_port: The UART's port; 0 for CAN.
-        bus_kind: ``uart`` or ``can``.
+        bus_kind: ``uart``, ``can`` or ``ethernet``.
         kind: How it is opened.
         overflow: Its overflow rule.
         origin: Who made it.
@@ -174,7 +177,7 @@ class Breakout:
             ``waits for the run``, ``cannot open COM5``.
         program_text: The program at the other end, where the server can tell.
         clients: How many TCP or socketcand clients are connected.
-        count_in: Bytes (UART) or frames (CAN) the host sent in.
+        count_in: Bytes (UART) or frames (CAN, Ethernet) the host sent in.
         count_out: Bytes or frames the firmware sent out.
         unit: ``B`` or ``frames``.
         waiting_on_host: What waits on the host side under hold.
@@ -191,8 +194,8 @@ class Breakout:
         closable: Whether `close_breakout` takes it.
         close_text: Why not, when it does not.
         port: The COM port it was asked for.
-        number: The TCP number it listens on (TCP, socketcand); a client
-            connects to ``127.0.0.1`` at this number.
+        number: The TCP number it listens on (TCP, socketcand), or the UDP
+            port; a client reaches it on ``127.0.0.1`` at this number.
         link: The pty's link.
         opened_at_us: When it opened; 0 while it never did.
         protocol: What it speaks on the host side: ``slcan`` for CAN over
@@ -205,6 +208,11 @@ class Breakout:
         notice_text: What the server said when the call that returned this
             view opened or changed it, ``UART1 is on the host as
             127.0.0.1:27000. …``; empty in a listing.
+        listen_address: UDP: the address it listens on, ``127.0.0.1``.
+        peer: UDP: where the firmware's frames go, ``127.0.0.1:47000``; empty
+            when they go to whoever wrote last.
+        refused_in: UDP: datagrams that were refused, no frame by their length
+            or from another computer than the peer; none of them is an exchange.
     """
 
     breakout_id: int
@@ -243,6 +251,9 @@ class Breakout:
     protocol: BreakoutProtocol = BreakoutProtocol.RAW
     listen_only: bool = False
     hosting_device: str = ""
+    listen_address: str = ""
+    peer: str = ""
+    refused_in: int = 0
 
 
 @dataclass(frozen=True)
@@ -280,12 +291,14 @@ class BreakoutRequest:
         uart_port: The UART's port; 0 for CAN.
         port: COM: looper's end of the pair, ``COM5``.
         number: TCP, socketcand: the TCP number; 0 for any free one
-            (socketcand: 29536).
+            (socketcand: 29536). UDP: the port; 0 for any free one.
         link: pty: the link; empty for the default.
         overflow: The overflow rule.
         breakout_id: The breakout to change; 0 to open one.
         protocol: What it speaks on the host side; raw lets the server take
             the one the bus and the kind need (SLCAN for CAN over a byte port).
+        peer: UDP: where the firmware's frames go; empty for whoever wrote
+            last; None leaves it as it is.
     """
 
     bus_id: int
@@ -297,6 +310,7 @@ class BreakoutRequest:
     overflow: BreakoutOverflow = BreakoutOverflow.HOLD
     breakout_id: int = 0
     protocol: BreakoutProtocol = BreakoutProtocol.RAW
+    peer: str | None = None
 
 
 @dataclass(frozen=True)

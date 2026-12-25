@@ -1,10 +1,10 @@
-"""Breakouts: a UART port or a CAN bus of the simulation opened on the host.
+"""Breakouts: a UART port, a CAN bus or an Ethernet bus of the simulation opened on the host.
 
 A mixin of `Simulation`, so that both files stay readable. What may be
 opened, where the host reaches it and every sentence about it are the
 server's; this only names the bus by its label and puts the one `port` a
 test gives where the contract wants it, as ``port`` in ``[[breakouts]]`` of
-looper.toml does: a COM port's name, a pty's link, a TCP number.
+looper.toml does: a COM port's name, a pty's link, a TCP or UDP number.
 """
 
 from __future__ import annotations
@@ -23,8 +23,12 @@ from looper.domain.model.breakouts import (
     Breakouts,
 )
 
-#: The kinds whose `port` is a TCP number.
-NUMBERED_KINDS = (BreakoutKind.TCP, BreakoutKind.SOCKETCAND)
+#: The kinds whose `port` is a number, with what it counts.
+NUMBERED_KINDS = {
+    BreakoutKind.TCP: "TCP number",
+    BreakoutKind.SOCKETCAND: "TCP number",
+    BreakoutKind.UDP: "UDP port",
+}
 
 
 class BreakoutAccess:
@@ -63,6 +67,7 @@ class BreakoutAccess:
         uart_port: int = 0,
         overflow: BreakoutOverflow | str = BreakoutOverflow.HOLD,
         protocol: BreakoutProtocol | str = BreakoutProtocol.RAW,
+        peer: str | None = None,
     ) -> Breakout:
         """Open `bus` on the host, as ``[[breakouts]]`` in looper.toml would.
 
@@ -70,14 +75,18 @@ class BreakoutAccess:
         ``socketcand`` for CAN, or ``tcp``/``pty``/``com`` with
         ``protocol="slcan"`` for CAN as SLCAN (python-can ``slcan`` with
         ``socket://127.0.0.1:<number>``, SavvyCAN, slcand), or ``socketcan``
-        on Linux with `port` the interface (``"vcan0"``). `port` is a COM
+        on Linux with `port` the interface (``"vcan0"``), or ``udp`` for
+        Ethernet, one MAC frame a datagram. `port` is a COM
         port's name (``"COM5"``), a
-        pty's link, or the TCP number of ``tcp`` and ``socketcand``; left
+        pty's link, the TCP number of ``tcp`` and ``socketcand``, or the
+        port of ``udp``; left
         out, any free number (socketcand: 29536) or the default link. The
         breakout returned says where the host reaches it: ``number`` for a
         client of ``127.0.0.1``, ``where_text`` and ``instruction_text`` in
         the server's words, ``notice_text`` what it did. It opens at the
         next boundary and lasts until the server ends; a restart keeps it.
+        `peer`, for ``udp`` alone, is where the firmware's frames go from the
+        start, ``"127.0.0.1:47000"``; without it they go to whoever wrote last.
 
         Raises:
             SimulationRefusedError: If the server refuses it -- a second one
@@ -94,6 +103,7 @@ class BreakoutAccess:
             uart_port=uart_port,
             overflow=BreakoutOverflow(overflow),
             protocol=BreakoutProtocol(protocol),
+            peer=peer,
         )
         return self._inspector.open_breakout(_placed(request, port))
 
@@ -103,10 +113,12 @@ class BreakoutAccess:
         *,
         port: int | str | None = None,
         overflow: BreakoutOverflow | str | None = None,
+        peer: str | None = None,
     ) -> Breakout:
-        """Open a breakout again with another `port` or `overflow`; it keeps its bus and kind.
+        """Open a breakout again with other settings; it keeps its bus and kind.
 
         `breakout` is a view or its ``breakout_id``; what is left out stays.
+        An empty `peer` sends the frames to whoever wrote last again.
 
         Raises:
             SimulationRefusedError: If the server refuses it, or there is no
@@ -123,6 +135,7 @@ class BreakoutAccess:
             link=current.link,
             overflow=current.overflow if overflow is None else BreakoutOverflow(overflow),
             breakout_id=current.breakout_id,
+            peer=peer,
         )
         return self._inspector.change_breakout(_placed(request, port))
 
@@ -154,7 +167,8 @@ def _placed(request: BreakoutRequest, port: int | str | None) -> BreakoutRequest
         return request
     if request.kind in NUMBERED_KINDS:
         if not isinstance(port, int):
-            raise TypeError(f"the port of a {request.kind} breakout is a TCP number, not {port!r}")
+            counted = NUMBERED_KINDS[request.kind]
+            raise TypeError(f"the port of a {request.kind} breakout is a {counted}, not {port!r}")
         return replace(request, number=port)
     if isinstance(port, int):
         raise TypeError(f"the port of a {request.kind} breakout is a name, not the number {port}")
