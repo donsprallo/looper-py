@@ -585,6 +585,11 @@ enum Capability {
   // in. With CAPABILITY_PWM_LEGS and a runtime that looks at them
   // (looper-srv#117); without it such a trigger is refused.
   CAPABILITY_PWM_LEG_TRIGGERS = 72;
+  // ---- The schematic as it is drawn (looper-srv docs/schematic.md, looper-srv#139) ----
+  // DescribeSchematic, BoardView.schematic_revision. Wherever the board is
+  // answered, also without a schematic: the answer then says how to name one.
+  // Free.
+  CAPABILITY_SCHEMATIC_VIEW = 73;
 }
 
 enum ServerMode {
@@ -1911,6 +1916,11 @@ service Inspector {
   // The schematic checked against the firmware's files ([schematic]); Pro,
   // PRO_FEATURE_SCHEMATIC (plans/device/stage-2.md, K5).
   rpc ObserveSchematicFindings(SchematicFindingFilter) returns (SchematicFindingList);
+  // The schematic as it is drawn, with the nets its wires are on
+  // (CAPABILITY_SCHEMATIC_VIEW). Asked again when
+  // BoardView.schematic_revision changes. Without a schematic the answer says
+  // how to name one. The scope is not used yet. Free.
+  rpc DescribeSchematic(ImageScope) returns (SchematicDrawing);
 
   // ---- A bench: devices on this PC with joined buses (CAPABILITY_BENCH; Pro) ----
   // Two or more simulations on this PC whose CAN buses are joined form a
@@ -7029,6 +7039,9 @@ message BoardView {
   // "From the files: buses, pins and channels are known once the board
   // code registers them in a simulation."; empty in a simulation (DS1).
   string source_text = 12;
+  // Changes whenever DescribeSchematic would answer something else; starts
+  // at 1. 0 from a server without CAPABILITY_SCHEMATIC_VIEW.
+  uint64 schematic_revision = 13;
 }
 
 // Where the board's nodes come from (plans/device/stage-2.md, DS1).
@@ -8489,4 +8502,152 @@ message DisplayFrame {
   // counts it. Empty before the first. WatchDisplay sends the picture once more when this changes in
   // kind, so that a rate does not outlive the writing.
   string rate_text = 13;
+}
+
+// ---- The schematic as it is drawn (CAPABILITY_SCHEMATIC_VIEW) ----
+//
+// Every length is in 1/1000 mm on the sheet, x to the right and y down. A
+// client draws; which wires make a net, what it is called and which part is
+// which node of the board is said here.
+
+message SchematicDrawing {
+  uint64 revision = 1;                   // BoardView.schematic_revision
+  string title_text = 2;                 // "board.kicad_sch · rev B"
+  repeated SchematicSheet sheets = 3;    // the root first, a sheet before those below it
+  repeated SchematicNet nets = 4;
+  // What the drawing lacks, one sentence each: "3 tables are not drawn.",
+  // "The netlist and the drawing disagree on 2 nets: export the netlist
+  // again."
+  repeated string notes = 5;
+  // Without a drawing: the one sentence why, and the lines to copy into
+  // looper.toml when those would help.
+  string empty_text = 6;
+  string toml_text = 7;
+}
+
+// One sheet. A file that is used twice is two sheets.
+message SchematicSheet {
+  string key = 1;                        // its path: "/", "/power/"
+  // "power", "left/power" where another sheet has that name too; the root's
+  // is its file's: "board".
+  string name = 2;
+  string parent_key = 3;                 // empty for the root
+  sint32 width = 4;                      // the paper's
+  sint32 height = 5;
+  repeated SchematicFigure figures = 6;  // in the order they are drawn
+  repeated SchematicText texts = 7;
+  repeated SchematicWire wires = 8;
+  repeated SchematicPart parts = 9;
+  repeated SchematicSheetBox boxes = 10;
+}
+
+enum SchematicRole {
+  SCHEMATIC_ROLE_SYMBOL = 0;             // the body of a part
+  SCHEMATIC_ROLE_PIN = 1;                // a pin, its name and its number
+  SCHEMATIC_ROLE_FIELD = 2;              // a part's reference, value or other field
+  SCHEMATIC_ROLE_LABEL = 3;              // a net's label
+  SCHEMATIC_ROLE_SHEET = 4;              // the frame of a sub-sheet and its texts
+  SCHEMATIC_ROLE_GRAPHIC = 5;            // a note or a drawing of the designer's own
+  SCHEMATIC_ROLE_NO_CONNECT = 6;         // the cross on a pin left open on purpose
+  SCHEMATIC_ROLE_JUNCTION = 7;           // the dot that joins wires
+}
+
+message SchematicFigure {
+  enum Shape {
+    LINE = 0;                            // from point to point
+    POLYGON = 1;                         // and back to the first point
+    CIRCLE = 2;                          // its centre; `radius` beside it
+    ARC = 3;                             // through three points
+    TRIANGLES = 4;                       // three points each, filled, without a line
+  }
+  enum Fill {
+    NONE = 0;
+    BODY = 1;                            // lightly, as the body of a chip
+    SOLID = 2;                           // in the colour of its line
+  }
+  Shape shape = 1;
+  repeated sint32 xy = 2;                // x, y, x, y, ...
+  uint32 radius = 3;
+  uint32 width = 4;                      // the line's; 0 for a hairline
+  Fill fill = 5;                         // of a circle, an arc or triangles; a polygon's are triangles
+  SchematicRole role = 6;
+  bool dashed = 7;
+  bool dimmed = 8;                       // of a part that is not placed on the board
+  uint32 net_id = 9;                     // of a label or a junction; 0 for none
+}
+
+enum SchematicAnchor {
+  SCHEMATIC_ANCHOR_MIDDLE = 0;
+  SCHEMATIC_ANCHOR_START = 1;            // the left end of a line, the upper edge of the lines
+  SCHEMATIC_ANCHOR_END = 2;
+}
+
+message SchematicText {
+  sint32 x = 1;                          // where its anchors are
+  sint32 y = 2;
+  uint32 size = 3;                       // the height of a capital letter
+  uint32 width = 4;                      // of its widest line; a client fits its font into it
+  bool vertical = 5;                     // read from the bottom to the top
+  SchematicAnchor across = 6;            // along the direction it is read
+  SchematicAnchor upright = 7;           // across it
+  SchematicRole role = 8;
+  string text = 9;                       // a line break between its lines
+  repeated SchematicBar bars = 10;
+  bool dimmed = 11;
+  uint32 net_id = 12;                    // of the label it is; 0 for none
+}
+
+// A bar over characters of a text, as over an active low RESET.
+message SchematicBar {
+  uint32 first = 1;                      // counted in characters, from 0
+  uint32 end = 2;                        // one past the last
+}
+
+// A straight piece of a wire or of a bus.
+message SchematicWire {
+  uint32 net_id = 1;                     // 0 for a bus, which carries many
+  sint32 x1 = 2;
+  sint32 y1 = 3;
+  sint32 x2 = 4;
+  sint32 y2 = 5;
+  bool bus = 6;
+}
+
+// A part as it is placed: one unit of its symbol. Supply symbols are none.
+message SchematicPart {
+  string reference = 1;                  // "U3"
+  string text = 2;                       // "U3 · W25Q32JVSS"
+  sint32 left = 3;                       // the frame around its body and pins
+  sint32 top = 4;
+  sint32 right = 5;
+  sint32 bottom = 6;
+  // Its node of the board (BoardNode.key), "device:store"; empty for none.
+  string board_key = 7;
+  repeated SchematicPin pins = 8;
+}
+
+message SchematicPin {
+  string number = 1;                     // "57"
+  string name = 2;                       // "PB5"
+  sint32 x = 3;                          // where a wire joins it
+  sint32 y = 4;
+  uint32 net_id = 5;                     // 0 for a pin left alone
+}
+
+message SchematicNet {
+  uint32 net_id = 1;                     // from 1, in this revision only
+  // "I2C1_SDA"; "Net-(U1-PA5)", as the netlist calls a net without a label;
+  // "unnamed net at R1 pin 2" when no netlist names it.
+  string name = 2;
+  string full_name = 3;                  // with the path of its sheet: "/power/I2C1_SDA"
+  repeated string pin_texts = 4;         // "U1.57 PB5"
+}
+
+// The frame of a sub-sheet on the sheet above it.
+message SchematicSheetBox {
+  sint32 x = 1;
+  sint32 y = 2;
+  sint32 width = 3;
+  sint32 height = 4;
+  string sheet_key = 5;                  // empty when its file could not be read
 }
