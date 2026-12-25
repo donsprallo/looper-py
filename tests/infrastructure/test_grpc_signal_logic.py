@@ -75,7 +75,7 @@ class LogicServicer(service.InspectorServicer):  # type: ignore[misc]
         )
 
     def ListStarters(self, request: Any, context: Any) -> contract.StarterList:
-        needs = contract.StarterNeeds(input_pins=1, output_pins=1, models=["Triac"])
+        needs = contract.StarterNeeds(input_pins=1, output_pins=1, models=["Triac"], pwm_legs=3)
         dimmer = contract.StarterView(
             name="phase_angle_dimmer",
             display_name="Phase-angle dimmer",
@@ -292,4 +292,5 @@ def test_the_starters_come_with_what_they_need(inspector: GrpcInspector) -> None
     dimmer = starters.named("phase_angle_dimmer")
     assert (dimmer.display_name, dimmer.is_available) == ("Phase-angle dimmer", True)
     assert (dimmer.needs.input_pins, dimmer.needs.models) == (1, ("Triac",))
+    assert dimmer.needs.pwm_legs == 3
     assert dimmer.needs_text == "an input pin, an output pin and the model Triac"

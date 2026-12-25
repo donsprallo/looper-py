@@ -21,12 +21,15 @@ class StarterNeeds:
         output_pins: Output pins the firmware drives, which the graph reads.
         analog_inputs: Analog inputs the firmware reads, which the graph drives.
         models: Models, by name as `Simulation.models` lists them.
+        pwm_legs: PWM legs the firmware drives, which the graph reads: PWM
+            outputs with ``complementary = true`` in contract.toml.
     """
 
     input_pins: int = 0
     output_pins: int = 0
     analog_inputs: int = 0
     models: tuple[str, ...] = ()
+    pwm_legs: int = 0
 
 
 @dataclass(frozen=True)
