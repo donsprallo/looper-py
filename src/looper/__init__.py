@@ -236,6 +236,7 @@ from looper.domain.model.displays import DisplayEntry, DisplayFrame
 from looper.domain.model.ethernet import EthernetFrame, RecordedFrame, mac_address
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.journal import FirmwareCall
+from looper.domain.model.leg_conditions import LegLevel, LegPattern
 from looper.domain.model.module_usage import FunctionUsage, ModuleState, ModuleUsage, RunUsage
 from looper.domain.model.packages import Package, Packages
 from looper.domain.model.pwm import (
@@ -451,6 +452,8 @@ __all__ = [
     "Pin",
     "PinChange",
     "PinLevel",
+    "LegLevel",
+    "LegPattern",
     "Polarity",
     "Profile",
     "ProfileEntry",

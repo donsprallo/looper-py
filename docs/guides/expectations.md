@@ -233,6 +233,9 @@ switches' data sheet asks for:
 assert simulation.pwm("U").deadtime_ns >= 400
 ```
 
+To halt the simulation where a leg enters a state, or to count a step, arm a
+[trigger on the legs](triggers.md#the-states-of-pwm-legs).
+
 A simulation without legs refuses the evaluation with `SimulationRefusedError`,
 naming `CAPABILITY_PWM_LEGS`. To feed a leg into a motor model, see
 [Setting the scene](scene.md#a-model-behind-pwm-legs).

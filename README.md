@@ -86,7 +86,7 @@ which remains as a deprecated alias).
 | `expect_used(module)`, `architect.module_usage()` | a module, or any of a layer (`"layer:bsp"`), ran in this run: needs `looper.run(..., counting=True)` (Pro) |
 | `architect.contexts()`, `.stack(context)`, `.functions()`, `.state_machine(name)`, `.follow(name)` | what the project's code is made of: tasks and ISRs with what they share, the most stack each can need, the functions' measures, a state machine and its run (Pro) |
 | `expect()` | begin declaring what should be true |
-| `triggers.arm(looper.Edge(pin_id), ...)`, `triggers.current(trigger)`, `triggers.disarm_own()` | have the simulation watch for a pin edge, pattern, pulse width or value, and read when it fired |
+| `triggers.arm(looper.Edge(pin_id), ...)`, `triggers.current(trigger)`, `triggers.disarm_own()` | have the simulation watch for a pin edge, pattern, pulse width, value or the states of PWM legs (`triggers.legs({"W": PwmLeg.OFF})`), and read when it fired |
 
 | Subject | Expectation |
 | --- | --- |

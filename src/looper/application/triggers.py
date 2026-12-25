@@ -14,11 +14,14 @@ test arms on a simulation it shares with a window, it disarms again --
 from __future__ import annotations
 
 import os
+from collections.abc import Mapping
 
 from looper.application.content_triggers import analog_condition, exchange_condition
 from looper.application.ports import Inspector, SimulationRefusedError
 from looper.domain.model import Trigger, TriggerCondition, TriggerMode, TriggerRequest
 from looper.domain.model.content_conditions import AnalogCondition, ExchangeCondition
+from looper.domain.model.leg_conditions import LegLevel, LegPattern
+from looper.domain.model.pwm_legs import PwmLeg
 
 
 def client_name() -> str:
@@ -113,6 +116,21 @@ class Triggers:
             crosses=crosses,
             hysteresis=hysteresis,
         )
+
+    def legs(self, states: Mapping[str, PwmLeg | str]) -> LegPattern:
+        """A condition on PWM legs that stand in these states together, to `arm`.
+
+        ``triggers.arm(triggers.legs({"W": PwmLeg.OFF}))`` halts where W is
+        left floating. A step of a commutation names every phase:
+        ``triggers.legs(dict(zip("UVW", SIX_STEP_FORWARD[0])))``. It fires
+        when the states are entered, not for those the legs stand in when it
+        is armed. The names are those of contract.toml; needs a server with
+        the capability ``pwm_leg_triggers``.
+
+        Raises:
+            ValueError: For a word that is no state of a leg.
+        """
+        return LegPattern(tuple(LegLevel(name, PwmLeg(state)) for name, state in states.items()))
 
     def disarm(self, trigger: Trigger | int) -> Trigger:
         """Stop a trigger, whichever client armed it, and say where it stood.
