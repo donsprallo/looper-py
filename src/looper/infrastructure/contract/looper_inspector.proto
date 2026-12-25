@@ -8474,18 +8474,19 @@ message DisplayFrame {
   uint32 contrast = 8;                   // 0..255 (81h)
   bool inverted = 9;                     // A7h, already applied to pixels
   bool entire_on = 10;                   // A5h, already applied to pixels
-  // Frames the firmware wrote, as the chip counts them (one per transfer
-  // that wrote display RAM): the difference between two frames over their
-  // sim_us is the firmware's real rate.
+  // Writes to the display RAM, as the chip counts them: one per transfer that
+  // wrote it, whatever the name says. A driver may send one picture in several
+  // (an SSD1306's often page by page, in 8), so the difference between two
+  // frames over their sim_us is the rate of its writes, not of its pictures.
   uint32 frames_written = 11;
   // Rows one byte of the chip's RAM spans: 8 for an SSD1306's pages (glass
   // row y lies in page y / 8, bit y % 8 before remapping), 0 for a RAM in rows.
   uint32 rows_per_byte = 12;
   // How the firmware writes it, in simulated time and ready to show:
-  // "24 frames/s · last frame at 12.345 s", "last frame at 12.345 s" for a
-  // single one, "no new frame since 12.345 s" a second after the last,
-  // "simulation halted · last frame at 12.345 s". Empty before the first
-  // frame. WatchDisplay sends the picture once more when this changes in
+  // "242 writes/s · last write at 12.345 s", "last write at 12.345 s" for a
+  // single one, "no write since 12.345 s" a second after the last,
+  // "simulation halted · last write at 12.345 s"; a write as frames_written
+  // counts it. Empty before the first. WatchDisplay sends the picture once more when this changes in
   // kind, so that a rate does not outlive the writing.
   string rate_text = 13;
 }
