@@ -62,3 +62,21 @@ def test_the_switches_begin_with_the_start_and_only_the_race_mode_forces_one(
     assert {one.to_name for one in quiet} >= {"producer", "consumer"}
     assert "race" not in {one.reason for one in quiet}
     assert "race" in {one.reason for one in raced}
+
+
+def test_the_code_s_tasks_share_a_count_and_each_has_a_stack_bound(
+    simulation: looper.Simulation,
+) -> None:
+    contexts = simulation.architect.contexts()
+    stack = simulation.architect.stack("task/producer")
+
+    producer = contexts.context("task/producer")
+    assert (producer.kind, producer.root_function) == ("task", "producer")
+    count = contexts.shared_variable("shared_count")
+    assert count.context_ids == ("task/producer", "task/consumer")
+    findings = {one.key: one for one in simulation.findings().findings}
+    assert [findings[key].severity for key in count.finding_keys] == ["critical"]
+    bound = stack.of("task/producer")
+    assert bound.is_bounded
+    assert bound.worst_path[0].function == "producer"
+    assert sum(frame.frame_bytes for frame in bound.worst_path) == bound.worst_bytes

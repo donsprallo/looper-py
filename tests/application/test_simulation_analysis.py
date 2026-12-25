@@ -17,7 +17,7 @@ from looper import (
     Simulation,
     SimulationRefusedError,
 )
-from looper.application import findings_reading
+from looper.application import code_reading
 from looper.application.expectations import Expectations
 
 MEDIAN = ProfileEntry("median_filter", "firmware", 1000, 700, 900, "src/filter.c", 12)
@@ -27,7 +27,7 @@ STEP = ProfileEntry("app_step", "firmware", 1000, 300, 1200, "src/app.c", 40)
 @pytest.fixture(autouse=True)
 def no_waiting(monkeypatch: pytest.MonkeyPatch) -> None:
     """Look at the findings again at once, so that waiting costs the test nothing."""
-    monkeypatch.setattr(findings_reading, "POLL_SECONDS", 0.0)
+    monkeypatch.setattr(code_reading, "POLL_SECONDS", 0.0)
 
 
 def test_the_profile_is_read_as_it_stands() -> None:

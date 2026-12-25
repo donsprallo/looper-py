@@ -47,6 +47,10 @@ ok    the stack: expected at most 1024 bytes of stack, saw 352 bytes at the deep
 | carries over to the target | **yes** -- the nesting is your code's | no -- frame sizes are your computer's |
 | use it for | a guard that means the same on the board | noticing that something changed |
 
+With looper Pro, `simulation.architect.stack()` gives the deepest path the *code*
+can take, run or not: see [The stack each context can
+need](../guides/profile-and-findings.md#the-stack-each-context-can-need).
+
 Size the target's stack from the deepest path and the frame sizes of the
 board's compiler; {rs}`Memory analysis step by step <analysis/memory.html>`
 in looper-gui walks through it.

@@ -1,8 +1,9 @@
 # The profile and the findings
 
-Two more things a test can ask of a simulation, both about the firmware as a
+Three more things a test can ask of a simulation, all about the firmware as a
 whole and not about one window of a run: **where the time goes** (the profile),
-and **what the analysis of the code found** (the findings, a looper Pro part).
+**what the analysis of the code found** (the findings, looper Pro), and **what
+the code is made of** (the Architect's views, looper Pro).
 
 ## The profile
 
@@ -102,6 +103,78 @@ The server has to analyse the project's code: it does when `looper-srv run` or
 `looper-srv inspect` was started from a `looper.toml` whose sources it can read;
 otherwise `findings()` raises `SimulationRefusedError`.
 
+## What the code is made of (looper Pro)
+
+`simulation.architect` reads the same analysis from the other side: the contexts
+the code runs in, the stack each can need, its functions and its state machines.
+Each call waits like `findings()` until every file is read (`wait_seconds=60.0`),
+and what comes back says so in `is_complete`.
+
+### Contexts and what they share
+
+```python
+contexts = simulation.architect.contexts()
+
+producer = contexts.context("task/producer")
+assert producer.root_function == "producer"
+
+count = contexts.shared_variable("shared_count")
+assert count.context_ids == ("task/producer", "task/consumer")
+assert not count.finding_keys, "shared without a lock"
+```
+
+A context's id is `main`, `startup`, `isr/<source>` or `task/<name>`. A shared
+variable lists every place that touches it (`accesses`, with `is_locked`), and
+`finding_keys` leads to what is wrong with it in `simulation.findings()`.
+
+### The stack each context can need
+
+```python
+bound = simulation.architect.stack("task/producer").of("task/producer")
+
+assert bound.is_bounded, bound.unbounded_text
+assert bound.worst_bytes <= 512, " > ".join(frame.function for frame in bound.worst_path)
+```
+
+This is the deepest path through the code, also when no run ever took it; the
+expectation `check.stack()` sees only what ran. The path comes with the context
+`stack()` names, the main loop without a name. The bytes are those of the
+compiler `frames_text` tells: this computer's, unless the project gives the
+target's `.su` files, and then `host_hint` is empty.
+
+### Functions and their measures
+
+```python
+functions = simulation.architect.functions()
+
+deep = [one.name for one in functions.functions if one.measure("nesting").value > 4]
+assert deep == []
+```
+
+Each measure has its `value`, the `severity` by the project's limits and an
+`explanation`. The keys are `cognitive`, `nesting`, `statements`, `mccabe`,
+`parameters`, `code lines`, `goto` and `returns`, among others.
+
+### State machines
+
+```python
+def test_the_button_leads_from_slow_to_fast(simulation):
+    simulation.architect.follow("blinky::BlinkController.state_")
+    simulation.toggle_pin(simulation.pin("BUTTON_MODE").pin_id)
+    simulation.advance(0.1)
+
+    machine = simulation.architect.state_machine("blinky::BlinkController.state_")
+    assert machine.current == "fast"
+    assert machine.reached == ("slow", "fast")
+    assert machine.leads("alarm", "cooldown")      # in the code, whether it ran or not
+```
+
+A machine is named by the variable that holds its state. `states`,
+`transitions`, `initial` and `leads(source, target)` come from the code alone;
+`current`, `reached` and a transition's `count` need `follow(name)` first and
+begin at that moment. When several objects hold a machine, name one:
+`follow(name, instance="left.state_")`.
+
 ### A licence
 
 The Architect is looper Pro. A server without a licence that unlocks it refuses
@@ -141,7 +214,7 @@ each locked call raises `ProFeatureLockedError` with the server's sentence for i
 
 | Name | Part | Raised by | Sentence |
 | --- | --- | --- | --- |
-| `architecture` | the Architect | `findings()` | *The Architect is part of looper Pro - why.* |
+| `architecture` | the Architect | `findings()`, the calls of `simulation.architect` | *The Architect is part of looper Pro - why.* |
 | `bootloader` | images, boot chains, the OTP, the power cut | the calls of the [bootloader guide](bootloader.md) | *Bootloader and boot chains is part of looper Pro - why.* |
 | `run-findings` | findings of interrupts and DMA, the race mode | `check.interrupt()`, `check.interrupts()`, `check.dma()`, `check.run_findings()`, `simulation.race()` | *Run findings is part of looper Pro - why.* |
 | `scenarios` | Bus reply, message fields, Inject fault, Sequence, pytest export | `switch_chain(group, True)` for a group that holds one, `export_chain()` | *Scenarios is part of looper Pro - why.* |

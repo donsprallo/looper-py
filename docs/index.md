@@ -155,7 +155,7 @@ needs nothing of the server installed in your test environment -- only the
 | want to test a firmware with FreeRTOS: its tasks, and why the scheduler switched | [The tasks of an RTOS](guides/tasks.md) |
 | want to run the same tests on a real board at a debug probe: write globals, read peripheral registers and RTT, catch a fault (looper Pro) | the recipe [Testing firmware on a board](recipes/board.md) |
 | want to test a bootloader: an image written into a slot, a boot chain, an update cut off by the power, the OTP (looper Pro) | [The bootloader from a test](guides/bootloader.md) and the recipe [Update](recipes/update.md) |
-| want to know where the time goes, or what the architecture analysis found | [The profile and the findings](guides/profile-and-findings.md) |
+| want to know where the time goes, what the architecture analysis found, how much stack the code can need, or which state a machine is in | [The profile and the findings](guides/profile-and-findings.md) |
 | are setting up a test suite and CI | [Tests in pytest and CI](guides/pytest.md) |
 | see an error you do not understand | [Troubleshooting](troubleshooting.md) |
 
