@@ -33,6 +33,7 @@ looper.Profile, looper.ProfileEntry               # where the time went
 looper.Findings, looper.Finding, looper.Dependency  # what the architecture analysis found (Pro)
 looper.Architect, looper.CodeContexts, looper.StackBounds  # what the project's code is made of (Pro)
 looper.CodeFunctions, looper.StateMachine
+looper.RunUsage, looper.ModuleUsage                # which modules a run used (Pro)
 looper.SignalGraph, looper.SignalNodeKind         # a graph of signals and models
 looper.SchematicFindings, looper.SchematicFinding  # the board's schematic checked against the files (Pro)
 looper.BoardSource, looper.DefinitionPlace, looper.UnusedComponent  # where a board's parts come from
@@ -241,6 +242,16 @@ explains how the views are used.
    :members: measure
 
 .. autoclass:: looper.CodeMeasure
+
+.. autoclass:: looper.RunUsage
+   :members: unused, module, failure_text
+
+.. autoclass:: looper.ModuleUsage
+
+.. autoclass:: looper.ModuleState
+   :members:
+
+.. autoclass:: looper.FunctionUsage
 
 .. autoclass:: looper.StateMachine
    :members: initial, current, reached, leads

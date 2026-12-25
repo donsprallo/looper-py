@@ -233,6 +233,7 @@ from looper.domain.model.content_conditions import (
 from looper.domain.model.displays import DisplayEntry, DisplayFrame
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.journal import FirmwareCall
+from looper.domain.model.module_usage import FunctionUsage, ModuleState, ModuleUsage, RunUsage
 from looper.domain.model.packages import Package, Packages
 from looper.domain.model.pwm import (
     PinMeasurement,
@@ -544,6 +545,10 @@ __all__ = [
     "CodeFunction",
     "CodeFunctions",
     "CodeMeasure",
+    "FunctionUsage",
+    "ModuleState",
+    "ModuleUsage",
+    "RunUsage",
     "MachineState",
     "MachineTransition",
     "SharedAccess",

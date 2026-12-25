@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from looper.domain.model.code_contexts import CodeContexts
 from looper.domain.model.code_functions import CodeFunctions
+from looper.domain.model.module_usage import RunUsage
 from looper.domain.model.stack_bounds import StackBounds
 from looper.domain.model.state_machines import MachineName, StateMachine
 
@@ -16,6 +17,8 @@ class ScriptedArchitect:
         self.stack_bounds = [StackBounds(is_complete=True)]
         self.stack_asks: list[str] = []
         self.code_functions = CodeFunctions(is_complete=True)
+        self.module_usage = [RunUsage(is_counting=True, is_complete=True)]
+        self.usage_asks: list[str] = []
         self.machines: tuple[StateMachine, ...] = ()
         self.followed: list[tuple[str, str]] = []
 
@@ -28,6 +31,10 @@ class ScriptedArchitect:
 
     def read_code_functions(self) -> CodeFunctions:
         return self.code_functions
+
+    def read_module_usage(self, module: str) -> RunUsage:
+        self.usage_asks.append(module)
+        return self.module_usage.pop(0) if len(self.module_usage) > 1 else self.module_usage[0]
 
     def read_machine_names(self) -> tuple[MachineName, ...]:
         return tuple(

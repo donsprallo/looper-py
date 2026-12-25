@@ -75,6 +75,7 @@ from looper.domain.model.dma import DmaChannels
 from looper.domain.model.event_recording import EventRecording
 from looper.domain.model.footprint import Footprint
 from looper.domain.model.interrupts import Interrupts
+from looper.domain.model.module_usage import RunUsage
 from looper.domain.model.packages import Packages
 from looper.domain.model.pwm import PwmOutput, PwmOutputs
 
@@ -309,6 +310,38 @@ class Simulation(
     def expect(self) -> Expectations:
         """Begin declaring what should be true of the next stretch of the run."""
         return Expectations(self._inspector)
+
+    def expect_used(self, name: str) -> RunUsage:
+        """Expect that the run has used a module: one of its public functions ran (Pro).
+
+        For a module that is linked and perhaps never used, after the
+        scenario that should need it::
+
+            with looper.run("looper.toml", virtual=True, counting=True) as simulation:
+                simulation.advance(2.0)
+                simulation.expect_used("general-nvm-storage")
+
+        Unlike `expect`, which watches a window still to come, this judges
+        the run up to now. `Architect.module_usage` gives the same as a
+        reading, for every module at once.
+
+        Args:
+            name: A module's path from the source root, a part of it, or a
+                layer, ``layer:bsp``; any module it means will do.
+
+        Raises:
+            AssertionError: If none was used, or the build does not count;
+                the message is the server's.
+            ValueError: For an empty name.
+            ProFeatureLockedError: Without a licence for the Architect.
+            SimulationRefusedError: For a name that means no module.
+        """
+        if not name:
+            raise ValueError("expect_used needs a module's name")
+        usage = self.architect.module_usage(name)
+        if not usage.used:
+            raise AssertionError(f"expected {name} to be used: {usage.failure_text}")
+        return usage
 
     def advance(self, seconds: float) -> None:
         """Run a halted clock for a span of simulated time.

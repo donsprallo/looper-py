@@ -13,6 +13,7 @@ from looper import (
     CodeContext,
     CodeFunction,
     CodeMeasure,
+    FunctionUsage,
     MachineState,
     MachineTransition,
     ProFeatureLockedError,
@@ -37,6 +38,28 @@ class ArchitectServicer(service.InspectorServicer):  # type: ignore[misc]
         self.stack_asked: list[str] = []
         self.followed: list[contract.MachineFollowRequest] = []
         self.follow_ack = contract.Ack()
+
+    def ObserveModuleUsage(self, request: Any, context: Any) -> contract.ModuleUsageView:
+        if request.module != "bsp":
+            context.abort(grpc.StatusCode.FAILED_PRECONDITION, "No module, folder or layer ...")
+        nvm = contract.ModuleUsageViewEntry(
+            name="bsp/nvm", layer="bsp", state=contract.MODULE_USAGE_STATE_NEVER_RAN
+        )
+        led_set = contract.FunctionUsageView(
+            name="led_set", path="bsp/led.c", line=12, counted=True, calls=7, calls_text="7 calls"
+        )
+        led = contract.ModuleUsageViewEntry(
+            name="bsp/led",
+            layer="bsp",
+            state=contract.MODULE_USAGE_STATE_USED,
+            public_functions=2,
+            functions_run=1,
+            calls=7,
+            functions=[led_set],
+        )
+        return contract.ModuleUsageView(
+            counting=True, progress=READ, used=True, modules=[nvm, led], since_us=10, at_us=50_000
+        )
 
     def ObserveIsrContexts(self, request: Any, context: Any) -> contract.IsrContextView:
         task = contract.ExecutionContext(
@@ -198,6 +221,24 @@ def test_following_names_the_variable_and_a_refusal_is_one(
         inspector.follow_machine("1", "one.mode")
     first = servicer.followed[0]
     assert (first.machine_id, first.variable_path, first.follow) == ("1", "one.mode", True)
+
+
+def test_the_modules_a_run_used(inspector: GrpcInspector) -> None:
+    usage = inspector.read_module_usage("bsp")
+
+    assert (usage.used, usage.is_counting, usage.is_complete) == (True, True, True)
+    assert (usage.since_us, usage.at_us) == (10, 50_000)
+    assert usage.unused == ("bsp/nvm",)
+    led = usage.module("bsp/led")
+    assert (led.layer, led.state, led.functions_run, led.calls) == ("bsp", "used", 1, 7)
+    assert led.functions == (FunctionUsage("led_set", "bsp/led.c", 12, True, 7, "7 calls"),)
+    with pytest.raises(KeyError, match="bsp/nvm, bsp/led"):
+        usage.module("led")
+
+
+def test_a_name_that_means_no_module_is_refused(inspector: GrpcInspector) -> None:
+    with pytest.raises(SimulationRefusedError, match=r"^No module, folder or layer"):
+        inspector.read_module_usage("bps")
 
 
 def test_without_a_licence_the_refusal_is_its_own(inspector: GrpcInspector) -> None:

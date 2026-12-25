@@ -131,6 +131,7 @@ def run(
     track_allocations: bool | None = None,
     optimize: str | None = None,
     state: str | os.PathLike[str] | None = None,
+    counting: bool = False,
 ) -> Simulation:
     """Build a simulation, start it, and attach to it.
 
@@ -171,6 +172,9 @@ def run(
             string -- ``""``, ``"Fresh"`` -- raises `ValueError`. No
             environment variable is involved, so it works alike on every
             platform. `run_bench` takes the same values for every member.
+        counting: Start the counting build, in which every line counts how
+            often it ran: what `Simulation.expect_used` and
+            `Architect.module_usage` need.
 
     Raises:
         ServerStartError: If the server could not build, start or serve it.
@@ -190,6 +194,7 @@ def run(
         track_allocations=track_allocations,
         optimize=optimize,
         state=state,
+        counting=counting,
     )
     return _served(LooperCliRun.start(command))
 

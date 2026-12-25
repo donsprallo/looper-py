@@ -8,9 +8,14 @@ from typing import Any
 from looper.application.architect_port import ArchitectInspector
 from looper.domain.model.code_contexts import CodeContexts
 from looper.domain.model.code_functions import CodeFunctions
+from looper.domain.model.module_usage import RunUsage
 from looper.domain.model.stack_bounds import StackBounds
 from looper.domain.model.state_machines import MachineName, StateMachine
-from looper.infrastructure import architect_translation, machine_translation
+from looper.infrastructure import (
+    architect_translation,
+    machine_translation,
+    module_usage_translation,
+)
 from looper.infrastructure.contract import looper_inspector_pb2 as contract
 from looper.infrastructure.contract import looper_inspector_pb2_grpc as service
 
@@ -43,6 +48,12 @@ class GrpcArchitectCalls(ArchitectInspector):
         """Every function with its measures."""
         view = self._call(self._stub.ObserveFunctionMetrics, contract.ArchitectureRequest())
         return architect_translation.functions_of(view)
+
+    def read_module_usage(self, module: str) -> RunUsage:
+        """What ran of the modules `module` means, or of every one when it is empty."""
+        request = contract.ModuleUsageRequest(module=module)
+        view = self._call(self._stub.ObserveModuleUsage, request)
+        return module_usage_translation.usage_of(view)
 
     def read_machine_names(self) -> tuple[MachineName, ...]:
         """Every state machine found so far."""

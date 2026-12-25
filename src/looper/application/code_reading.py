@@ -42,11 +42,16 @@ def complete[View: CodeView](read: Callable[[], View], wait_seconds: float) -> V
         ProFeatureLockedError: Without a licence for the Architect.
         SimulationRefusedError: If the server does not analyse the project's code.
     """
+    return until_complete(lambda: _read(read), wait_seconds)
+
+
+def until_complete[View: CodeView](read: Callable[[], View], wait_seconds: float) -> View:
+    """The same wait, with a refusal in the server's own words."""
     give_up_at = time.monotonic() + wait_seconds
-    view = _read(read)
+    view = read()
     while not view.is_complete and time.monotonic() < give_up_at:
         time.sleep(POLL_SECONDS)
-        view = _read(read)
+        view = read()
     return view
 
 
