@@ -2,8 +2,8 @@
 
 The packet identifiers, commands and error codes are those of the public header
 of Vector's XCPlite (src/xcp.h). The head, a length and a counter of 16 bits,
-is little endian as the transport layer for Ethernet has it. No byte below is a
-recording of a real device.
+is little endian unless a test says otherwise; no recording of a real device
+confirms that, and no byte below is one.
 """
 
 from __future__ import annotations
@@ -42,6 +42,15 @@ def test_a_datagram_holds_several_messages() -> None:
     assert xcp.error_name(error) == "CMD_UNKNOWN"
     assert xcp.answer_kind(measured) is xcp.AnswerKind.DATA
     assert measured.packet == b"\x05\x11\x22"
+
+
+def test_the_head_can_be_big_endian() -> None:
+    # The same as UNKNOWN: 2 bytes, counter 0x0102, only the head turned round.
+    turned = bytes.fromhex("0002 0102 FE 20")
+
+    assert xcp.decode(turned, byte_order="big") == xcp.decode(UNKNOWN)
+    with pytest.raises(ValueError, match="names 512 bytes, there are 2"):
+        xcp.decode(turned)
 
 
 def test_an_empty_datagram_has_no_message() -> None:
