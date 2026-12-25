@@ -29,6 +29,8 @@ looper.ServerStartError, looper.ContractMismatchError  # LooperCliError: depreca
 looper.ProFeatureLockedError                        # a looper Pro part without a licence
 looper.Profile, looper.ProfileEntry               # where the time went
 looper.Findings, looper.Finding, looper.Dependency  # what the architecture analysis found (Pro)
+looper.Architect, looper.CodeContexts, looper.StackBounds  # what the project's code is made of (Pro)
+looper.CodeFunctions, looper.StateMachine
 looper.SignalGraph, looper.SignalNodeKind         # a graph of signals and models
 looper.SchematicFindings, looper.SchematicFinding  # the board's schematic checked against the files (Pro)
 looper.BoardSource, looper.DefinitionPlace, looper.UnusedComponent  # where a board's parts come from
@@ -201,6 +203,49 @@ findings](../guides/profile-and-findings.md) explains how they are used.
    :members: is_new, is_accepted
 
 .. autoclass:: looper.Dependency
+```
+
+## The Architect's views
+
+`simulation.architect` (looper Pro) reads the project's code; the guide [The
+profile and the
+findings](../guides/profile-and-findings.md#what-the-code-is-made-of-looper-pro)
+explains how the views are used.
+
+```{eval-rst}
+.. autoclass:: looper.Architect
+   :members:
+
+.. autoclass:: looper.CodeContexts
+   :members: context, shared_variable
+
+.. autoclass:: looper.CodeContext
+
+.. autoclass:: looper.SharedVariable
+
+.. autoclass:: looper.SharedAccess
+
+.. autoclass:: looper.StackBounds
+   :members: of
+
+.. autoclass:: looper.StackBound
+
+.. autoclass:: looper.StackFrame
+
+.. autoclass:: looper.CodeFunctions
+   :members: names, function
+
+.. autoclass:: looper.CodeFunction
+   :members: measure
+
+.. autoclass:: looper.CodeMeasure
+
+.. autoclass:: looper.StateMachine
+   :members: initial, current, reached, leads
+
+.. autoclass:: looper.MachineState
+
+.. autoclass:: looper.MachineTransition
 ```
 
 ## Resets, boots and memories

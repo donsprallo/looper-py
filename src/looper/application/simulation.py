@@ -13,6 +13,7 @@ from collections.abc import Callable, Iterable, Iterator, Mapping
 from types import TracebackType
 
 from looper.application import pulses
+from looper.application.architect import Architect
 from looper.application.arguments import microseconds_of, whole_number
 from looper.application.bench_membership import BenchMembership
 from looper.application.bench_page import BenchPage
@@ -23,10 +24,10 @@ from looper.application.bootloader import Otp
 from looper.application.breakout_access import BreakoutAccess
 from looper.application.call_site_window import call_sites_by_address
 from looper.application.chain_runs import run_until_chain
+from looper.application.code_reading import complete
 from looper.application.display_reading import DisplayReading
 from looper.application.event_stream import EventStream
 from looper.application.expectations import MICROSECONDS_PER_SECOND, Expectations
-from looper.application.findings_reading import complete_findings
 from looper.application.graph_switching import GraphSwitching
 from looper.application.journal_reading import JournalReading
 from looper.application.memories import Flash, Retained
@@ -273,6 +274,16 @@ class Simulation(
         return self._triggers
 
     @property
+    def architect(self) -> Architect:
+        """What the Architect reads from the project's code (Pro).
+
+        ``simulation.architect.stack().of("task/producer").worst_bytes`` is the
+        most stack the code of that task can need; what it finds wrong is
+        `findings`.
+        """
+        return Architect(self._inspector)
+
+    @property
     def scenario(self) -> Scenarios:
         """The project's scenarios, run headless by the server beside this simulation.
 
@@ -456,7 +467,7 @@ class Simulation(
                 `looper-srv inspect` was started from a looper.toml whose
                 sources it can read.
         """
-        return complete_findings(self._inspector, wait_seconds)
+        return complete(self._inspector.read_findings, wait_seconds)
 
     def pins(self) -> tuple[Pin, ...]:
         """Every pin the firmware registered, with its level now."""

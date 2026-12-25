@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
+from looper.application.architect_port import ArchitectInspector
 from looper.application.bench_port import BenchInspector
 from looper.application.board_debug_port import BoardDebugInspector
 from looper.application.board_port import BoardInspector
@@ -102,6 +103,7 @@ class Inspector(
     DisplayInspector,
     JournalInspector,
     TaskInspector,
+    ArchitectInspector,
     ABC,
 ):
     """Everything this library asks of a running simulation."""

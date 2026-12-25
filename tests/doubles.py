@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
+from architect_doubles import ScriptedArchitect
 from bench_doubles import ScriptedBench
 from board_debug_doubles import ScriptedBoardDebug
 from board_doubles import ScriptedBoard
@@ -77,6 +78,7 @@ class ScriptedInspector(
     ScriptedSwitching,
     ScriptedDisplays,
     ScriptedJournal,
+    ScriptedArchitect,
     Inspector,
 ):
     """Answers from fixed state and writes down every request."""
@@ -98,6 +100,7 @@ class ScriptedInspector(
         ScriptedSwitching.__init__(self)
         ScriptedDisplays.__init__(self)
         ScriptedJournal.__init__(self)
+        ScriptedArchitect.__init__(self)
         self.description = Description(
             contract_version=3, firmware_name="blinky", capabilities=("pwm", "pin_measure")
         )

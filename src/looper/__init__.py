@@ -25,6 +25,7 @@ from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _distribution_version
 
 from looper import scenario
+from looper.application.architect import Architect
 from looper.application.arguments import InvalidArgumentError
 from looper.application.bench import Bench
 from looper.application.bootloader import Otp, sweep_power_cuts
@@ -216,6 +217,13 @@ from looper.domain.model.breakouts import (
     HostPort,
     RunBreakouts,
 )
+from looper.domain.model.code_contexts import (
+    CodeContext,
+    CodeContexts,
+    SharedAccess,
+    SharedVariable,
+)
+from looper.domain.model.code_functions import CodeFunction, CodeFunctions, CodeMeasure
 from looper.domain.model.content_conditions import (
     AnalogCondition,
     ExchangeCondition,
@@ -257,6 +265,8 @@ from looper.domain.model.scenario_runs import (
 )
 from looper.domain.model.schematic import SchematicFinding, SchematicFindings
 from looper.domain.model.servers import AnnouncedServer
+from looper.domain.model.stack_bounds import StackBound, StackBounds, StackFrame
+from looper.domain.model.state_machines import MachineState, MachineTransition, StateMachine
 from looper.domain.model.switching import (
     Contact,
     ContactForm,
@@ -523,6 +533,20 @@ __all__ = [
     "CompareSettings",
     "PinDelay",
     "FirmwareCall",
+    "Architect",
+    "CodeContext",
+    "CodeContexts",
+    "CodeFunction",
+    "CodeFunctions",
+    "CodeMeasure",
+    "MachineState",
+    "MachineTransition",
+    "SharedAccess",
+    "SharedVariable",
+    "StackBound",
+    "StackBounds",
+    "StackFrame",
+    "StateMachine",
     "Task",
     "TaskSwitch",
     "Tasks",
