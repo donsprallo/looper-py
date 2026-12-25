@@ -11,6 +11,7 @@ from __future__ import annotations
 import time
 import warnings
 from collections.abc import Iterator
+from dataclasses import replace
 
 from looper.application.arguments import whole_number
 from looper.application.event_window import DEADLINE_SECONDS, POLL_SECONDS
@@ -98,10 +99,20 @@ class JournalReading:
         functions: tuple[str, ...] = (),
     ) -> Iterator[JournalPage]:
         """Page after page of one kind, up to the time the clock stands at now."""
-        whole_number("since_us", since_us)
-        run = self._inspector.run_state()
-        selection = JournalSelection(kind, since_us, run.now_us, pin_ids, functions)
-        return _pages(self._inspector, run.epoch, selection)
+        wanted = JournalSelection(kind, since_us, pin_ids=pin_ids, functions=functions)
+        return journal_pages(self._inspector, wanted)
+
+
+def journal_pages(inspector: Inspector, wanted: JournalSelection) -> Iterator[JournalPage]:
+    """Page after page of what is wanted, up to the time the clock stands at now.
+
+    Raises:
+        SimulationRefusedError: If another client cleared the recording meanwhile.
+        SimulationUnreachableError: If the log never gets that far.
+    """
+    whole_number("since_us", wanted.since_us)
+    run = inspector.run_state()
+    return _pages(inspector, run.epoch, replace(wanted, until_us=run.now_us))
 
 
 def _pages(inspector: Inspector, epoch: int, selection: JournalSelection) -> Iterator[JournalPage]:

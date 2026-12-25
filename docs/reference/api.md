@@ -9,6 +9,7 @@ looper.run, looper.connect                        # reaching a simulation
 looper.Simulation, looper.Expectations            # what you work with
 looper.Signal, looper.BusMessage                  # what you send
 looper.Pin, looper.Channel, looper.Bus            # what you read
+looper.EthernetFrame, looper.RecordedFrame, looper.mac_address  # Ethernet frames, sent and read
 looper.Variable, looper.Watch, looper.WatchFormat   # the firmware's variables
 looper.Footprint, looper.Region                   # the firmware's size on the target
 looper.ExpectationReport, looper.Outcome          # what comes back
@@ -83,7 +84,7 @@ looper.BenchProLockedError                        # a bench refused for want of 
 
 ```{eval-rst}
 .. autoclass:: looper.Expectations
-   :members: channel, bus, call, memory, footprint, stack, reset, flash, boot_chain, firmware_is_alive, add, evaluate
+   :members: channel, bus, ethernet, call, memory, footprint, stack, reset, flash, boot_chain, firmware_is_alive, add, evaluate
 
 .. autoclass:: looper.application.subjects.ChannelExpectation
    :members:
@@ -104,6 +105,9 @@ looper.BenchProLockedError                        # a bench refused for want of 
    :members:
 
 .. autoclass:: looper.application.subjects.MessageExpectation
+   :members:
+
+.. autoclass:: looper.application.ethernet_subjects.EthernetExpectation
    :members:
 
 .. autoclass:: looper.application.subjects.ProfileExpectation
@@ -148,6 +152,17 @@ looper.BenchProLockedError                        # a bench refused for want of 
 
 .. autoclass:: looper.Exchange
    :members:
+
+.. autoclass:: looper.Ethernet
+   :members:
+
+.. autoclass:: looper.EthernetFrame
+   :members: raw
+
+.. autoclass:: looper.RecordedFrame
+   :members: is_cut
+
+.. autofunction:: looper.mac_address
 
 .. autoclass:: looper.CallSite
    :members:

@@ -107,6 +107,14 @@ starts_with=b"")`:
 `direction` is `"outbound"` (what the firmware sent) or `"inbound"`; the address is
 the CAN identifier, I2C address or chip select.
 
+## Ethernet -- `check.ethernet(name="")`
+
+| Expectation | Met when | Outcome when met |
+| --- | --- | --- |
+| `carried(ethertype=None, at_least=1, at_most=None, direction=None, source=None, vlan=None)` | so many frames of the kind crossed the bus; those refused are named, not counted | `saw 10` |
+| `never_carried(ethertype, direction=None)` | none did | `saw 0` |
+| `nothing_refused()` | every frame was taken | `saw 0 of 10 refused` |
+
 ## Resets -- `check.reset(cause="")`
 
 | Expectation | Met when | Outcome when met |

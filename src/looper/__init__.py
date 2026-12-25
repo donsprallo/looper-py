@@ -29,6 +29,7 @@ from looper.application.architect import Architect
 from looper.application.arguments import InvalidArgumentError
 from looper.application.bench import Bench
 from looper.application.bootloader import Otp, sweep_power_cuts
+from looper.application.ethernet import Ethernet
 from looper.application.expectations import Expectations
 from looper.application.memories import Flash, FlashPartition, Retained
 from looper.application.ports import (
@@ -231,6 +232,7 @@ from looper.domain.model.content_conditions import (
     SequenceCondition,
 )
 from looper.domain.model.displays import DisplayEntry, DisplayFrame
+from looper.domain.model.ethernet import EthernetFrame, RecordedFrame, mac_address
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
 from looper.domain.model.journal import FirmwareCall
 from looper.domain.model.module_usage import FunctionUsage, ModuleState, ModuleUsage, RunUsage
@@ -297,6 +299,10 @@ except PackageNotFoundError:
     __version__ = "0+unknown"
 
 __all__ = [
+    "Ethernet",
+    "EthernetFrame",
+    "RecordedFrame",
+    "mac_address",
     "DisplayEntry",
     "DisplayFrame",
     "Bench",

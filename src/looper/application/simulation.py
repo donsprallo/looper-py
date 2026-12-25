@@ -26,6 +26,7 @@ from looper.application.call_site_window import call_sites_by_address
 from looper.application.chain_runs import run_until_chain
 from looper.application.code_reading import complete
 from looper.application.display_reading import DisplayReading
+from looper.application.ethernet import Ethernet
 from looper.application.event_stream import EventStream
 from looper.application.expectations import MICROSECONDS_PER_SECOND, Expectations
 from looper.application.graph_switching import GraphSwitching
@@ -275,6 +276,17 @@ class Simulation(
     def triggers(self) -> Triggers:
         """The conditions the simulation watches for, shared with every client."""
         return self._triggers
+
+    @property
+    def ethernet(self) -> Ethernet:
+        """The firmware's Ethernet bus: the frames that crossed it, and a frame for it.
+
+        ``simulation.ethernet.frames(ethertype=0x99FE)`` reads what the
+        firmware sent without a socket, so that two simulations never get in
+        each other's way. With several such buses,
+        ``simulation.ethernet.on("ETH1")`` is one of them.
+        """
+        return Ethernet(self._inspector)
 
     @property
     def architect(self) -> Architect:

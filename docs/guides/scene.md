@@ -712,6 +712,39 @@ refused:
 looper.SimulationRefusedError: that bus is not one the simulation models
 ```
 
+## Ethernet frames
+
+On an Ethernet bus a test sends a whole frame, and reads the frames back by
+their EtherType. Nothing of it touches the network of the computer:
+
+```python
+from looper import EthernetFrame, mac_address
+
+node, tester = mac_address("02:00:00:00:00:10"), mac_address("02:00:00:00:00:99")
+
+simulation.ethernet.inject(
+    EthernetFrame(destination=node, source=tester, ethertype=0x0800, payload=bytes(46))
+)
+simulation.advance(0.1)
+
+for frame in simulation.ethernet.frames(ethertype=0x99FE):
+    print(frame.sim_us, frame.source.hex(":"), frame.vlan, frame.payload)
+```
+
+`simulation.ethernet` is the firmware's only Ethernet bus; with several,
+`simulation.ethernet.on("ETH1")` is one of them. `inject` also takes the bytes of
+a whole frame, such as `frame.raw` of one recorded before. A frame has 14 to 1518
+bytes, from the destination address on and without the check sequence; anything
+else is refused with the server's sentence.
+
+A `looper.RecordedFrame` has the addresses as six bytes, the `ethertype` read
+behind a VLAN tag, the `vlan` (None without a tag), the `payload` behind the
+EtherType and the whole frame in `raw`. Where `[ethernet] keep_bytes` of
+`looper.toml` keeps only the first bytes, `frame.is_cut` says so and
+`frame.length` stays the real length.
+
+The recipe [Ethernet](../recipes/ethernet.md) counts and checks frames.
+
 ## Reading the traffic back
 
 What crossed the buses is recorded, and a test can walk it rather than only

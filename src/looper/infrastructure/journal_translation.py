@@ -11,6 +11,7 @@ KINDS = {
     "pins": contract.EVENT_KIND_PIN,
     "calls": contract.EVENT_KIND_CALL,
     "task switches": contract.EVENT_KIND_TASK,
+    "frames": contract.EVENT_KIND_EXCHANGE,
 }
 
 
@@ -20,6 +21,8 @@ def filter_of(selection: JournalSelection) -> contract.EventFilter:
         kinds=[KINDS[selection.kind]],
         pin_ids=selection.pin_ids,
         call_functions=selection.functions,
+        bus_ids=selection.bus_ids,
+        bus_addresses=selection.bus_addresses,
     )
 
 
@@ -29,6 +32,7 @@ def page_of(message: contract.EventBatch) -> JournalPage:
         pin_changes=call_site_translation.pin_changes_of(message),
         calls=tuple(_call_of(one) for one in message.events if one.HasField("call")),
         task_switches=task_translation.switches_of(message),
+        frames=translation.exchanges_of(message),
         next_event_seq=message.next_event_seq,
         sim_now_us=message.sim_now_us,
         lost=translation.loss_of(message.lost),

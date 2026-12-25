@@ -23,6 +23,8 @@ from typing import Any
 from looper.application.arguments import finite_seconds, microseconds_of
 from looper.application.call_site_window import CallSiteWindow
 from looper.application.commutation_subjects import CommutationExpectation
+from looper.application.ethernet import ethernet_bus
+from looper.application.ethernet_subjects import EthernetExpectation
 from looper.application.event_window import WindowReader
 from looper.application.interrupt_subjects import (
     DmaExpectation,
@@ -104,6 +106,15 @@ class Expectations:
     def bus(self, bus_id: int, name: str = "") -> BusExpectation:
         """Expect something of one bus."""
         return BusExpectation(self, bus_id, name or f"bus {bus_id}")
+
+    def ethernet(self, name: str = "") -> EthernetExpectation:
+        """Expect something of an Ethernet bus: the only one, or the one named.
+
+        Raises:
+            SimulationRefusedError: If there is no such Ethernet bus, or
+                there are several and none was named.
+        """
+        return EthernetExpectation(self, ethernet_bus(self._inspector, name))
 
     def call(self, function: str) -> CallExpectation:
         """Expect something of one adapter function."""

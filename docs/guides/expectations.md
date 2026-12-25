@@ -461,6 +461,22 @@ Then one of:
 The report names what was looked at: `CAN1 id=0x321 outbound: expected 10 Hz +/-
 5%, saw 10 Hz`.
 
+## Ethernet
+
+`check.ethernet()` is about the firmware's Ethernet bus, or, where there are
+several, about the one named: `check.ethernet("ETH1")`. It counts frames:
+
+```python
+check.ethernet().carried(ethertype=0x99FE, at_least=10)
+check.ethernet().carried(ethertype=0x0806, at_least=1, at_most=1, direction="outbound")
+check.ethernet().never_carried(0x88B5)
+```
+
+`carried` also narrows by `source`, the six bytes of an address, and by `vlan`. A
+frame nobody took -- the link down, a queue full -- is named in the report and not
+counted; `nothing_refused()` expects that there is none. What the frames say, a
+test reads with [`simulation.ethernet.frames`](scene.md#ethernet-frames).
+
 ## The profile
 
 `check.profile().heaviest_is(function, origin="firmware")` expects one function to

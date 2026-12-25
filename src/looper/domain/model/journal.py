@@ -1,4 +1,4 @@
-"""One kind of event read out of the whole recording: a pin's edges, the calls, the task switches.
+"""One kind of event of the whole recording: edges, calls, task switches, or frames of a bus.
 
 `EventPage` is what every reading of the stream carries. The calls the
 firmware makes and the switches between its tasks are many, and most tests
@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 
 from looper.domain.model.call_sites import UNKNOWN_CALL_SITE, PinChange
 from looper.domain.model.event_loss import EventLoss
+from looper.domain.model.readings import Exchange
 from looper.domain.model.tasks import TaskSwitch
 
 
@@ -39,11 +40,14 @@ class JournalSelection:
     """Which events to read, and from when to when.
 
     Attributes:
-        kind: ``pins``, ``calls`` or ``task switches``.
+        kind: ``pins``, ``calls``, ``task switches`` or ``frames``.
         since_us: The first simulated microsecond read.
         until_us: The last simulated microsecond read.
         pin_ids: For ``pins``: these pins; empty for every one.
         functions: For ``calls``: these functions; empty for every one.
+        bus_ids: For ``frames``: these buses; empty for every one.
+        bus_addresses: For ``frames``: these addresses, on an Ethernet bus
+            the EtherTypes; empty for every one.
     """
 
     kind: str
@@ -51,6 +55,8 @@ class JournalSelection:
     until_us: int = 0
     pin_ids: tuple[int, ...] = ()
     functions: tuple[str, ...] = ()
+    bus_ids: tuple[int, ...] = ()
+    bus_addresses: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -61,6 +67,7 @@ class JournalPage:
         pin_changes: The pins that changed level.
         calls: The calls into the hardware layer.
         task_switches: The scheduler's switches.
+        frames: The exchanges on the buses.
         next_event_seq: Where the next page begins; a page can be empty
             while more events follow.
         sim_now_us: How far the recording had got when the page was cut.
@@ -71,6 +78,7 @@ class JournalPage:
     pin_changes: tuple[PinChange, ...] = ()
     calls: tuple[FirmwareCall, ...] = ()
     task_switches: tuple[TaskSwitch, ...] = ()
+    frames: tuple[Exchange, ...] = ()
     next_event_seq: int = 0
     sim_now_us: int = 0
     lost: EventLoss = field(default_factory=EventLoss)
