@@ -106,6 +106,7 @@ def run_status_of(message: contract.RunState) -> RunStatus:
         bench_chip_hover_text=message.bench_chip_hover_text,
         breakouts=breakout_translation.run_breakouts_of(message),
         halt=halt_of(message),
+        life_text=message.life_text,
     )
 
 

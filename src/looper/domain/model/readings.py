@@ -234,6 +234,8 @@ class RunStatus:
         breakouts: What the header says about the buses broken out to the host.
         halt: Why it stands, as one value; None while it runs, and from a
             server before the debugger's halt (looper-srv#13).
+        life_text: Which boot runs and what reset the one before, in the
+            server's words, ``RST 1 · watchdog``; empty before the first reset.
     """
 
     now_us: int
@@ -253,6 +255,7 @@ class RunStatus:
     bench_chip_hover_text: str = ""
     breakouts: RunBreakouts = RunBreakouts()
     halt: Halt | None = None
+    life_text: str = ""
 
 
 @dataclass(frozen=True)

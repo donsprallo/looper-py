@@ -527,6 +527,12 @@ def test_the_run_state_says_which_power_cut_is_armed() -> None:
     assert run_status_of(contract.RunState()).power_cut_text == ""
 
 
+def test_the_run_says_which_boot_it_is() -> None:
+    reset = contract.RunState(life=2, resets=1, life_text="RST 1 · watchdog")
+
+    assert run_status_of(reset).life_text == "RST 1 · watchdog"
+
+
 def test_a_life_a_jump_ended_has_no_cause_and_one_a_power_cut_ended_power_on() -> None:
     jumped = life_of(contract.LifeView(life=1, ended_by=contract.LIFE_END_REASON_JUMP))
     cut = life_of(
