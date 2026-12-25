@@ -624,6 +624,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ArchitectureRequest.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.HotspotMatrixView.FromString,
                 _registered_method=True)
+        self.ObserveModuleUsage = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveModuleUsage',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ModuleUsageRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ModuleUsageView.FromString,
+                _registered_method=True)
         self.ObserveModuleCard = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/ObserveModuleCard',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ModuleCardRequest.SerializeToString,
@@ -798,6 +803,21 @@ class InspectorStub:
                 '/looper.inspector.v3.Inspector/ListPackages',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PackageList.FromString,
+                _registered_method=True)
+        self.ListBusDecoders = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ListBusDecoders',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ListBusDecodersRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BusDecoderList.FromString,
+                _registered_method=True)
+        self.AddBusDecoder = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/AddBusDecoder',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.AddBusDecoderRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BusDecoderReply.FromString,
+                _registered_method=True)
+        self.RemoveBusDecoder = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/RemoveBusDecoder',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RemoveBusDecoderRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BusDecoderReply.FromString,
                 _registered_method=True)
         self.Pair = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/Pair',
@@ -1794,6 +1814,18 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ObserveModuleUsage(self, request, context):
+        """Which modules the run used (Pro): the public functions of each module of
+        the architecture, which of them ran and how often, counted by the
+        counting build -- so calls through function pointers count too -- up to
+        the moment of the call. Only in a simulation; a build that does not count
+        answers with a note. Refused (FAILED_PRECONDITION) for a name that means
+        no module.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def ObserveModuleCard(self, request, context):
         """A module's card (stage 5.4): its interface and private parts, its
         globals and its types with their layout, for C and C++ alike. Free --
@@ -2077,6 +2109,33 @@ class InspectorServicer:
         What the project imports, for the next build: each package, where it is
         and what it offers, and whether the lock fits. It reads the server's disk
         alone: nothing is resolved or fetched, and nothing goes online.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ListBusDecoders(self, request, context):
+        """---- Signals of a bus (CAPABILITY_BUS_DECODE) ----
+        Which DBC decodes which bus: those of looper.toml first. Free.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def AddBusDecoder(self, request, context):
+        """Decode a CAN bus with a DBC on the server's disk, also what ran before:
+        its signals are channels at once. It stays for this server, over
+        restarts, each of which reads the file anew. Not accepted with the
+        sentence for a file that cannot be read, a bus that is no CAN bus or a
+        name that is there already.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def RemoveBusDecoder(self, request, context):
+        """Take a decoder and its channels away. One of looper.toml is back at the
+        next start.
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
@@ -2685,6 +2744,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ArchitectureRequest.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.HotspotMatrixView.SerializeToString,
             ),
+            'ObserveModuleUsage': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveModuleUsage,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ModuleUsageRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ModuleUsageView.SerializeToString,
+            ),
             'ObserveModuleCard': grpc.unary_unary_rpc_method_handler(
                     servicer.ObserveModuleCard,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ModuleCardRequest.FromString,
@@ -2859,6 +2923,21 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.ListPackages,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PackageList.SerializeToString,
+            ),
+            'ListBusDecoders': grpc.unary_unary_rpc_method_handler(
+                    servicer.ListBusDecoders,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ListBusDecodersRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BusDecoderList.SerializeToString,
+            ),
+            'AddBusDecoder': grpc.unary_unary_rpc_method_handler(
+                    servicer.AddBusDecoder,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.AddBusDecoderRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BusDecoderReply.SerializeToString,
+            ),
+            'RemoveBusDecoder': grpc.unary_unary_rpc_method_handler(
+                    servicer.RemoveBusDecoder,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RemoveBusDecoderRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BusDecoderReply.SerializeToString,
             ),
             'Pair': grpc.unary_unary_rpc_method_handler(
                     servicer.Pair,
@@ -6063,6 +6142,33 @@ class Inspector:
             _registered_method=True)
 
     @staticmethod
+    def ObserveModuleUsage(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveModuleUsage',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ModuleUsageRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ModuleUsageView.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
     def ObserveModuleCard(request,
             target,
             options=(),
@@ -6997,6 +7103,87 @@ class Inspector:
             '/looper.inspector.v3.Inspector/ListPackages',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.PackageList.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ListBusDecoders(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ListBusDecoders',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ListBusDecodersRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BusDecoderList.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def AddBusDecoder(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/AddBusDecoder',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.AddBusDecoderRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BusDecoderReply.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def RemoveBusDecoder(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/RemoveBusDecoder',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RemoveBusDecoderRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.BusDecoderReply.FromString,
             options,
             channel_credentials,
             insecure,

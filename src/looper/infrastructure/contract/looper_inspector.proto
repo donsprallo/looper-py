@@ -187,6 +187,10 @@ message Description {
   bool token_required = 32;           // the server listens beyond this PC and wants a token
   bool tls = 33;                      // the server speaks TLS; a typed address is dialled so
   string certificate_sha256 = 34;     // the fingerprint of its certificate, when it speaks TLS
+  // Where it is reached from outside, "localhost:7001", when whoever started it
+  // said so: a server in a container does not know the port its host publishes.
+  // Empty otherwise, and from a server that predates it.
+  string public_address = 35;
 
   // The time models this simulation can restart with, in the order a client
   // offers them: looper-rt's own first, then the project's (looper.toml
@@ -565,6 +569,11 @@ enum Capability {
   // packages_command, BuildResult.command and BoardNode.package_text. In a
   // simulation and for a project's code read from a looper.toml.
   CAPABILITY_PACKAGES = 69;
+  // ---- Signals of a bus (looper-srv docs/bus-signals.md, looper-srv#42) ----
+  // [[can.decode]] of looper.toml and AddBusDecoder: the signals of a DBC as
+  // channels (ChannelView.bus_signal), their samples behind each frame in the
+  // stream. Free, in every simulation.
+  CAPABILITY_BUS_DECODE = 70;
 }
 
 enum ServerMode {
@@ -741,6 +750,10 @@ message Subscription {
 message ReadEventsRequest {
   uint64 epoch = 1;
   uint64 from_event_seq = 2;
+  // The most entries of the log one page looks at; 0 for
+  // Description.max_events_per_batch. A page also ends once its events are
+  // 8 MiB, here as in Subscribe: EventBatch.next_event_seq says where the
+  // next one begins.
   uint32 max_events = 3;
   EventFilter filter = 4;
   // Also say what every pin and sampled channel stood at just before the
@@ -832,9 +845,11 @@ message PinLevelSince { uint32 pin_id = 1; bool high = 2; uint64 since_us = 3; }
 message ChannelValueSince { uint32 channel_id = 1; double value = 2; uint64 since_us = 3; }
 
 message Event {
-  // Total order, never reused -- except by a GraphSwitchEvent, which the
-  // server words from the runtime's record of the switch (the chain's ACTED
-  // fire, or the command) and puts right after it under the same number.
+  // Total order, never reused -- with two exceptions, which the server puts
+  // right after the event they come from, under its number and time: a
+  // GraphSwitchEvent, which it words from the runtime's record of the switch
+  // (the chain's ACTED fire, or the command), and the Samples of the signals
+  // it decodes from an Exchange (CAPABILITY_BUS_DECODE), one per signal.
   uint64 event_seq = 1;
   uint64 sim_us = 2;
   oneof body {
@@ -1922,6 +1937,13 @@ service Inspector {
   // stage 5.2c). Only in a simulation: the rate is calls per simulated
   // second since the matrix was first asked for.
   rpc ObserveHotspotMatrix(ArchitectureRequest) returns (HotspotMatrixView);
+  // Which modules the run used (Pro): the public functions of each module of
+  // the architecture, which of them ran and how often, counted by the
+  // counting build -- so calls through function pointers count too -- up to
+  // the moment of the call. Only in a simulation; a build that does not count
+  // answers with a note. Refused (FAILED_PRECONDITION) for a name that means
+  // no module.
+  rpc ObserveModuleUsage(ModuleUsageRequest) returns (ModuleUsageView);
   // A module's card (stage 5.4): its interface and private parts, its
   // globals and its types with their layout, for C and C++ alike. Free --
   // what the language says -- with the parts looper infers (C methods,
@@ -2042,6 +2064,19 @@ service Inspector {
   // and what it offers, and whether the lock fits. It reads the server's disk
   // alone: nothing is resolved or fetched, and nothing goes online.
   rpc ListPackages(Empty) returns (PackageList);
+
+  // ---- Signals of a bus (CAPABILITY_BUS_DECODE) ----
+  // Which DBC decodes which bus: those of looper.toml first. Free.
+  rpc ListBusDecoders(ListBusDecodersRequest) returns (BusDecoderList);
+  // Decode a CAN bus with a DBC on the server's disk, also what ran before:
+  // its signals are channels at once. It stays for this server, over
+  // restarts, each of which reads the file anew. Not accepted with the
+  // sentence for a file that cannot be read, a bus that is no CAN bus or a
+  // name that is there already.
+  rpc AddBusDecoder(AddBusDecoderRequest) returns (BusDecoderReply);
+  // Take a decoder and its channels away. One of looper.toml is back at the
+  // next start.
+  rpc RemoveBusDecoder(RemoveBusDecoderRequest) returns (BusDecoderReply);
 
   // ---- Server ----
   // Trade a pairing code for a token. Only over TLS, on a server that
@@ -2620,10 +2655,87 @@ message ChannelView {
   // writes it." for an output.
   uint64 read_period_us = 17;
   string read_period_text = 18;
+  // Set when the server decodes the channel from the frames of a bus
+  // (CAPABILITY_BUS_DECODE). The simulation does not know such a channel: it
+  // takes no signal, and no graph, chain or trigger reads it.
+  BusSignalSource bus_signal = 19;
+}
+
+// The signal of a DBC a channel is, and the frame it comes from.
+message BusSignalSource {
+  uint32 decoder_id = 1;
+  uint32 bus_id = 2;
+  string message_name = 3;
+  string signal_name = 4;
+  uint32 address = 5;
+  bool extended = 6;              // a 29-bit identifier
+  optional double minimum = 7;    // unset where the DBC gives no range
+  optional double maximum = 8;
+  // "only while Mode is 1"; empty for a signal every frame carries. While it
+  // is not there the channel keeps its last value and gives no sample.
+  string multiplex_text = 9;
 }
 
 message ChannelList {
   repeated ChannelView channels = 1;
+}
+
+// Which frames a decoder reads, seen from the firmware.
+enum BusDecoderDirection {
+  BUS_DECODER_DIRECTION_UNSPECIFIED = 0;   // as SENT
+  BUS_DECODER_DIRECTION_SENT = 1;
+  BUS_DECODER_DIRECTION_RECEIVED = 2;
+  BUS_DECODER_DIRECTION_BOTH = 3;
+}
+
+message ListBusDecodersRequest {}
+
+message AddBusDecoderRequest {
+  uint32 bus_id = 1;
+  string path = 2;                // a DBC on the server's disk, as ReadDbc takes it
+  BusDecoderDirection direction = 3;
+  repeated string messages = 4;   // only these; empty: every message
+  // In front of every channel's name with a dot: "hv" gives
+  // "hv.Status.Voltage". Empty: "Status.Voltage".
+  string prefix = 5;
+}
+
+message RemoveBusDecoderRequest {
+  uint32 decoder_id = 1;
+}
+
+// A DBC on a bus and what became of it.
+message BusDecoderView {
+  uint32 decoder_id = 1;          // of this start; a restart numbers anew
+  uint32 bus_id = 2;              // 0: looper.toml names a bus there is not
+  string path = 3;                // where the server read the file
+  BusDecoderDirection direction = 4;
+  bool from_definition = 5;       // [[can.decode]] of looper.toml
+  repeated uint32 channel_ids = 6;   // its signals; empty when it decodes nothing
+  // Since the recording began: frames whose signals were read, frames whose
+  // identifier the DBC does not have, and decoded frames with fewer bytes
+  // than the DBC says.
+  uint64 decoded_frames = 7;
+  uint64 unknown_frames = 8;
+  uint64 short_frames = 9;
+  // "12 messages, 48 signals; 3 frames were shorter than HV-App.dbc says", or
+  // the sentence why a restart could not make it again.
+  string text = 10;
+  repeated string messages = 11;  // as asked for; empty: every message
+  string prefix = 12;
+}
+
+message BusDecoderList {
+  repeated BusDecoderView decoders = 1;
+  // Rises whenever a decoder comes or goes, and with every restart: the
+  // channels are then others.
+  uint64 revision = 2;
+}
+
+message BusDecoderReply {
+  bool accepted = 1;
+  string refusal_text = 2;        // why not; empty when accepted
+  BusDecoderView decoder = 3;     // the one added or taken away
 }
 
 message SignalRequest {
@@ -3430,7 +3542,10 @@ message Enumerator { int64 value = 1; string name = 2; }
 
 message VariableCatalogue {
   repeated VariableView variables = 1;
-  // Why there is no catalogue, empty when there is one.
+  // Why there is no catalogue, empty when there is one: the build has no
+  // debug information, say. A simulation that ended before it could be asked,
+  // as while another client restarts it, fails the call with UNAVAILABLE
+  // instead (looper-srv#57): ask again.
   string unavailable_reason = 2;
 }
 
@@ -3672,6 +3787,10 @@ message CallTimingView {
   string shape = 9;
   // "adapter", "firmware", "device model", ...
   string origin = 10;
+  // Why the contract leaves this adapter function out ([not_modelled]), empty
+  // for every other. An entry with a reason was called all the same: the
+  // first call of each life is also a Fault of the source "not_modelled".
+  string not_modelled_reason = 11;
 }
 
 message TimingReportView {
@@ -4865,6 +4984,56 @@ message HotspotMatrixView {
   string state_text = 10;            // why there are no points; "" with points
 }
 
+message ModuleUsageRequest {
+  // Empty: every module. Else the modules it means: a module's path from the
+  // source root, a part of it ("general-nvm-storage" is every module in a
+  // folder of that name), or a layer ("layer:bsp").
+  string module = 1;
+  // The image this page shows, by its reference; empty: the one that runs (see ImageScope).
+  string image = 100;
+}
+
+enum ModuleUsageState {
+  MODULE_USAGE_STATE_NOT_COUNTED = 0;     // the build counted none of its public functions
+  MODULE_USAGE_STATE_NEVER_RAN = 1;       // it has public functions, and none ran
+  MODULE_USAGE_STATE_USED = 2;            // at least one ran
+  MODULE_USAGE_STATE_NOTHING_PUBLIC = 3;  // types, macros or data alone
+}
+
+message FunctionUsageView {
+  string name = 1;
+  string path = 2;
+  uint32 line = 3;
+  bool counted = 4;            // whether the build counted it; calls is 0 when not
+  uint64 calls = 5;            // whoever calls: its own module and pointers too
+  string calls_text = 6;
+}
+
+message ModuleUsageViewEntry {
+  string module_id = 1;        // "module:<path>", as a node of the graph
+  string name = 2;             // its path from the source root
+  string layer = 3;            // "" unassigned
+  ModuleUsageState state = 4;
+  string state_text = 5;       // "2 of 3 public functions ran, 1 204 calls"
+  uint32 public_functions = 6;
+  uint32 functions_run = 7;
+  uint64 calls = 8;            // of all its public functions
+  repeated FunctionUsageView functions = 9;   // called most first
+}
+
+message ModuleUsageView {
+  bool counting = 1;           // whether this build counts at all
+  IndexProgress progress = 2;  // modules may be missing until it is complete
+  // Whether any module asked for ran a public function: what a check of a
+  // module by its name asks.
+  bool used = 3;
+  repeated ModuleUsageViewEntry modules = 4;  // those that never ran first
+  string summary_text = 5;     // "1 of 4 modules never ran a public function"
+  uint64 since_us = 6;         // the simulated time the counts cover
+  uint64 at_us = 7;
+  string note = 8;             // why there is nothing, or not everything
+}
+
 message StackRequest {
   string context_id = 1;         // "" the main loop
   uint64 known_revision = 2;
@@ -5089,7 +5258,7 @@ message FindingList {
   bool unchanged = 2;
   repeated ArchitectureFinding findings = 3;
   bool complete = 4;
-  string note = 5;
+  string note = 5;             // one line per thing to know beside the findings
   repeated string fixed = 6;   // keys of accepted findings no longer found
 }
 
@@ -5110,12 +5279,25 @@ message LayerRuleView {
   repeated string patterns = 3;
   bool may_skip = 4;
   uint32 modules = 5;
+  // What no file of the layer may include, as the source writes it, and what
+  // it may not use: patterns; each hit is a finding (kinds "denied include",
+  // "denied symbol").
+  repeated string deny_includes = 6;
+  repeated string deny_symbols = 7;
 }
 
 message DependencyRuleView {
   string user = 1;             // "layer:app" or "module:app/blinker"
   string used = 2;
   string reason = 3;
+}
+
+// Functions only some files may call ([[callers]]); every other call the code
+// names is a finding (kind "denied caller").
+message CallerRuleView {
+  repeated string functions = 1;   // patterns of names
+  repeated string only_from = 2;   // patterns of files, from the source root
+  string reason = 3;               // stands in every finding
 }
 
 message ArchitectureRulesView {
@@ -5126,6 +5308,10 @@ message ArchitectureRulesView {
   repeated LayerRuleView layers = 5;
   repeated DependencyRuleView exceptions = 6;
   repeated DependencyRuleView prohibitions = 7;
+  repeated CallerRuleView callers = 8;
+  // What to know of the denied includes, symbols and callers beside the
+  // findings: a pattern that matches nothing, calls that are not seen.
+  repeated string notes = 9;
 }
 
 message RuleChange {
@@ -5144,6 +5330,9 @@ message RuleChange {
   string reason = 10;
   repeated string folders = 11;
   repeated string patterns = 12;
+  // What a layer to restore is denied (an undone "remove layer").
+  repeated string deny_includes = 13;
+  repeated string deny_symbols = 14;
 }
 
 message RuleChangeRequest {
@@ -5548,6 +5737,8 @@ message InterruptSourceView {
   // Step 2: the CPU load under the time model cycles (CAPABILITY_CYCLES).
   uint32 load_permille = 30;
   string load_text = 31;         // "3.2 % CPU"
+  // looper-srv#110: the priority as the project states it, which the number alone does not say.
+  string priority_text = 32;     // "priority 3", or a PIC32's "IPL 3, subpriority 0"
 }
 
 // The global lock (PRIMASK) in this life.
@@ -6216,6 +6407,14 @@ message DbcMessageView {
   uint32 length = 4;         // bytes
   uint64 cycle_us = 5;       // GenMsgCycleTime; 0: not given
   repeated DbcSignalView signals = 6;
+  // Why its signals cannot be decoded from a frame, with the line of the file;
+  // empty: they can. The layout below is as the DBC gives it either way.
+  string problem = 7;
+}
+enum DbcValueType {
+  DBC_VALUE_TYPE_INTEGER = 0;    // a whole number; is_signed says which
+  DBC_VALUE_TYPE_FLOAT32 = 1;    // IEEE 754; from SIG_VALTYPE_
+  DBC_VALUE_TYPE_FLOAT64 = 2;
 }
 
 message DbcSignalView {
@@ -6229,6 +6428,16 @@ message DbcSignalView {
   string unit = 8;
   optional double minimum = 9;   // absent: the DBC gives no range
   optional double maximum = 10;
+  bool is_multiplexer = 11;      // its raw number says which other signals the message carries
+  // When the signal is in its message; empty: always. With several, while any holds.
+  repeated MultiplexRange multiplexed_by = 12;
+  DbcValueType value_type = 13;
+}
+// While the raw number of `switch_name` is in this range, both ends included.
+message MultiplexRange {
+  string switch_name = 1;        // empty: the file does not say which; DbcMessageView.problem does
+  uint64 from = 2;
+  uint64 to = 3;
 }
 
 // A table file to read for a Table generator (ReadTable). The first column
@@ -8117,4 +8326,11 @@ message DisplayFrame {
   // Rows one byte of the chip's RAM spans: 8 for an SSD1306's pages (glass
   // row y lies in page y / 8, bit y % 8 before remapping), 0 for a RAM in rows.
   uint32 rows_per_byte = 12;
+  // How the firmware writes it, in simulated time and ready to show:
+  // "24 frames/s · last frame at 12.345 s", "last frame at 12.345 s" for a
+  // single one, "no new frame since 12.345 s" a second after the last,
+  // "simulation halted · last frame at 12.345 s". Empty before the first
+  // frame. WatchDisplay sends the picture once more when this changes in
+  // kind, so that a rate does not outlive the writing.
+  string rate_text = 13;
 }

@@ -133,6 +133,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_DEVICE_REGISTERS: _ClassVar[Capability]
     CAPABILITY_PWM_LEGS: _ClassVar[Capability]
     CAPABILITY_PACKAGES: _ClassVar[Capability]
+    CAPABILITY_BUS_DECODE: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -346,6 +347,13 @@ class FlashActivity(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     FLASH_ACTIVITY_WRITE: _ClassVar[FlashActivity]
     FLASH_ACTIVITY_ERASE: _ClassVar[FlashActivity]
 
+class BusDecoderDirection(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    BUS_DECODER_DIRECTION_UNSPECIFIED: _ClassVar[BusDecoderDirection]
+    BUS_DECODER_DIRECTION_SENT: _ClassVar[BusDecoderDirection]
+    BUS_DECODER_DIRECTION_RECEIVED: _ClassVar[BusDecoderDirection]
+    BUS_DECODER_DIRECTION_BOTH: _ClassVar[BusDecoderDirection]
+
 class PinPull(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     PIN_PULL_NONE: _ClassVar[PinPull]
@@ -507,6 +515,13 @@ class FrameBytes(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     FRAME_BYTES_HOST_SU: _ClassVar[FrameBytes]
     FRAME_BYTES_HOST_MEASURED: _ClassVar[FrameBytes]
 
+class ModuleUsageState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    MODULE_USAGE_STATE_NOT_COUNTED: _ClassVar[ModuleUsageState]
+    MODULE_USAGE_STATE_NEVER_RAN: _ClassVar[ModuleUsageState]
+    MODULE_USAGE_STATE_USED: _ClassVar[ModuleUsageState]
+    MODULE_USAGE_STATE_NOTHING_PUBLIC: _ClassVar[ModuleUsageState]
+
 class MemberAccess(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     MEMBER_ACCESS_PUBLIC: _ClassVar[MemberAccess]
@@ -595,6 +610,12 @@ class DmaGuard(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 class RaceStrategy(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     RACE_STRATEGY_ROUND_ROBIN: _ClassVar[RaceStrategy]
+
+class DbcValueType(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    DBC_VALUE_TYPE_INTEGER: _ClassVar[DbcValueType]
+    DBC_VALUE_TYPE_FLOAT32: _ClassVar[DbcValueType]
+    DBC_VALUE_TYPE_FLOAT64: _ClassVar[DbcValueType]
 
 class SwitchReason(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -869,6 +890,7 @@ CAPABILITY_SCENARIOS: Capability
 CAPABILITY_DEVICE_REGISTERS: Capability
 CAPABILITY_PWM_LEGS: Capability
 CAPABILITY_PACKAGES: Capability
+CAPABILITY_BUS_DECODE: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -1006,6 +1028,10 @@ HEADER_STATE_NO_HEADER: HeaderState
 FLASH_ACTIVITY_ANY: FlashActivity
 FLASH_ACTIVITY_WRITE: FlashActivity
 FLASH_ACTIVITY_ERASE: FlashActivity
+BUS_DECODER_DIRECTION_UNSPECIFIED: BusDecoderDirection
+BUS_DECODER_DIRECTION_SENT: BusDecoderDirection
+BUS_DECODER_DIRECTION_RECEIVED: BusDecoderDirection
+BUS_DECODER_DIRECTION_BOTH: BusDecoderDirection
 PIN_PULL_NONE: PinPull
 PIN_PULL_UP: PinPull
 PIN_PULL_DOWN: PinPull
@@ -1113,6 +1139,10 @@ FRAME_BYTES_NONE: FrameBytes
 FRAME_BYTES_TARGET: FrameBytes
 FRAME_BYTES_HOST_SU: FrameBytes
 FRAME_BYTES_HOST_MEASURED: FrameBytes
+MODULE_USAGE_STATE_NOT_COUNTED: ModuleUsageState
+MODULE_USAGE_STATE_NEVER_RAN: ModuleUsageState
+MODULE_USAGE_STATE_USED: ModuleUsageState
+MODULE_USAGE_STATE_NOTHING_PUBLIC: ModuleUsageState
 MEMBER_ACCESS_PUBLIC: MemberAccess
 MEMBER_ACCESS_PROTECTED: MemberAccess
 MEMBER_ACCESS_PRIVATE: MemberAccess
@@ -1163,6 +1193,9 @@ DMA_GUARD_DEBUGGER: DmaGuard
 DMA_GUARD_STACK: DmaGuard
 DMA_GUARD_LOCKED: DmaGuard
 RACE_STRATEGY_ROUND_ROBIN: RaceStrategy
+DBC_VALUE_TYPE_INTEGER: DbcValueType
+DBC_VALUE_TYPE_FLOAT32: DbcValueType
+DBC_VALUE_TYPE_FLOAT64: DbcValueType
 SWITCH_REASON_UNSPECIFIED: SwitchReason
 SWITCH_REASON_YIELD: SwitchReason
 SWITCH_REASON_BLOCK: SwitchReason
@@ -1302,7 +1335,7 @@ class When(_message.Message):
     def __init__(self, at_us: _Optional[int] = ..., after_us: _Optional[int] = ..., allow_late: _Optional[bool] = ...) -> None: ...
 
 class Description(_message.Message):
-    __slots__ = ("contract_version", "firmware_name", "reads_the_build", "definition_path", "capabilities", "retention_us", "max_events_per_batch", "mode", "mode_text", "input_text", "license", "refused_calls", "server_id", "instance_id", "started_at_unix_ms", "started_text", "started_by", "owner_pid", "started_by_text", "started_by_short_text", "lifetime_text", "clients", "clients_text", "clients_short_text", "mode_short_text", "definition_text", "host_text", "server_version_text", "compatible", "compatibility_text", "token_required", "tls", "certificate_sha256", "time_models")
+    __slots__ = ("contract_version", "firmware_name", "reads_the_build", "definition_path", "capabilities", "retention_us", "max_events_per_batch", "mode", "mode_text", "input_text", "license", "refused_calls", "server_id", "instance_id", "started_at_unix_ms", "started_text", "started_by", "owner_pid", "started_by_text", "started_by_short_text", "lifetime_text", "clients", "clients_text", "clients_short_text", "mode_short_text", "definition_text", "host_text", "server_version_text", "compatible", "compatibility_text", "token_required", "tls", "certificate_sha256", "public_address", "time_models")
     CONTRACT_VERSION_FIELD_NUMBER: _ClassVar[int]
     FIRMWARE_NAME_FIELD_NUMBER: _ClassVar[int]
     READS_THE_BUILD_FIELD_NUMBER: _ClassVar[int]
@@ -1336,6 +1369,7 @@ class Description(_message.Message):
     TOKEN_REQUIRED_FIELD_NUMBER: _ClassVar[int]
     TLS_FIELD_NUMBER: _ClassVar[int]
     CERTIFICATE_SHA256_FIELD_NUMBER: _ClassVar[int]
+    PUBLIC_ADDRESS_FIELD_NUMBER: _ClassVar[int]
     TIME_MODELS_FIELD_NUMBER: _ClassVar[int]
     contract_version: ContractVersion
     firmware_name: str
@@ -1370,8 +1404,9 @@ class Description(_message.Message):
     token_required: bool
     tls: bool
     certificate_sha256: str
+    public_address: str
     time_models: _containers.RepeatedCompositeFieldContainer[TimeModelView]
-    def __init__(self, contract_version: _Optional[_Union[ContractVersion, str]] = ..., firmware_name: _Optional[str] = ..., reads_the_build: _Optional[bool] = ..., definition_path: _Optional[str] = ..., capabilities: _Optional[_Iterable[_Union[Capability, str]]] = ..., retention_us: _Optional[int] = ..., max_events_per_batch: _Optional[int] = ..., mode: _Optional[_Union[ServerMode, str]] = ..., mode_text: _Optional[str] = ..., input_text: _Optional[str] = ..., license: _Optional[_Union[LicenseView, _Mapping]] = ..., refused_calls: _Optional[_Iterable[_Union[RefusedCall, _Mapping]]] = ..., server_id: _Optional[str] = ..., instance_id: _Optional[str] = ..., started_at_unix_ms: _Optional[int] = ..., started_text: _Optional[str] = ..., started_by: _Optional[_Union[StartedBy, str]] = ..., owner_pid: _Optional[int] = ..., started_by_text: _Optional[str] = ..., started_by_short_text: _Optional[str] = ..., lifetime_text: _Optional[str] = ..., clients: _Optional[int] = ..., clients_text: _Optional[str] = ..., clients_short_text: _Optional[str] = ..., mode_short_text: _Optional[str] = ..., definition_text: _Optional[str] = ..., host_text: _Optional[str] = ..., server_version_text: _Optional[str] = ..., compatible: _Optional[bool] = ..., compatibility_text: _Optional[str] = ..., token_required: _Optional[bool] = ..., tls: _Optional[bool] = ..., certificate_sha256: _Optional[str] = ..., time_models: _Optional[_Iterable[_Union[TimeModelView, _Mapping]]] = ...) -> None: ...
+    def __init__(self, contract_version: _Optional[_Union[ContractVersion, str]] = ..., firmware_name: _Optional[str] = ..., reads_the_build: _Optional[bool] = ..., definition_path: _Optional[str] = ..., capabilities: _Optional[_Iterable[_Union[Capability, str]]] = ..., retention_us: _Optional[int] = ..., max_events_per_batch: _Optional[int] = ..., mode: _Optional[_Union[ServerMode, str]] = ..., mode_text: _Optional[str] = ..., input_text: _Optional[str] = ..., license: _Optional[_Union[LicenseView, _Mapping]] = ..., refused_calls: _Optional[_Iterable[_Union[RefusedCall, _Mapping]]] = ..., server_id: _Optional[str] = ..., instance_id: _Optional[str] = ..., started_at_unix_ms: _Optional[int] = ..., started_text: _Optional[str] = ..., started_by: _Optional[_Union[StartedBy, str]] = ..., owner_pid: _Optional[int] = ..., started_by_text: _Optional[str] = ..., started_by_short_text: _Optional[str] = ..., lifetime_text: _Optional[str] = ..., clients: _Optional[int] = ..., clients_text: _Optional[str] = ..., clients_short_text: _Optional[str] = ..., mode_short_text: _Optional[str] = ..., definition_text: _Optional[str] = ..., host_text: _Optional[str] = ..., server_version_text: _Optional[str] = ..., compatible: _Optional[bool] = ..., compatibility_text: _Optional[str] = ..., token_required: _Optional[bool] = ..., tls: _Optional[bool] = ..., certificate_sha256: _Optional[str] = ..., public_address: _Optional[str] = ..., time_models: _Optional[_Iterable[_Union[TimeModelView, _Mapping]]] = ...) -> None: ...
 
 class TimeModelView(_message.Message):
     __slots__ = ("name", "description_text", "source_text", "source_path", "built_in", "parameters", "problem_text")
@@ -3331,7 +3366,7 @@ class SignalView(_message.Message):
     def __init__(self, waveform: _Optional[str] = ..., amplitude: _Optional[float] = ..., offset: _Optional[float] = ..., frequency_hz: _Optional[float] = ..., phase_degrees: _Optional[float] = ..., duty: _Optional[float] = ..., low: _Optional[float] = ..., high: _Optional[float] = ..., rectification: _Optional[str] = ..., sweep_from_hz: _Optional[float] = ..., sweep_to_hz: _Optional[float] = ..., sweep_seconds: _Optional[float] = ..., sweep_spacing: _Optional[str] = ..., sweep_end: _Optional[str] = ..., table_times: _Optional[_Iterable[float]] = ..., table_values: _Optional[_Iterable[float]] = ..., table_between: _Optional[str] = ..., table_end: _Optional[str] = ..., table_time_scale: _Optional[float] = ...) -> None: ...
 
 class ChannelView(_message.Message):
-    __slots__ = ("channel_id", "name", "unit", "direction", "value", "is_drivable", "signal", "is_silent", "display_value", "is_driven_by_graph", "is_settable", "settable_text", "value_text", "last_writer_text", "last_written_us", "last_writer_node_key", "read_period_us", "read_period_text")
+    __slots__ = ("channel_id", "name", "unit", "direction", "value", "is_drivable", "signal", "is_silent", "display_value", "is_driven_by_graph", "is_settable", "settable_text", "value_text", "last_writer_text", "last_written_us", "last_writer_node_key", "read_period_us", "read_period_text", "bus_signal")
     CHANNEL_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     UNIT_FIELD_NUMBER: _ClassVar[int]
@@ -3350,6 +3385,7 @@ class ChannelView(_message.Message):
     LAST_WRITER_NODE_KEY_FIELD_NUMBER: _ClassVar[int]
     READ_PERIOD_US_FIELD_NUMBER: _ClassVar[int]
     READ_PERIOD_TEXT_FIELD_NUMBER: _ClassVar[int]
+    BUS_SIGNAL_FIELD_NUMBER: _ClassVar[int]
     channel_id: int
     name: str
     unit: str
@@ -3368,13 +3404,106 @@ class ChannelView(_message.Message):
     last_writer_node_key: str
     read_period_us: int
     read_period_text: str
-    def __init__(self, channel_id: _Optional[int] = ..., name: _Optional[str] = ..., unit: _Optional[str] = ..., direction: _Optional[str] = ..., value: _Optional[float] = ..., is_drivable: _Optional[bool] = ..., signal: _Optional[_Union[SignalView, _Mapping]] = ..., is_silent: _Optional[bool] = ..., display_value: _Optional[str] = ..., is_driven_by_graph: _Optional[bool] = ..., is_settable: _Optional[bool] = ..., settable_text: _Optional[str] = ..., value_text: _Optional[str] = ..., last_writer_text: _Optional[str] = ..., last_written_us: _Optional[int] = ..., last_writer_node_key: _Optional[str] = ..., read_period_us: _Optional[int] = ..., read_period_text: _Optional[str] = ...) -> None: ...
+    bus_signal: BusSignalSource
+    def __init__(self, channel_id: _Optional[int] = ..., name: _Optional[str] = ..., unit: _Optional[str] = ..., direction: _Optional[str] = ..., value: _Optional[float] = ..., is_drivable: _Optional[bool] = ..., signal: _Optional[_Union[SignalView, _Mapping]] = ..., is_silent: _Optional[bool] = ..., display_value: _Optional[str] = ..., is_driven_by_graph: _Optional[bool] = ..., is_settable: _Optional[bool] = ..., settable_text: _Optional[str] = ..., value_text: _Optional[str] = ..., last_writer_text: _Optional[str] = ..., last_written_us: _Optional[int] = ..., last_writer_node_key: _Optional[str] = ..., read_period_us: _Optional[int] = ..., read_period_text: _Optional[str] = ..., bus_signal: _Optional[_Union[BusSignalSource, _Mapping]] = ...) -> None: ...
+
+class BusSignalSource(_message.Message):
+    __slots__ = ("decoder_id", "bus_id", "message_name", "signal_name", "address", "extended", "minimum", "maximum", "multiplex_text")
+    DECODER_ID_FIELD_NUMBER: _ClassVar[int]
+    BUS_ID_FIELD_NUMBER: _ClassVar[int]
+    MESSAGE_NAME_FIELD_NUMBER: _ClassVar[int]
+    SIGNAL_NAME_FIELD_NUMBER: _ClassVar[int]
+    ADDRESS_FIELD_NUMBER: _ClassVar[int]
+    EXTENDED_FIELD_NUMBER: _ClassVar[int]
+    MINIMUM_FIELD_NUMBER: _ClassVar[int]
+    MAXIMUM_FIELD_NUMBER: _ClassVar[int]
+    MULTIPLEX_TEXT_FIELD_NUMBER: _ClassVar[int]
+    decoder_id: int
+    bus_id: int
+    message_name: str
+    signal_name: str
+    address: int
+    extended: bool
+    minimum: float
+    maximum: float
+    multiplex_text: str
+    def __init__(self, decoder_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., message_name: _Optional[str] = ..., signal_name: _Optional[str] = ..., address: _Optional[int] = ..., extended: _Optional[bool] = ..., minimum: _Optional[float] = ..., maximum: _Optional[float] = ..., multiplex_text: _Optional[str] = ...) -> None: ...
 
 class ChannelList(_message.Message):
     __slots__ = ("channels",)
     CHANNELS_FIELD_NUMBER: _ClassVar[int]
     channels: _containers.RepeatedCompositeFieldContainer[ChannelView]
     def __init__(self, channels: _Optional[_Iterable[_Union[ChannelView, _Mapping]]] = ...) -> None: ...
+
+class ListBusDecodersRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class AddBusDecoderRequest(_message.Message):
+    __slots__ = ("bus_id", "path", "direction", "messages", "prefix")
+    BUS_ID_FIELD_NUMBER: _ClassVar[int]
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    DIRECTION_FIELD_NUMBER: _ClassVar[int]
+    MESSAGES_FIELD_NUMBER: _ClassVar[int]
+    PREFIX_FIELD_NUMBER: _ClassVar[int]
+    bus_id: int
+    path: str
+    direction: BusDecoderDirection
+    messages: _containers.RepeatedScalarFieldContainer[str]
+    prefix: str
+    def __init__(self, bus_id: _Optional[int] = ..., path: _Optional[str] = ..., direction: _Optional[_Union[BusDecoderDirection, str]] = ..., messages: _Optional[_Iterable[str]] = ..., prefix: _Optional[str] = ...) -> None: ...
+
+class RemoveBusDecoderRequest(_message.Message):
+    __slots__ = ("decoder_id",)
+    DECODER_ID_FIELD_NUMBER: _ClassVar[int]
+    decoder_id: int
+    def __init__(self, decoder_id: _Optional[int] = ...) -> None: ...
+
+class BusDecoderView(_message.Message):
+    __slots__ = ("decoder_id", "bus_id", "path", "direction", "from_definition", "channel_ids", "decoded_frames", "unknown_frames", "short_frames", "text", "messages", "prefix")
+    DECODER_ID_FIELD_NUMBER: _ClassVar[int]
+    BUS_ID_FIELD_NUMBER: _ClassVar[int]
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    DIRECTION_FIELD_NUMBER: _ClassVar[int]
+    FROM_DEFINITION_FIELD_NUMBER: _ClassVar[int]
+    CHANNEL_IDS_FIELD_NUMBER: _ClassVar[int]
+    DECODED_FRAMES_FIELD_NUMBER: _ClassVar[int]
+    UNKNOWN_FRAMES_FIELD_NUMBER: _ClassVar[int]
+    SHORT_FRAMES_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    MESSAGES_FIELD_NUMBER: _ClassVar[int]
+    PREFIX_FIELD_NUMBER: _ClassVar[int]
+    decoder_id: int
+    bus_id: int
+    path: str
+    direction: BusDecoderDirection
+    from_definition: bool
+    channel_ids: _containers.RepeatedScalarFieldContainer[int]
+    decoded_frames: int
+    unknown_frames: int
+    short_frames: int
+    text: str
+    messages: _containers.RepeatedScalarFieldContainer[str]
+    prefix: str
+    def __init__(self, decoder_id: _Optional[int] = ..., bus_id: _Optional[int] = ..., path: _Optional[str] = ..., direction: _Optional[_Union[BusDecoderDirection, str]] = ..., from_definition: _Optional[bool] = ..., channel_ids: _Optional[_Iterable[int]] = ..., decoded_frames: _Optional[int] = ..., unknown_frames: _Optional[int] = ..., short_frames: _Optional[int] = ..., text: _Optional[str] = ..., messages: _Optional[_Iterable[str]] = ..., prefix: _Optional[str] = ...) -> None: ...
+
+class BusDecoderList(_message.Message):
+    __slots__ = ("decoders", "revision")
+    DECODERS_FIELD_NUMBER: _ClassVar[int]
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    decoders: _containers.RepeatedCompositeFieldContainer[BusDecoderView]
+    revision: int
+    def __init__(self, decoders: _Optional[_Iterable[_Union[BusDecoderView, _Mapping]]] = ..., revision: _Optional[int] = ...) -> None: ...
+
+class BusDecoderReply(_message.Message):
+    __slots__ = ("accepted", "refusal_text", "decoder")
+    ACCEPTED_FIELD_NUMBER: _ClassVar[int]
+    REFUSAL_TEXT_FIELD_NUMBER: _ClassVar[int]
+    DECODER_FIELD_NUMBER: _ClassVar[int]
+    accepted: bool
+    refusal_text: str
+    decoder: BusDecoderView
+    def __init__(self, accepted: _Optional[bool] = ..., refusal_text: _Optional[str] = ..., decoder: _Optional[_Union[BusDecoderView, _Mapping]] = ...) -> None: ...
 
 class SignalRequest(_message.Message):
     __slots__ = ("channel_id", "signal", "when")
@@ -4358,7 +4487,7 @@ class TimelineRequest(_message.Message):
     def __init__(self, window_us: _Optional[int] = ...) -> None: ...
 
 class CallTimingView(_message.Message):
-    __slots__ = ("function", "calls", "answered_calls", "total_host_ns", "mean", "longest", "is_never_answered", "bands", "shape", "origin")
+    __slots__ = ("function", "calls", "answered_calls", "total_host_ns", "mean", "longest", "is_never_answered", "bands", "shape", "origin", "not_modelled_reason")
     FUNCTION_FIELD_NUMBER: _ClassVar[int]
     CALLS_FIELD_NUMBER: _ClassVar[int]
     ANSWERED_CALLS_FIELD_NUMBER: _ClassVar[int]
@@ -4369,6 +4498,7 @@ class CallTimingView(_message.Message):
     BANDS_FIELD_NUMBER: _ClassVar[int]
     SHAPE_FIELD_NUMBER: _ClassVar[int]
     ORIGIN_FIELD_NUMBER: _ClassVar[int]
+    NOT_MODELLED_REASON_FIELD_NUMBER: _ClassVar[int]
     function: str
     calls: int
     answered_calls: int
@@ -4379,7 +4509,8 @@ class CallTimingView(_message.Message):
     bands: _containers.RepeatedScalarFieldContainer[int]
     shape: str
     origin: str
-    def __init__(self, function: _Optional[str] = ..., calls: _Optional[int] = ..., answered_calls: _Optional[int] = ..., total_host_ns: _Optional[int] = ..., mean: _Optional[str] = ..., longest: _Optional[str] = ..., is_never_answered: _Optional[bool] = ..., bands: _Optional[_Iterable[int]] = ..., shape: _Optional[str] = ..., origin: _Optional[str] = ...) -> None: ...
+    not_modelled_reason: str
+    def __init__(self, function: _Optional[str] = ..., calls: _Optional[int] = ..., answered_calls: _Optional[int] = ..., total_host_ns: _Optional[int] = ..., mean: _Optional[str] = ..., longest: _Optional[str] = ..., is_never_answered: _Optional[bool] = ..., bands: _Optional[_Iterable[int]] = ..., shape: _Optional[str] = ..., origin: _Optional[str] = ..., not_modelled_reason: _Optional[str] = ...) -> None: ...
 
 class TimingReportView(_message.Message):
     __slots__ = ("entries", "heaviest_host_ns")
@@ -6099,6 +6230,72 @@ class HotspotMatrixView(_message.Message):
     state_text: str
     def __init__(self, revision: _Optional[int] = ..., unchanged: _Optional[bool] = ..., cognitive_limit: _Optional[float] = ..., cognitive_limit_text: _Optional[str] = ..., rate_limit: _Optional[float] = ..., rate_limit_text: _Optional[str] = ..., quadrants: _Optional[_Iterable[_Union[HotspotQuadrant, _Mapping]]] = ..., points: _Optional[_Iterable[_Union[HotspotPoint, _Mapping]]] = ..., source_text: _Optional[str] = ..., state_text: _Optional[str] = ...) -> None: ...
 
+class ModuleUsageRequest(_message.Message):
+    __slots__ = ("module", "image")
+    MODULE_FIELD_NUMBER: _ClassVar[int]
+    IMAGE_FIELD_NUMBER: _ClassVar[int]
+    module: str
+    image: str
+    def __init__(self, module: _Optional[str] = ..., image: _Optional[str] = ...) -> None: ...
+
+class FunctionUsageView(_message.Message):
+    __slots__ = ("name", "path", "line", "counted", "calls", "calls_text")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    LINE_FIELD_NUMBER: _ClassVar[int]
+    COUNTED_FIELD_NUMBER: _ClassVar[int]
+    CALLS_FIELD_NUMBER: _ClassVar[int]
+    CALLS_TEXT_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    path: str
+    line: int
+    counted: bool
+    calls: int
+    calls_text: str
+    def __init__(self, name: _Optional[str] = ..., path: _Optional[str] = ..., line: _Optional[int] = ..., counted: _Optional[bool] = ..., calls: _Optional[int] = ..., calls_text: _Optional[str] = ...) -> None: ...
+
+class ModuleUsageViewEntry(_message.Message):
+    __slots__ = ("module_id", "name", "layer", "state", "state_text", "public_functions", "functions_run", "calls", "functions")
+    MODULE_ID_FIELD_NUMBER: _ClassVar[int]
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    LAYER_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    STATE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PUBLIC_FUNCTIONS_FIELD_NUMBER: _ClassVar[int]
+    FUNCTIONS_RUN_FIELD_NUMBER: _ClassVar[int]
+    CALLS_FIELD_NUMBER: _ClassVar[int]
+    FUNCTIONS_FIELD_NUMBER: _ClassVar[int]
+    module_id: str
+    name: str
+    layer: str
+    state: ModuleUsageState
+    state_text: str
+    public_functions: int
+    functions_run: int
+    calls: int
+    functions: _containers.RepeatedCompositeFieldContainer[FunctionUsageView]
+    def __init__(self, module_id: _Optional[str] = ..., name: _Optional[str] = ..., layer: _Optional[str] = ..., state: _Optional[_Union[ModuleUsageState, str]] = ..., state_text: _Optional[str] = ..., public_functions: _Optional[int] = ..., functions_run: _Optional[int] = ..., calls: _Optional[int] = ..., functions: _Optional[_Iterable[_Union[FunctionUsageView, _Mapping]]] = ...) -> None: ...
+
+class ModuleUsageView(_message.Message):
+    __slots__ = ("counting", "progress", "used", "modules", "summary_text", "since_us", "at_us", "note")
+    COUNTING_FIELD_NUMBER: _ClassVar[int]
+    PROGRESS_FIELD_NUMBER: _ClassVar[int]
+    USED_FIELD_NUMBER: _ClassVar[int]
+    MODULES_FIELD_NUMBER: _ClassVar[int]
+    SUMMARY_TEXT_FIELD_NUMBER: _ClassVar[int]
+    SINCE_US_FIELD_NUMBER: _ClassVar[int]
+    AT_US_FIELD_NUMBER: _ClassVar[int]
+    NOTE_FIELD_NUMBER: _ClassVar[int]
+    counting: bool
+    progress: IndexProgress
+    used: bool
+    modules: _containers.RepeatedCompositeFieldContainer[ModuleUsageViewEntry]
+    summary_text: str
+    since_us: int
+    at_us: int
+    note: str
+    def __init__(self, counting: _Optional[bool] = ..., progress: _Optional[_Union[IndexProgress, _Mapping]] = ..., used: _Optional[bool] = ..., modules: _Optional[_Iterable[_Union[ModuleUsageViewEntry, _Mapping]]] = ..., summary_text: _Optional[str] = ..., since_us: _Optional[int] = ..., at_us: _Optional[int] = ..., note: _Optional[str] = ...) -> None: ...
+
 class StackRequest(_message.Message):
     __slots__ = ("context_id", "known_revision", "image")
     CONTEXT_ID_FIELD_NUMBER: _ClassVar[int]
@@ -6498,18 +6695,22 @@ class PlaceList(_message.Message):
     def __init__(self, places: _Optional[_Iterable[_Union[CodePlace, _Mapping]]] = ...) -> None: ...
 
 class LayerRuleView(_message.Message):
-    __slots__ = ("name", "folders", "patterns", "may_skip", "modules")
+    __slots__ = ("name", "folders", "patterns", "may_skip", "modules", "deny_includes", "deny_symbols")
     NAME_FIELD_NUMBER: _ClassVar[int]
     FOLDERS_FIELD_NUMBER: _ClassVar[int]
     PATTERNS_FIELD_NUMBER: _ClassVar[int]
     MAY_SKIP_FIELD_NUMBER: _ClassVar[int]
     MODULES_FIELD_NUMBER: _ClassVar[int]
+    DENY_INCLUDES_FIELD_NUMBER: _ClassVar[int]
+    DENY_SYMBOLS_FIELD_NUMBER: _ClassVar[int]
     name: str
     folders: _containers.RepeatedScalarFieldContainer[str]
     patterns: _containers.RepeatedScalarFieldContainer[str]
     may_skip: bool
     modules: int
-    def __init__(self, name: _Optional[str] = ..., folders: _Optional[_Iterable[str]] = ..., patterns: _Optional[_Iterable[str]] = ..., may_skip: _Optional[bool] = ..., modules: _Optional[int] = ...) -> None: ...
+    deny_includes: _containers.RepeatedScalarFieldContainer[str]
+    deny_symbols: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, name: _Optional[str] = ..., folders: _Optional[_Iterable[str]] = ..., patterns: _Optional[_Iterable[str]] = ..., may_skip: _Optional[bool] = ..., modules: _Optional[int] = ..., deny_includes: _Optional[_Iterable[str]] = ..., deny_symbols: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class DependencyRuleView(_message.Message):
     __slots__ = ("user", "used", "reason")
@@ -6521,8 +6722,18 @@ class DependencyRuleView(_message.Message):
     reason: str
     def __init__(self, user: _Optional[str] = ..., used: _Optional[str] = ..., reason: _Optional[str] = ...) -> None: ...
 
+class CallerRuleView(_message.Message):
+    __slots__ = ("functions", "only_from", "reason")
+    FUNCTIONS_FIELD_NUMBER: _ClassVar[int]
+    ONLY_FROM_FIELD_NUMBER: _ClassVar[int]
+    REASON_FIELD_NUMBER: _ClassVar[int]
+    functions: _containers.RepeatedScalarFieldContainer[str]
+    only_from: _containers.RepeatedScalarFieldContainer[str]
+    reason: str
+    def __init__(self, functions: _Optional[_Iterable[str]] = ..., only_from: _Optional[_Iterable[str]] = ..., reason: _Optional[str] = ...) -> None: ...
+
 class ArchitectureRulesView(_message.Message):
-    __slots__ = ("revision", "path", "is_proposed", "problem", "layers", "exceptions", "prohibitions")
+    __slots__ = ("revision", "path", "is_proposed", "problem", "layers", "exceptions", "prohibitions", "callers", "notes")
     REVISION_FIELD_NUMBER: _ClassVar[int]
     PATH_FIELD_NUMBER: _ClassVar[int]
     IS_PROPOSED_FIELD_NUMBER: _ClassVar[int]
@@ -6530,6 +6741,8 @@ class ArchitectureRulesView(_message.Message):
     LAYERS_FIELD_NUMBER: _ClassVar[int]
     EXCEPTIONS_FIELD_NUMBER: _ClassVar[int]
     PROHIBITIONS_FIELD_NUMBER: _ClassVar[int]
+    CALLERS_FIELD_NUMBER: _ClassVar[int]
+    NOTES_FIELD_NUMBER: _ClassVar[int]
     revision: str
     path: str
     is_proposed: bool
@@ -6537,10 +6750,12 @@ class ArchitectureRulesView(_message.Message):
     layers: _containers.RepeatedCompositeFieldContainer[LayerRuleView]
     exceptions: _containers.RepeatedCompositeFieldContainer[DependencyRuleView]
     prohibitions: _containers.RepeatedCompositeFieldContainer[DependencyRuleView]
-    def __init__(self, revision: _Optional[str] = ..., path: _Optional[str] = ..., is_proposed: _Optional[bool] = ..., problem: _Optional[str] = ..., layers: _Optional[_Iterable[_Union[LayerRuleView, _Mapping]]] = ..., exceptions: _Optional[_Iterable[_Union[DependencyRuleView, _Mapping]]] = ..., prohibitions: _Optional[_Iterable[_Union[DependencyRuleView, _Mapping]]] = ...) -> None: ...
+    callers: _containers.RepeatedCompositeFieldContainer[CallerRuleView]
+    notes: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, revision: _Optional[str] = ..., path: _Optional[str] = ..., is_proposed: _Optional[bool] = ..., problem: _Optional[str] = ..., layers: _Optional[_Iterable[_Union[LayerRuleView, _Mapping]]] = ..., exceptions: _Optional[_Iterable[_Union[DependencyRuleView, _Mapping]]] = ..., prohibitions: _Optional[_Iterable[_Union[DependencyRuleView, _Mapping]]] = ..., callers: _Optional[_Iterable[_Union[CallerRuleView, _Mapping]]] = ..., notes: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class RuleChange(_message.Message):
-    __slots__ = ("operation", "layer", "name", "position", "folder", "pattern", "may_skip", "user", "used", "reason", "folders", "patterns")
+    __slots__ = ("operation", "layer", "name", "position", "folder", "pattern", "may_skip", "user", "used", "reason", "folders", "patterns", "deny_includes", "deny_symbols")
     OPERATION_FIELD_NUMBER: _ClassVar[int]
     LAYER_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
@@ -6553,6 +6768,8 @@ class RuleChange(_message.Message):
     REASON_FIELD_NUMBER: _ClassVar[int]
     FOLDERS_FIELD_NUMBER: _ClassVar[int]
     PATTERNS_FIELD_NUMBER: _ClassVar[int]
+    DENY_INCLUDES_FIELD_NUMBER: _ClassVar[int]
+    DENY_SYMBOLS_FIELD_NUMBER: _ClassVar[int]
     operation: str
     layer: str
     name: str
@@ -6565,7 +6782,9 @@ class RuleChange(_message.Message):
     reason: str
     folders: _containers.RepeatedScalarFieldContainer[str]
     patterns: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, operation: _Optional[str] = ..., layer: _Optional[str] = ..., name: _Optional[str] = ..., position: _Optional[int] = ..., folder: _Optional[str] = ..., pattern: _Optional[str] = ..., may_skip: _Optional[bool] = ..., user: _Optional[str] = ..., used: _Optional[str] = ..., reason: _Optional[str] = ..., folders: _Optional[_Iterable[str]] = ..., patterns: _Optional[_Iterable[str]] = ...) -> None: ...
+    deny_includes: _containers.RepeatedScalarFieldContainer[str]
+    deny_symbols: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, operation: _Optional[str] = ..., layer: _Optional[str] = ..., name: _Optional[str] = ..., position: _Optional[int] = ..., folder: _Optional[str] = ..., pattern: _Optional[str] = ..., may_skip: _Optional[bool] = ..., user: _Optional[str] = ..., used: _Optional[str] = ..., reason: _Optional[str] = ..., folders: _Optional[_Iterable[str]] = ..., patterns: _Optional[_Iterable[str]] = ..., deny_includes: _Optional[_Iterable[str]] = ..., deny_symbols: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class RuleChangeRequest(_message.Message):
     __slots__ = ("change", "base_revision", "dry_run", "image")
@@ -7038,7 +7257,7 @@ class EventRecordingRequest(_message.Message):
     def __init__(self, sources: _Optional[_Iterable[_Union[EventRecordingChoice, _Mapping]]] = ..., channels: _Optional[_Iterable[_Union[EventRecordingChoice, _Mapping]]] = ..., interrupt_ring: _Optional[int] = ..., dma_ring: _Optional[int] = ..., at_least: _Optional[bool] = ..., holder: _Optional[str] = ...) -> None: ...
 
 class InterruptSourceView(_message.Message):
-    __slots__ = ("source_id", "name", "kind_text", "line", "priority", "enabled", "pending", "handler", "raised", "handled", "lost", "latency_max_us", "latency_text", "duration_max_us", "duration_text", "host_text", "period_us", "is_raisable", "raised_by_race", "state_text", "latency_mean_us", "duration_mean_us", "rate_hz", "rate_text", "period_min_us", "period_max_us", "period_text", "host_max_ns", "host_column_text", "load_permille", "load_text")
+    __slots__ = ("source_id", "name", "kind_text", "line", "priority", "enabled", "pending", "handler", "raised", "handled", "lost", "latency_max_us", "latency_text", "duration_max_us", "duration_text", "host_text", "period_us", "is_raisable", "raised_by_race", "state_text", "latency_mean_us", "duration_mean_us", "rate_hz", "rate_text", "period_min_us", "period_max_us", "period_text", "host_max_ns", "host_column_text", "load_permille", "load_text", "priority_text")
     SOURCE_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     KIND_TEXT_FIELD_NUMBER: _ClassVar[int]
@@ -7070,6 +7289,7 @@ class InterruptSourceView(_message.Message):
     HOST_COLUMN_TEXT_FIELD_NUMBER: _ClassVar[int]
     LOAD_PERMILLE_FIELD_NUMBER: _ClassVar[int]
     LOAD_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PRIORITY_TEXT_FIELD_NUMBER: _ClassVar[int]
     source_id: int
     name: str
     kind_text: str
@@ -7101,7 +7321,8 @@ class InterruptSourceView(_message.Message):
     host_column_text: str
     load_permille: int
     load_text: str
-    def __init__(self, source_id: _Optional[int] = ..., name: _Optional[str] = ..., kind_text: _Optional[str] = ..., line: _Optional[int] = ..., priority: _Optional[int] = ..., enabled: _Optional[bool] = ..., pending: _Optional[bool] = ..., handler: _Optional[str] = ..., raised: _Optional[int] = ..., handled: _Optional[int] = ..., lost: _Optional[int] = ..., latency_max_us: _Optional[int] = ..., latency_text: _Optional[str] = ..., duration_max_us: _Optional[int] = ..., duration_text: _Optional[str] = ..., host_text: _Optional[str] = ..., period_us: _Optional[int] = ..., is_raisable: _Optional[bool] = ..., raised_by_race: _Optional[int] = ..., state_text: _Optional[str] = ..., latency_mean_us: _Optional[int] = ..., duration_mean_us: _Optional[int] = ..., rate_hz: _Optional[float] = ..., rate_text: _Optional[str] = ..., period_min_us: _Optional[int] = ..., period_max_us: _Optional[int] = ..., period_text: _Optional[str] = ..., host_max_ns: _Optional[int] = ..., host_column_text: _Optional[str] = ..., load_permille: _Optional[int] = ..., load_text: _Optional[str] = ...) -> None: ...
+    priority_text: str
+    def __init__(self, source_id: _Optional[int] = ..., name: _Optional[str] = ..., kind_text: _Optional[str] = ..., line: _Optional[int] = ..., priority: _Optional[int] = ..., enabled: _Optional[bool] = ..., pending: _Optional[bool] = ..., handler: _Optional[str] = ..., raised: _Optional[int] = ..., handled: _Optional[int] = ..., lost: _Optional[int] = ..., latency_max_us: _Optional[int] = ..., latency_text: _Optional[str] = ..., duration_max_us: _Optional[int] = ..., duration_text: _Optional[str] = ..., host_text: _Optional[str] = ..., period_us: _Optional[int] = ..., is_raisable: _Optional[bool] = ..., raised_by_race: _Optional[int] = ..., state_text: _Optional[str] = ..., latency_mean_us: _Optional[int] = ..., duration_mean_us: _Optional[int] = ..., rate_hz: _Optional[float] = ..., rate_text: _Optional[str] = ..., period_min_us: _Optional[int] = ..., period_max_us: _Optional[int] = ..., period_text: _Optional[str] = ..., host_max_ns: _Optional[int] = ..., host_column_text: _Optional[str] = ..., load_permille: _Optional[int] = ..., load_text: _Optional[str] = ..., priority_text: _Optional[str] = ...) -> None: ...
 
 class InterruptLockView(_message.Message):
     __slots__ = ("disabled_now", "sections", "longest_us", "longest_text", "longest_at_us", "longest_place", "total_us", "share_text", "limit_us", "limit_text", "state_text", "held_back")
@@ -8066,23 +8287,25 @@ class DbcView(_message.Message):
     def __init__(self, path: _Optional[str] = ..., problem: _Optional[str] = ..., messages: _Optional[_Iterable[_Union[DbcMessageView, _Mapping]]] = ...) -> None: ...
 
 class DbcMessageView(_message.Message):
-    __slots__ = ("name", "address", "extended", "length", "cycle_us", "signals")
+    __slots__ = ("name", "address", "extended", "length", "cycle_us", "signals", "problem")
     NAME_FIELD_NUMBER: _ClassVar[int]
     ADDRESS_FIELD_NUMBER: _ClassVar[int]
     EXTENDED_FIELD_NUMBER: _ClassVar[int]
     LENGTH_FIELD_NUMBER: _ClassVar[int]
     CYCLE_US_FIELD_NUMBER: _ClassVar[int]
     SIGNALS_FIELD_NUMBER: _ClassVar[int]
+    PROBLEM_FIELD_NUMBER: _ClassVar[int]
     name: str
     address: int
     extended: bool
     length: int
     cycle_us: int
     signals: _containers.RepeatedCompositeFieldContainer[DbcSignalView]
-    def __init__(self, name: _Optional[str] = ..., address: _Optional[int] = ..., extended: _Optional[bool] = ..., length: _Optional[int] = ..., cycle_us: _Optional[int] = ..., signals: _Optional[_Iterable[_Union[DbcSignalView, _Mapping]]] = ...) -> None: ...
+    problem: str
+    def __init__(self, name: _Optional[str] = ..., address: _Optional[int] = ..., extended: _Optional[bool] = ..., length: _Optional[int] = ..., cycle_us: _Optional[int] = ..., signals: _Optional[_Iterable[_Union[DbcSignalView, _Mapping]]] = ..., problem: _Optional[str] = ...) -> None: ...
 
 class DbcSignalView(_message.Message):
-    __slots__ = ("name", "start_bit", "length", "big_endian", "is_signed", "scale", "offset", "unit", "minimum", "maximum")
+    __slots__ = ("name", "start_bit", "length", "big_endian", "is_signed", "scale", "offset", "unit", "minimum", "maximum", "is_multiplexer", "multiplexed_by", "value_type")
     NAME_FIELD_NUMBER: _ClassVar[int]
     START_BIT_FIELD_NUMBER: _ClassVar[int]
     LENGTH_FIELD_NUMBER: _ClassVar[int]
@@ -8093,6 +8316,9 @@ class DbcSignalView(_message.Message):
     UNIT_FIELD_NUMBER: _ClassVar[int]
     MINIMUM_FIELD_NUMBER: _ClassVar[int]
     MAXIMUM_FIELD_NUMBER: _ClassVar[int]
+    IS_MULTIPLEXER_FIELD_NUMBER: _ClassVar[int]
+    MULTIPLEXED_BY_FIELD_NUMBER: _ClassVar[int]
+    VALUE_TYPE_FIELD_NUMBER: _ClassVar[int]
     name: str
     start_bit: int
     length: int
@@ -8103,7 +8329,19 @@ class DbcSignalView(_message.Message):
     unit: str
     minimum: float
     maximum: float
-    def __init__(self, name: _Optional[str] = ..., start_bit: _Optional[int] = ..., length: _Optional[int] = ..., big_endian: _Optional[bool] = ..., is_signed: _Optional[bool] = ..., scale: _Optional[float] = ..., offset: _Optional[float] = ..., unit: _Optional[str] = ..., minimum: _Optional[float] = ..., maximum: _Optional[float] = ...) -> None: ...
+    is_multiplexer: bool
+    multiplexed_by: _containers.RepeatedCompositeFieldContainer[MultiplexRange]
+    value_type: DbcValueType
+    def __init__(self, name: _Optional[str] = ..., start_bit: _Optional[int] = ..., length: _Optional[int] = ..., big_endian: _Optional[bool] = ..., is_signed: _Optional[bool] = ..., scale: _Optional[float] = ..., offset: _Optional[float] = ..., unit: _Optional[str] = ..., minimum: _Optional[float] = ..., maximum: _Optional[float] = ..., is_multiplexer: _Optional[bool] = ..., multiplexed_by: _Optional[_Iterable[_Union[MultiplexRange, _Mapping]]] = ..., value_type: _Optional[_Union[DbcValueType, str]] = ...) -> None: ...
+
+class MultiplexRange(_message.Message):
+    __slots__ = ("switch_name", "to")
+    SWITCH_NAME_FIELD_NUMBER: _ClassVar[int]
+    FROM_FIELD_NUMBER: _ClassVar[int]
+    TO_FIELD_NUMBER: _ClassVar[int]
+    switch_name: str
+    to: int
+    def __init__(self, switch_name: _Optional[str] = ..., to: _Optional[int] = ..., **kwargs) -> None: ...
 
 class TableRequest(_message.Message):
     __slots__ = ("path", "value_column", "max_error", "keep_every_point", "unit")
@@ -10204,7 +10442,7 @@ class DisplayWatch(_message.Message):
     def __init__(self, name: _Optional[str] = ..., max_frames_per_second: _Optional[int] = ...) -> None: ...
 
 class DisplayFrame(_message.Message):
-    __slots__ = ("name", "sim_us", "width", "height", "depth", "pixels", "display_on", "contrast", "inverted", "entire_on", "frames_written", "rows_per_byte")
+    __slots__ = ("name", "sim_us", "width", "height", "depth", "pixels", "display_on", "contrast", "inverted", "entire_on", "frames_written", "rows_per_byte", "rate_text")
     NAME_FIELD_NUMBER: _ClassVar[int]
     SIM_US_FIELD_NUMBER: _ClassVar[int]
     WIDTH_FIELD_NUMBER: _ClassVar[int]
@@ -10217,6 +10455,7 @@ class DisplayFrame(_message.Message):
     ENTIRE_ON_FIELD_NUMBER: _ClassVar[int]
     FRAMES_WRITTEN_FIELD_NUMBER: _ClassVar[int]
     ROWS_PER_BYTE_FIELD_NUMBER: _ClassVar[int]
+    RATE_TEXT_FIELD_NUMBER: _ClassVar[int]
     name: str
     sim_us: int
     width: int
@@ -10229,4 +10468,5 @@ class DisplayFrame(_message.Message):
     entire_on: bool
     frames_written: int
     rows_per_byte: int
-    def __init__(self, name: _Optional[str] = ..., sim_us: _Optional[int] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., depth: _Optional[int] = ..., pixels: _Optional[bytes] = ..., display_on: _Optional[bool] = ..., contrast: _Optional[int] = ..., inverted: _Optional[bool] = ..., entire_on: _Optional[bool] = ..., frames_written: _Optional[int] = ..., rows_per_byte: _Optional[int] = ...) -> None: ...
+    rate_text: str
+    def __init__(self, name: _Optional[str] = ..., sim_us: _Optional[int] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., depth: _Optional[int] = ..., pixels: _Optional[bytes] = ..., display_on: _Optional[bool] = ..., contrast: _Optional[int] = ..., inverted: _Optional[bool] = ..., entire_on: _Optional[bool] = ..., frames_written: _Optional[int] = ..., rows_per_byte: _Optional[int] = ..., rate_text: _Optional[str] = ...) -> None: ...
