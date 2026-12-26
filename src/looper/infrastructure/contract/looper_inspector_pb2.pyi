@@ -139,6 +139,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_PWM_LEG_TRIGGERS: _ClassVar[Capability]
     CAPABILITY_SCHEMATIC_VIEW: _ClassVar[Capability]
     CAPABILITY_SCHEMATIC_LIVE: _ClassVar[Capability]
+    CAPABILITY_FUZZING: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -846,6 +847,31 @@ class SchematicNetLevel(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SCHEMATIC_LEVEL_VALUE: _ClassVar[SchematicNetLevel]
     SCHEMATIC_LEVEL_TRAFFIC: _ClassVar[SchematicNetLevel]
     SCHEMATIC_LEVEL_FLOATING: _ClassVar[SchematicNetLevel]
+
+class FuzzPhase(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    FUZZ_PHASE_IDLE: _ClassVar[FuzzPhase]
+    FUZZ_PHASE_BUILDING: _ClassVar[FuzzPhase]
+    FUZZ_PHASE_PLAYING: _ClassVar[FuzzPhase]
+    FUZZ_PHASE_SEARCHING: _ClassVar[FuzzPhase]
+    FUZZ_PHASE_DONE: _ClassVar[FuzzPhase]
+    FUZZ_PHASE_FAILED: _ClassVar[FuzzPhase]
+
+class FindingState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    FINDING_STATE_KNOWN: _ClassVar[FindingState]
+    FINDING_STATE_NEW: _ClassVar[FindingState]
+    FINDING_STATE_FIXED: _ClassVar[FindingState]
+    FINDING_STATE_UNSURE: _ClassVar[FindingState]
+    FINDING_STATE_UNREADABLE: _ClassVar[FindingState]
+
+class ReplayPhase(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    REPLAY_PHASE_BUILDING: _ClassVar[ReplayPhase]
+    REPLAY_PHASE_RESTARTING: _ClassVar[ReplayPhase]
+    REPLAY_PHASE_HELD: _ClassVar[ReplayPhase]
+    REPLAY_PHASE_FAILED: _ClassVar[ReplayPhase]
+    REPLAY_PHASE_OVER: _ClassVar[ReplayPhase]
 CONTRACT_VERSION_UNSPECIFIED: ContractVersion
 CONTRACT_VERSION_CURRENT: ContractVersion
 REFUSAL_NONE: Refusal
@@ -952,6 +978,7 @@ CAPABILITY_BUS_ETHERNET: Capability
 CAPABILITY_PWM_LEG_TRIGGERS: Capability
 CAPABILITY_SCHEMATIC_VIEW: Capability
 CAPABILITY_SCHEMATIC_LIVE: Capability
+CAPABILITY_FUZZING: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -1389,6 +1416,22 @@ SCHEMATIC_LEVEL_TOGGLING: SchematicNetLevel
 SCHEMATIC_LEVEL_VALUE: SchematicNetLevel
 SCHEMATIC_LEVEL_TRAFFIC: SchematicNetLevel
 SCHEMATIC_LEVEL_FLOATING: SchematicNetLevel
+FUZZ_PHASE_IDLE: FuzzPhase
+FUZZ_PHASE_BUILDING: FuzzPhase
+FUZZ_PHASE_PLAYING: FuzzPhase
+FUZZ_PHASE_SEARCHING: FuzzPhase
+FUZZ_PHASE_DONE: FuzzPhase
+FUZZ_PHASE_FAILED: FuzzPhase
+FINDING_STATE_KNOWN: FindingState
+FINDING_STATE_NEW: FindingState
+FINDING_STATE_FIXED: FindingState
+FINDING_STATE_UNSURE: FindingState
+FINDING_STATE_UNREADABLE: FindingState
+REPLAY_PHASE_BUILDING: ReplayPhase
+REPLAY_PHASE_RESTARTING: ReplayPhase
+REPLAY_PHASE_HELD: ReplayPhase
+REPLAY_PHASE_FAILED: ReplayPhase
+REPLAY_PHASE_OVER: ReplayPhase
 
 class Empty(_message.Message):
     __slots__ = ()
@@ -10418,7 +10461,7 @@ class ScenarioRunList(_message.Message):
     def __init__(self, runs: _Optional[_Iterable[_Union[ScenarioRunView, _Mapping]]] = ...) -> None: ...
 
 class ScenarioRunView(_message.Message):
-    __slots__ = ("run_id", "name", "state_text", "done", "verdict", "points", "outcomes", "report_files")
+    __slots__ = ("run_id", "name", "state_text", "done", "verdict", "points", "outcomes", "report_files", "file", "ended_at_s", "failure")
     RUN_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     STATE_TEXT_FIELD_NUMBER: _ClassVar[int]
@@ -10427,6 +10470,9 @@ class ScenarioRunView(_message.Message):
     POINTS_FIELD_NUMBER: _ClassVar[int]
     OUTCOMES_FIELD_NUMBER: _ClassVar[int]
     REPORT_FILES_FIELD_NUMBER: _ClassVar[int]
+    FILE_FIELD_NUMBER: _ClassVar[int]
+    ENDED_AT_S_FIELD_NUMBER: _ClassVar[int]
+    FAILURE_FIELD_NUMBER: _ClassVar[int]
     run_id: int
     name: str
     state_text: str
@@ -10435,7 +10481,22 @@ class ScenarioRunView(_message.Message):
     points: _containers.RepeatedCompositeFieldContainer[SweepPoint]
     outcomes: _containers.RepeatedCompositeFieldContainer[ExpectationOutcome]
     report_files: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, run_id: _Optional[int] = ..., name: _Optional[str] = ..., state_text: _Optional[str] = ..., done: _Optional[bool] = ..., verdict: _Optional[_Union[RunVerdict, str]] = ..., points: _Optional[_Iterable[_Union[SweepPoint, _Mapping]]] = ..., outcomes: _Optional[_Iterable[_Union[ExpectationOutcome, _Mapping]]] = ..., report_files: _Optional[_Iterable[str]] = ...) -> None: ...
+    file: str
+    ended_at_s: int
+    failure: ScenarioFailure
+    def __init__(self, run_id: _Optional[int] = ..., name: _Optional[str] = ..., state_text: _Optional[str] = ..., done: _Optional[bool] = ..., verdict: _Optional[_Union[RunVerdict, str]] = ..., points: _Optional[_Iterable[_Union[SweepPoint, _Mapping]]] = ..., outcomes: _Optional[_Iterable[_Union[ExpectationOutcome, _Mapping]]] = ..., report_files: _Optional[_Iterable[str]] = ..., file: _Optional[str] = ..., ended_at_s: _Optional[int] = ..., failure: _Optional[_Union[ScenarioFailure, _Mapping]] = ...) -> None: ...
+
+class ScenarioFailure(_message.Message):
+    __slots__ = ("reason_text", "place", "fails_at_us", "frames")
+    REASON_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PLACE_FIELD_NUMBER: _ClassVar[int]
+    FAILS_AT_US_FIELD_NUMBER: _ClassVar[int]
+    FRAMES_FIELD_NUMBER: _ClassVar[int]
+    reason_text: str
+    place: CodePlace
+    fails_at_us: int
+    frames: _containers.RepeatedCompositeFieldContainer[DebugFrame]
+    def __init__(self, reason_text: _Optional[str] = ..., place: _Optional[_Union[CodePlace, _Mapping]] = ..., fails_at_us: _Optional[int] = ..., frames: _Optional[_Iterable[_Union[DebugFrame, _Mapping]]] = ...) -> None: ...
 
 class SweepPoint(_message.Message):
     __slots__ = ("index", "at", "measures")
@@ -10468,16 +10529,18 @@ class MeasuredValue(_message.Message):
     def __init__(self, name: _Optional[str] = ..., value: _Optional[float] = ..., value_text: _Optional[str] = ...) -> None: ...
 
 class ExpectationOutcome(_message.Message):
-    __slots__ = ("text", "met", "value_text", "line")
+    __slots__ = ("text", "met", "value_text", "line", "limit_text")
     TEXT_FIELD_NUMBER: _ClassVar[int]
     MET_FIELD_NUMBER: _ClassVar[int]
     VALUE_TEXT_FIELD_NUMBER: _ClassVar[int]
     LINE_FIELD_NUMBER: _ClassVar[int]
+    LIMIT_TEXT_FIELD_NUMBER: _ClassVar[int]
     text: str
     met: bool
     value_text: str
     line: int
-    def __init__(self, text: _Optional[str] = ..., met: _Optional[bool] = ..., value_text: _Optional[str] = ..., line: _Optional[int] = ...) -> None: ...
+    limit_text: str
+    def __init__(self, text: _Optional[str] = ..., met: _Optional[bool] = ..., value_text: _Optional[str] = ..., line: _Optional[int] = ..., limit_text: _Optional[str] = ...) -> None: ...
 
 class ReportRequest(_message.Message):
     __slots__ = ("run_id", "format")
@@ -10908,3 +10971,161 @@ class SchematicSheetBox(_message.Message):
     height: int
     sheet_key: str
     def __init__(self, x: _Optional[int] = ..., y: _Optional[int] = ..., width: _Optional[int] = ..., height: _Optional[int] = ..., sheet_key: _Optional[str] = ...) -> None: ...
+
+class FuzzingRequest(_message.Message):
+    __slots__ = ()
+    def __init__(self) -> None: ...
+
+class FuzzingPlan(_message.Message):
+    __slots__ = ("sources", "build_text", "build_note", "unavailable")
+    SOURCES_FIELD_NUMBER: _ClassVar[int]
+    BUILD_TEXT_FIELD_NUMBER: _ClassVar[int]
+    BUILD_NOTE_FIELD_NUMBER: _ClassVar[int]
+    UNAVAILABLE_FIELD_NUMBER: _ClassVar[int]
+    sources: _containers.RepeatedCompositeFieldContainer[FuzzSource]
+    build_text: str
+    build_note: str
+    unavailable: str
+    def __init__(self, sources: _Optional[_Iterable[_Union[FuzzSource, _Mapping]]] = ..., build_text: _Optional[str] = ..., build_note: _Optional[str] = ..., unavailable: _Optional[str] = ...) -> None: ...
+
+class FuzzSource(_message.Message):
+    __slots__ = ("bus", "text", "offered", "why_not")
+    BUS_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    OFFERED_FIELD_NUMBER: _ClassVar[int]
+    WHY_NOT_FIELD_NUMBER: _ClassVar[int]
+    bus: str
+    text: str
+    offered: bool
+    why_not: str
+    def __init__(self, bus: _Optional[str] = ..., text: _Optional[str] = ..., offered: _Optional[bool] = ..., why_not: _Optional[str] = ...) -> None: ...
+
+class FuzzingStart(_message.Message):
+    __slots__ = ("for_s", "buses", "seed")
+    FOR_S_FIELD_NUMBER: _ClassVar[int]
+    BUSES_FIELD_NUMBER: _ClassVar[int]
+    SEED_FIELD_NUMBER: _ClassVar[int]
+    for_s: int
+    buses: _containers.RepeatedScalarFieldContainer[str]
+    seed: int
+    def __init__(self, for_s: _Optional[int] = ..., buses: _Optional[_Iterable[str]] = ..., seed: _Optional[int] = ...) -> None: ...
+
+class FuzzingStarted(_message.Message):
+    __slots__ = ("ack", "run_id")
+    ACK_FIELD_NUMBER: _ClassVar[int]
+    RUN_ID_FIELD_NUMBER: _ClassVar[int]
+    ack: Ack
+    run_id: int
+    def __init__(self, ack: _Optional[_Union[Ack, _Mapping]] = ..., run_id: _Optional[int] = ...) -> None: ...
+
+class FuzzingChoice(_message.Message):
+    __slots__ = ("run_id",)
+    RUN_ID_FIELD_NUMBER: _ClassVar[int]
+    run_id: int
+    def __init__(self, run_id: _Optional[int] = ...) -> None: ...
+
+class FuzzingView(_message.Message):
+    __slots__ = ("run_id", "phase", "state_text", "part_done", "progress_text", "findings", "problem_text", "searches", "new_count", "replay")
+    RUN_ID_FIELD_NUMBER: _ClassVar[int]
+    PHASE_FIELD_NUMBER: _ClassVar[int]
+    STATE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    PART_DONE_FIELD_NUMBER: _ClassVar[int]
+    PROGRESS_TEXT_FIELD_NUMBER: _ClassVar[int]
+    FINDINGS_FIELD_NUMBER: _ClassVar[int]
+    PROBLEM_TEXT_FIELD_NUMBER: _ClassVar[int]
+    SEARCHES_FIELD_NUMBER: _ClassVar[int]
+    NEW_COUNT_FIELD_NUMBER: _ClassVar[int]
+    REPLAY_FIELD_NUMBER: _ClassVar[int]
+    run_id: int
+    phase: FuzzPhase
+    state_text: str
+    part_done: float
+    progress_text: str
+    findings: _containers.RepeatedCompositeFieldContainer[FuzzFinding]
+    problem_text: str
+    searches: bool
+    new_count: int
+    replay: ReplayView
+    def __init__(self, run_id: _Optional[int] = ..., phase: _Optional[_Union[FuzzPhase, str]] = ..., state_text: _Optional[str] = ..., part_done: _Optional[float] = ..., progress_text: _Optional[str] = ..., findings: _Optional[_Iterable[_Union[FuzzFinding, _Mapping]]] = ..., problem_text: _Optional[str] = ..., searches: _Optional[bool] = ..., new_count: _Optional[int] = ..., replay: _Optional[_Union[ReplayView, _Mapping]] = ...) -> None: ...
+
+class FuzzFinding(_message.Message):
+    __slots__ = ("file", "title_text", "reason_text", "state", "state_hint", "place", "frames", "stimuli", "fails_at_us", "report_text", "found_at_s", "replay_unavailable", "play_unavailable", "note_text", "input_text")
+    FILE_FIELD_NUMBER: _ClassVar[int]
+    TITLE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    REASON_TEXT_FIELD_NUMBER: _ClassVar[int]
+    STATE_FIELD_NUMBER: _ClassVar[int]
+    STATE_HINT_FIELD_NUMBER: _ClassVar[int]
+    PLACE_FIELD_NUMBER: _ClassVar[int]
+    FRAMES_FIELD_NUMBER: _ClassVar[int]
+    STIMULI_FIELD_NUMBER: _ClassVar[int]
+    FAILS_AT_US_FIELD_NUMBER: _ClassVar[int]
+    REPORT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    FOUND_AT_S_FIELD_NUMBER: _ClassVar[int]
+    REPLAY_UNAVAILABLE_FIELD_NUMBER: _ClassVar[int]
+    PLAY_UNAVAILABLE_FIELD_NUMBER: _ClassVar[int]
+    NOTE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    INPUT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    file: str
+    title_text: str
+    reason_text: str
+    state: FindingState
+    state_hint: str
+    place: CodePlace
+    frames: _containers.RepeatedCompositeFieldContainer[DebugFrame]
+    stimuli: _containers.RepeatedCompositeFieldContainer[FuzzStimulus]
+    fails_at_us: int
+    report_text: str
+    found_at_s: int
+    replay_unavailable: str
+    play_unavailable: str
+    note_text: str
+    input_text: str
+    def __init__(self, file: _Optional[str] = ..., title_text: _Optional[str] = ..., reason_text: _Optional[str] = ..., state: _Optional[_Union[FindingState, str]] = ..., state_hint: _Optional[str] = ..., place: _Optional[_Union[CodePlace, _Mapping]] = ..., frames: _Optional[_Iterable[_Union[DebugFrame, _Mapping]]] = ..., stimuli: _Optional[_Iterable[_Union[FuzzStimulus, _Mapping]]] = ..., fails_at_us: _Optional[int] = ..., report_text: _Optional[str] = ..., found_at_s: _Optional[int] = ..., replay_unavailable: _Optional[str] = ..., play_unavailable: _Optional[str] = ..., note_text: _Optional[str] = ..., input_text: _Optional[str] = ...) -> None: ...
+
+class FuzzStimulus(_message.Message):
+    __slots__ = ("at_us", "where", "what_text")
+    AT_US_FIELD_NUMBER: _ClassVar[int]
+    WHERE_FIELD_NUMBER: _ClassVar[int]
+    WHAT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    at_us: int
+    where: str
+    what_text: str
+    def __init__(self, at_us: _Optional[int] = ..., where: _Optional[str] = ..., what_text: _Optional[str] = ...) -> None: ...
+
+class FindingChoice(_message.Message):
+    __slots__ = ("file", "toml_text", "discard_state")
+    FILE_FIELD_NUMBER: _ClassVar[int]
+    TOML_TEXT_FIELD_NUMBER: _ClassVar[int]
+    DISCARD_STATE_FIELD_NUMBER: _ClassVar[int]
+    file: str
+    toml_text: str
+    discard_state: bool
+    def __init__(self, file: _Optional[str] = ..., toml_text: _Optional[str] = ..., discard_state: _Optional[bool] = ...) -> None: ...
+
+class ReplayAnswer(_message.Message):
+    __slots__ = ("ack", "question_text")
+    ACK_FIELD_NUMBER: _ClassVar[int]
+    QUESTION_TEXT_FIELD_NUMBER: _ClassVar[int]
+    ack: Ack
+    question_text: str
+    def __init__(self, ack: _Optional[_Union[Ack, _Mapping]] = ..., question_text: _Optional[str] = ...) -> None: ...
+
+class ReplayView(_message.Message):
+    __slots__ = ("file", "phase", "text", "held_at_us")
+    FILE_FIELD_NUMBER: _ClassVar[int]
+    PHASE_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    HELD_AT_US_FIELD_NUMBER: _ClassVar[int]
+    file: str
+    phase: ReplayPhase
+    text: str
+    held_at_us: int
+    def __init__(self, file: _Optional[str] = ..., phase: _Optional[_Union[ReplayPhase, str]] = ..., text: _Optional[str] = ..., held_at_us: _Optional[int] = ...) -> None: ...
+
+class FindingKept(_message.Message):
+    __slots__ = ("ack", "file")
+    ACK_FIELD_NUMBER: _ClassVar[int]
+    FILE_FIELD_NUMBER: _ClassVar[int]
+    ack: Ack
+    file: str
+    def __init__(self, ack: _Optional[_Union[Ack, _Mapping]] = ..., file: _Optional[str] = ...) -> None: ...

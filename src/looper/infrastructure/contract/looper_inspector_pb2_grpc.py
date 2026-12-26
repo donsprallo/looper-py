@@ -784,6 +784,46 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ScenarioTextRequest.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ScenarioText.FromString,
                 _registered_method=True)
+        self.DescribeFuzzing = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/DescribeFuzzing',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingPlan.FromString,
+                _registered_method=True)
+        self.StartFuzzing = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/StartFuzzing',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingStart.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingStarted.FromString,
+                _registered_method=True)
+        self.StopFuzzing = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/StopFuzzing',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingChoice.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingView.FromString,
+                _registered_method=True)
+        self.ObserveFuzzing = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveFuzzing',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingView.FromString,
+                _registered_method=True)
+        self.PlayFinding = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/PlayFinding',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingStarted.FromString,
+                _registered_method=True)
+        self.ReplayFinding = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ReplayFinding',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ReplayAnswer.FromString,
+                _registered_method=True)
+        self.DescribeFinding = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/DescribeFinding',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzFinding.FromString,
+                _registered_method=True)
+        self.KeepFinding = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/KeepFinding',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingKept.FromString,
+                _registered_method=True)
         self.ReadRegisterHistory = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/ReadRegisterHistory',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RegisterHistoryRequest.SerializeToString,
@@ -2090,6 +2130,66 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def DescribeFuzzing(self, request, context):
+        """---- Searching for faults (CAPABILITY_FUZZING) ----
+        What a search would send, and what its build finds; nothing is started.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def StartFuzzing(self, request, context):
+        """Send random messages to copies of the firmware until something breaks.
+        The simulation is left alone. One run at a time. Pro: `fuzzing`.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def StopFuzzing(self, request, context):
+        """End the run now; what it found stays.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ObserveFuzzing(self, request, context):
+        """The run, the last replay, and every finding the project keeps.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def PlayFinding(self, request, context):
+        """Build the project as it is now and play one finding three times in a
+        copy: it is fixed only when the firmware survives every time.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ReplayFinding(self, request, context):
+        """Start the simulation anew and hold it before the message that breaks
+        the firmware. Answered at once; FuzzingView.replay says how it goes on.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def DescribeFinding(self, request, context):
+        """Read a finding, also one that is no file of the project.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def KeepFinding(self, request, context):
+        """Write a finding from elsewhere into the project's fuzz/ folder.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def ReadRegisterHistory(self, request, context):
         """---- Registers of simulated chips (CAPABILITY_DEVICE_REGISTERS; stage F) ----
         DescribeRegisters and ReadRegisters above serve them too.
@@ -2934,6 +3034,46 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.DescribeScenarioText,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ScenarioTextRequest.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ScenarioText.SerializeToString,
+            ),
+            'DescribeFuzzing': grpc.unary_unary_rpc_method_handler(
+                    servicer.DescribeFuzzing,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingPlan.SerializeToString,
+            ),
+            'StartFuzzing': grpc.unary_unary_rpc_method_handler(
+                    servicer.StartFuzzing,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingStart.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingStarted.SerializeToString,
+            ),
+            'StopFuzzing': grpc.unary_unary_rpc_method_handler(
+                    servicer.StopFuzzing,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingChoice.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingView.SerializeToString,
+            ),
+            'ObserveFuzzing': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveFuzzing,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingView.SerializeToString,
+            ),
+            'PlayFinding': grpc.unary_unary_rpc_method_handler(
+                    servicer.PlayFinding,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingStarted.SerializeToString,
+            ),
+            'ReplayFinding': grpc.unary_unary_rpc_method_handler(
+                    servicer.ReplayFinding,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ReplayAnswer.SerializeToString,
+            ),
+            'DescribeFinding': grpc.unary_unary_rpc_method_handler(
+                    servicer.DescribeFinding,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzFinding.SerializeToString,
+            ),
+            'KeepFinding': grpc.unary_unary_rpc_method_handler(
+                    servicer.KeepFinding,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingKept.SerializeToString,
             ),
             'ReadRegisterHistory': grpc.unary_unary_rpc_method_handler(
                     servicer.ReadRegisterHistory,
@@ -7036,6 +7176,222 @@ class Inspector:
             '/looper.inspector.v3.Inspector/DescribeScenarioText',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ScenarioTextRequest.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ScenarioText.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DescribeFuzzing(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/DescribeFuzzing',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingPlan.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def StartFuzzing(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/StartFuzzing',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingStart.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingStarted.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def StopFuzzing(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/StopFuzzing',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingChoice.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingView.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ObserveFuzzing(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveFuzzing',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingView.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def PlayFinding(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/PlayFinding',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzingStarted.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ReplayFinding(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ReplayFinding',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ReplayAnswer.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def DescribeFinding(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/DescribeFinding',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FuzzFinding.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def KeepFinding(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/KeepFinding',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingChoice.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.FindingKept.FromString,
             options,
             channel_credentials,
             insecure,
