@@ -199,8 +199,21 @@ message Description {
   // board, and from a server that predates time models.
   repeated TimeModelView time_models = 40;
 
+  // The project file a window opens with the definition, on the server's disk,
+  // when it has not opened another one with it before. Absent when looper.toml
+  // names none and none lies beside it, and from a server that predates it.
+  WindowProjectView window_project = 41;
+
   reserved 3;
   reserved "time_mode";
+}
+
+// The window's own project file (pages, panels, watches, signal graph) that
+// belongs to a definition. At most one of the three is set.
+message WindowProjectView {
+  string path = 1;                 // the file [window] project names, else the only *-project.toml beside looper.toml
+  repeated string candidates = 2;  // several beside it and none named: the reader chooses
+  string problem_text = 3;         // why the file named cannot be opened, as a sentence
 }
 
 // ---- Time models ----
