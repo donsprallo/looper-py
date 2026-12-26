@@ -623,6 +623,12 @@ enum Capability {
   // ObserveSchematic, and SchematicNet.kind to .entry_text: what looper knows
   // of a net. Offered with CAPABILITY_SCHEMATIC_VIEW.
   CAPABILITY_SCHEMATIC_LIVE = 74;
+  // ---- Searching for faults (looper-srv docs/fuzzing.md, looper-srv#138) ----
+  // DescribeFuzzing, StartFuzzing, StopFuzzing, ObserveFuzzing, PlayFinding,
+  // DescribeFinding, KeepFinding and, in a simulation, ReplayFinding. For
+  // every project with a looper.toml. Only StartFuzzing is Pro (part
+  // `fuzzing`).
+  CAPABILITY_FUZZING = 75;
 }
 
 enum ServerMode {
@@ -2174,6 +2180,27 @@ service Inspector {
   rpc GetReport(ReportRequest) returns (ReportDocument);
   // A scenario as text to copy: the scenario file or a pytest calling it.
   rpc DescribeScenarioText(ScenarioTextRequest) returns (ScenarioText);
+
+  // ---- Searching for faults (CAPABILITY_FUZZING) ----
+  // What a search would send, and what its build finds; nothing is started.
+  rpc DescribeFuzzing(FuzzingRequest) returns (FuzzingPlan);
+  // Send random messages to copies of the firmware until something breaks.
+  // The simulation is left alone. One run at a time. Pro: `fuzzing`.
+  rpc StartFuzzing(FuzzingStart) returns (FuzzingStarted);
+  // End the run now; what it found stays.
+  rpc StopFuzzing(FuzzingChoice) returns (FuzzingView);
+  // The run, the last replay, and every finding the project keeps.
+  rpc ObserveFuzzing(Empty) returns (FuzzingView);
+  // Build the project as it is now and play one finding three times in a
+  // copy: it is fixed only when the firmware survives every time.
+  rpc PlayFinding(FindingChoice) returns (FuzzingStarted);
+  // Start the simulation anew and hold it before the message that breaks
+  // the firmware. Answered at once; FuzzingView.replay says how it goes on.
+  rpc ReplayFinding(FindingChoice) returns (ReplayAnswer);
+  // Read a finding, also one that is no file of the project.
+  rpc DescribeFinding(FindingChoice) returns (FuzzFinding);
+  // Write a finding from elsewhere into the project's fuzz/ folder.
+  rpc KeepFinding(FindingChoice) returns (FindingKept);
 
   // ---- Registers of simulated chips (CAPABILITY_DEVICE_REGISTERS; stage F) ----
   // DescribeRegisters and ReadRegisters above serve them too.
@@ -8365,6 +8392,17 @@ message ScenarioRunView {
   repeated SweepPoint points = 6;        // as they come
   repeated ExpectationOutcome outcomes = 7;
   repeated string report_files = 8;
+  string file = 9;                       // the scenario's file; empty for ad-hoc text
+  uint64 ended_at_s = 10;                // Unix time; 0 while it runs
+  ScenarioFailure failure = 11;          // a fault of the firmware ended the run
+}
+
+// What broke the firmware in a run, as a finding of a search says it.
+message ScenarioFailure {
+  string reason_text = 1;                // "Reads memory outside a global variable"
+  CodePlace place = 2;                   // unset when it is not known
+  uint64 fails_at_us = 3;
+  repeated DebugFrame frames = 4;        // the firmware's functions, innermost first
 }
 
 message SweepPoint {
@@ -8390,6 +8428,7 @@ message ExpectationOutcome {
   bool met = 2;
   string value_text = 3;
   uint32 line = 4;                       // the [[expect]]'s line in the file
+  string limit_text = 5;                 // "0.40 to 0.60"; empty where there is no number
 }
 
 enum ReportFormat {
@@ -8749,4 +8788,126 @@ message SchematicSheetBox {
   sint32 width = 3;
   sint32 height = 4;
   string sheet_key = 5;                  // empty when its file could not be read
+}
+
+// ---- Searching for faults (CAPABILITY_FUZZING) ----
+
+message FuzzingRequest {}
+
+message FuzzingPlan {
+  repeated FuzzSource sources = 1;       // none until a simulation says its buses
+  string build_text = 2;                 // "clang, address and undefined sanitizers"
+  string build_note = 3;                 // what is not found without clang; else empty
+  string unavailable = 4;                // why a search cannot begin; else empty
+}
+
+// A bus of the firmware.
+message FuzzSource {
+  string bus = 1;                        // "CAN1"
+  string text = 2;                       // "every identifier, 0 to 8 bytes"
+  bool offered = 3;
+  string why_not = 4;                    // when it is not offered
+}
+
+message FuzzingStart {
+  uint32 for_s = 1;                      // 0: until it is stopped
+  repeated string buses = 2;             // none: every bus that is offered
+  optional uint64 seed = 3;              // else one of the clock
+}
+
+message FuzzingStarted {
+  Ack ack = 1;                           // refused: why not
+  uint32 run_id = 2;
+}
+
+message FuzzingChoice { uint32 run_id = 1; }
+
+enum FuzzPhase {
+  FUZZ_PHASE_IDLE = 0;                   // nothing ran yet
+  FUZZ_PHASE_BUILDING = 1;
+  FUZZ_PHASE_PLAYING = 2;                // kept findings are played
+  FUZZ_PHASE_SEARCHING = 3;
+  FUZZ_PHASE_DONE = 4;
+  FUZZ_PHASE_FAILED = 5;                 // problem_text says why
+}
+
+message FuzzingView {
+  uint32 run_id = 1;                     // 0: none in this session
+  FuzzPhase phase = 2;
+  string state_text = 3;                 // "0:26 of 1:00"; the outcome once it is done
+  double part_done = 4;                  // 0 to 1; negative where nobody knows
+  string progress_text = 5;              // "4 712 inputs · CAN1, UART1"
+  repeated FuzzFinding findings = 6;     // the project's, new ones first
+  string problem_text = 7;
+  bool searches = 8;                     // a search, and not findings played
+  uint32 new_count = 9;                  // new findings of the last search
+  ReplayView replay = 10;                // unset until something is replayed
+}
+
+enum FindingState {
+  FINDING_STATE_KNOWN = 0;               // a file of the project; not played in this session, or it fails
+  FINDING_STATE_NEW = 1;                 // found in this session
+  FINDING_STATE_FIXED = 2;               // the firmware survived it three times
+  FINDING_STATE_UNSURE = 3;              // failed, but not every time
+  FINDING_STATE_UNREADABLE = 4;          // the file cannot be played
+}
+
+message FuzzFinding {
+  string file = 1;                       // relative to the project; empty for one that is not kept
+  string title_text = 2;                 // "global-buffer-overflow in obey"
+  string reason_text = 3;                // "Reads memory outside a global variable: index 203 ..."
+  FindingState state = 4;
+  string state_hint = 5;                 // what the state means, in a sentence
+  CodePlace place = 6;                   // unset when it is not known
+  repeated DebugFrame frames = 7;        // the firmware's functions, innermost first
+  repeated FuzzStimulus stimuli = 8;     // what the firmware was given
+  uint64 fails_at_us = 9;
+  string report_text = 10;               // the sanitizer's report
+  uint64 found_at_s = 11;                // Unix time; 0 when the file does not say
+  string replay_unavailable = 12;        // why it cannot be replayed here; else empty
+  string play_unavailable = 13;          // why it cannot be played in a copy; else empty
+  string note_text = 14;                 // what to know of it: that it fails only sometimes
+  string input_text = 15;                // "1 message"
+}
+
+message FuzzStimulus {
+  uint64 at_us = 1;
+  string where = 2;                      // "CAN1 0x101"
+  string what_text = 3;                  // "C8 01"
+}
+
+message FindingChoice {
+  oneof source {
+    string file = 1;                     // of the project, as FuzzFinding.file names it
+    string toml_text = 2;                // the text of a finding from elsewhere
+  }
+  // ReplayFinding: the simulation's state may be lost, the question was answered.
+  bool discard_state = 3;
+}
+
+// With question_text nothing has happened: ask, and call again with
+// discard_state.
+message ReplayAnswer {
+  Ack ack = 1;
+  string question_text = 2;
+}
+
+enum ReplayPhase {
+  REPLAY_PHASE_BUILDING = 0;
+  REPLAY_PHASE_RESTARTING = 1;
+  REPLAY_PHASE_HELD = 2;                 // the simulation stands before the message
+  REPLAY_PHASE_FAILED = 3;
+  REPLAY_PHASE_OVER = 4;                 // the simulation was started anew since
+}
+
+message ReplayView {
+  string file = 1;                       // empty for one from elsewhere
+  ReplayPhase phase = 2;
+  string text = 3;                       // where it is, or why it failed
+  uint64 held_at_us = 4;
+}
+
+message FindingKept {
+  Ack ack = 1;                           // refused: why not
+  string file = 2;                       // where it lies now
 }
