@@ -393,6 +393,10 @@ enum ProFeature {
   // showing a circuit (DescribeCircuit), a switch network from looper.toml,
   // scenarios, reports and the registers of simulated chips stay free.
   PRO_FEATURE_CIRCUITS = 9;
+  // A fuzzing campaign, which searches for messages that break the firmware
+  // (`looper-srv fuzz run`); its name in ProPartView is "fuzzing". Playing
+  // the findings a project keeps stays free (looper-srv#138).
+  PRO_FEATURE_FUZZING = 10;
 }
 
 message LicenseView {
