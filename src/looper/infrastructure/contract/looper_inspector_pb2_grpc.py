@@ -519,6 +519,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicDrawing.FromString,
                 _registered_method=True)
+        self.ObserveSchematic = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveSchematic',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicState.FromString,
+                _registered_method=True)
         self.DescribeJoinCandidates = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/DescribeJoinCandidates',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.JoinCandidatesRequest.SerializeToString,
@@ -1607,6 +1612,17 @@ class InspectorServicer:
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def ObserveSchematic(self, request, context):
+        """What stands on the nets of that drawing now
+        (CAPABILITY_SCHEMATIC_LIVE). A client that shows the drawing asks this
+        instead of ObserveBoard. While a debugger holds the simulation the
+        answer is the last one, with `held_text`; without a simulation it has
+        no nets. Free, but for the nets of an analog front end (its own part).
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
     def DescribeJoinCandidates(self, request, context):
         """---- A bench: devices on this PC with joined buses (CAPABILITY_BENCH; Pro) ----
         Two or more simulations on this PC whose CAN buses are joined form a
@@ -2653,6 +2669,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.DescribeSchematic,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicDrawing.SerializeToString,
+            ),
+            'ObserveSchematic': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveSchematic,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicState.SerializeToString,
             ),
             'DescribeJoinCandidates': grpc.unary_unary_rpc_method_handler(
                     servicer.DescribeJoinCandidates,
@@ -5584,6 +5605,33 @@ class Inspector:
             '/looper.inspector.v3.Inspector/DescribeSchematic',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicDrawing.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ObserveSchematic(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveSchematic',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ImageScope.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SchematicState.FromString,
             options,
             channel_credentials,
             insecure,

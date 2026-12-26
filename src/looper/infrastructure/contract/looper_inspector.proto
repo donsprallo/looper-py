@@ -616,6 +616,9 @@ enum Capability {
   // answered, also without a schematic: the answer then says how to name one.
   // Free.
   CAPABILITY_SCHEMATIC_VIEW = 73;
+  // ObserveSchematic, and SchematicNet.kind to .entry_text: what looper knows
+  // of a net. Offered with CAPABILITY_SCHEMATIC_VIEW.
+  CAPABILITY_SCHEMATIC_LIVE = 74;
 }
 
 enum ServerMode {
@@ -1947,6 +1950,12 @@ service Inspector {
   // BoardView.schematic_revision changes. Without a schematic the answer says
   // how to name one. The scope is not used yet. Free.
   rpc DescribeSchematic(ImageScope) returns (SchematicDrawing);
+  // What stands on the nets of that drawing now
+  // (CAPABILITY_SCHEMATIC_LIVE). A client that shows the drawing asks this
+  // instead of ObserveBoard. While a debugger holds the simulation the
+  // answer is the last one, with `held_text`; without a simulation it has
+  // no nets. Free, but for the nets of an analog front end (its own part).
+  rpc ObserveSchematic(ImageScope) returns (SchematicState);
 
   // ---- A bench: devices on this PC with joined buses (CAPABILITY_BENCH; Pro) ----
   // Two or more simulations on this PC whose CAN buses are joined form a
@@ -8667,6 +8676,66 @@ message SchematicNet {
   string name = 2;
   string full_name = 3;                  // with the path of its sheet: "/power/I2C1_SDA"
   repeated string pin_texts = 4;         // "U1.57 PB5"
+  // ---- What looper knows of it (CAPABILITY_SCHEMATIC_LIVE) ----
+  SchematicNetKind kind = 5;
+  // The node of the board its state is: "pin:LED_STATUS", "bus:CAN1",
+  // "pwm:MOTOR"; empty for a front end's net, a supply, and one looper does
+  // not measure.
+  string board_key = 6;
+  // "Digital output LED_STATUS."; for a net looper does not measure the
+  // reason: "looper does not measure this net: no pin of the microcontroller
+  // is on it."
+  string known_text = 7;
+  // The part whose pin tells it, "U1": its state is shown there. Empty when no
+  // pin does; a client then takes the net's label or its longest wire.
+  string told_at = 8;
+  // The line for looper.toml [schematic] nets, for a net at a pin of the
+  // microcontroller nobody registered: "MOTOR_PWM = \"pin:NAME\"". Else empty.
+  string entry_text = 9;
+}
+
+enum SchematicNetKind {
+  SCHEMATIC_NET_UNKNOWN = 0;             // looper measures nothing here
+  SCHEMATIC_NET_DIGITAL = 1;
+  SCHEMATIC_NET_ANALOG = 2;              // a channel, or a net of an analog front end
+  SCHEMATIC_NET_BUS = 3;                 // one state for every line of the bus
+  SCHEMATIC_NET_PWM = 4;
+  SCHEMATIC_NET_SUPPLY = 5;              // ground too; nobody simulates its voltage
+}
+
+message SchematicState {
+  uint64 board_revision = 1;             // BoardView.revision: differs, describe the board again
+  uint64 revision = 2;                   // SchematicDrawing.revision, whose net_ids these are
+  uint64 sim_us = 3;
+  // The nets something is known of, in the order of their numbers; a net that
+  // is not here has no state.
+  repeated SchematicNetState nets = 4;
+  // "The values are from 12.4 s: the debugger holds the simulation."; empty
+  // while it runs.
+  string held_text = 5;
+}
+
+message SchematicNetState {
+  uint32 net_id = 1;
+  SchematicNetLevel level = 2;
+  // For a small mark beside the net: "high", "1.2 kHz", "20.41 mV",
+  // "37.5 %", "70 exchanges".
+  string state_text = 3;
+  // The rest of it, for a hover: "312 edges in the last second",
+  // "last 3 ms ago - 2 not answered", "20.0 kHz - on".
+  string detail_text = 4;
+  bool active = 5;                       // a bus with traffic in the last second, a pin at its active level
+  bool fault = 6;                        // an exchange nobody answered
+}
+
+enum SchematicNetLevel {
+  SCHEMATIC_LEVEL_NONE = 0;              // nothing yet: "no data", "no exchanges yet", a PWM that is off
+  SCHEMATIC_LEVEL_LOW = 1;
+  SCHEMATIC_LEVEL_HIGH = 2;
+  SCHEMATIC_LEVEL_TOGGLING = 3;          // more than ten changes in the last second
+  SCHEMATIC_LEVEL_VALUE = 4;             // a voltage, a duty
+  SCHEMATIC_LEVEL_TRAFFIC = 5;           // a bus that carried something
+  SCHEMATIC_LEVEL_FLOATING = 6;          // nobody drives the line and nothing pulls it
 }
 
 // The frame of a sub-sheet on the sheet above it.
