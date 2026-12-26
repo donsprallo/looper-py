@@ -70,6 +70,7 @@ which remains as a deprecated alias).
 | `board()`, `board_state()` | the device as a block diagram -- MCU, ports with what drives and reads them, buses with their taps, devices, notes, `revision` -- and its live state: levels, values, exchanges per tap and per bus |
 | `apply_signal(channel_id, looper.Signal(...))` | a generated signal on an analog input |
 | `apply_signal_graph(looper.SignalGraph()...)`, `signal_graph()` | a graph of generators, operations, comparators, limits (`.limit(key, in, low=..., high=...)`, each limit a number or a node it links) and slew rates (`.slew_rate(key, in, rise=..., fall=...)`, in units per second) on inputs and pins, and what each block gives now, a limit's `fault_text` among it |
+| `inputs.set_fault("POT", "SHORT_TO_GROUND")`, `inputs.clear_fault("POT")` | a fault at a pin or an analog input: `STUCK`, `SHORT_TO_GROUND`, `SHORT_TO_SUPPLY` or `OPEN`, with `value=` what it reads; it holds against graph, signal and drive until cleared, through resets and restarts |
 | `send_bus_message(looper.BusMessage(...))` | one message onto a bus |
 | `exchanges(since)`, `read_events(since)` | reading the recorded traffic back, exchange by exchange or page by page. **A page can have holes: check `page.lost` (`lost.total`, by where) in every loop**; the first page that reports a loss also raises a `RuntimeWarning` |
 | `pin_edges(name, since_us=...)` | when a pin changed level, oldest first, once the recording caught up with the clock |

@@ -29,6 +29,7 @@ from looper.application.chip_register_port import ChipRegisterInspector
 from looper.application.display_port import DisplayInspector
 from looper.application.ethernet_port import EthernetInspector
 from looper.application.graph_port import GraphInspector
+from looper.application.input_fault_port import InputFaultInspector
 from looper.application.interrupt_port import InterruptInspector
 from looper.application.journal_port import JournalInspector
 from looper.application.life_port import LifeInspector
@@ -115,6 +116,7 @@ class Inspector(
     BoardDebugInspector,
     # circuit simulation: stages D, E and F
     SwitchingInspector,
+    InputFaultInspector,
     ScenarioInspector,
     ChipRegisterInspector,
     # looper-srv#94

@@ -70,6 +70,7 @@ from looper.infrastructure.grpc_displays import GrpcDisplayCalls
 from looper.infrastructure.grpc_ethernet import GrpcEthernetCalls
 from looper.infrastructure.grpc_events import GrpcEventCalls
 from looper.infrastructure.grpc_graph import GrpcGraphCalls
+from looper.infrastructure.grpc_input_faults import GrpcInputFaultCalls
 from looper.infrastructure.grpc_interrupts import GrpcInterruptCalls
 from looper.infrastructure.grpc_journal import GrpcJournalCalls
 from looper.infrastructure.grpc_packages import GrpcPackageCalls
@@ -132,6 +133,7 @@ class GrpcInspector(
     GrpcBoardDebugCalls,
     # circuit simulation: stages D, E and F
     GrpcSwitchingCalls,
+    GrpcInputFaultCalls,
     GrpcScenarioRunCalls,
     GrpcChipRegisterCalls,
     # looper-srv#94

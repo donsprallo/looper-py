@@ -140,6 +140,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_SCHEMATIC_VIEW: _ClassVar[Capability]
     CAPABILITY_SCHEMATIC_LIVE: _ClassVar[Capability]
     CAPABILITY_FUZZING: _ClassVar[Capability]
+    CAPABILITY_INPUT_FAULTS: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -359,6 +360,14 @@ class FlashActivity(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     FLASH_ACTIVITY_ANY: _ClassVar[FlashActivity]
     FLASH_ACTIVITY_WRITE: _ClassVar[FlashActivity]
     FLASH_ACTIVITY_ERASE: _ClassVar[FlashActivity]
+
+class InputFaultKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    INPUT_FAULT_NONE: _ClassVar[InputFaultKind]
+    INPUT_FAULT_STUCK: _ClassVar[InputFaultKind]
+    INPUT_FAULT_SHORT_TO_GROUND: _ClassVar[InputFaultKind]
+    INPUT_FAULT_SHORT_TO_SUPPLY: _ClassVar[InputFaultKind]
+    INPUT_FAULT_OPEN: _ClassVar[InputFaultKind]
 
 class BusDecoderDirection(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -979,6 +988,7 @@ CAPABILITY_PWM_LEG_TRIGGERS: Capability
 CAPABILITY_SCHEMATIC_VIEW: Capability
 CAPABILITY_SCHEMATIC_LIVE: Capability
 CAPABILITY_FUZZING: Capability
+CAPABILITY_INPUT_FAULTS: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -1120,6 +1130,11 @@ HEADER_STATE_NO_HEADER: HeaderState
 FLASH_ACTIVITY_ANY: FlashActivity
 FLASH_ACTIVITY_WRITE: FlashActivity
 FLASH_ACTIVITY_ERASE: FlashActivity
+INPUT_FAULT_NONE: InputFaultKind
+INPUT_FAULT_STUCK: InputFaultKind
+INPUT_FAULT_SHORT_TO_GROUND: InputFaultKind
+INPUT_FAULT_SHORT_TO_SUPPLY: InputFaultKind
+INPUT_FAULT_OPEN: InputFaultKind
 BUS_DECODER_DIRECTION_UNSPECIFIED: BusDecoderDirection
 BUS_DECODER_DIRECTION_SENT: BusDecoderDirection
 BUS_DECODER_DIRECTION_RECEIVED: BusDecoderDirection
@@ -3486,8 +3501,52 @@ class LifeDumpView(_message.Message):
     note: str
     def __init__(self, life: _Optional[_Union[LifeView, _Mapping]] = ..., memory: _Optional[_Union[MemoryView, _Mapping]] = ..., profile: _Optional[_Union[ProfileView, _Mapping]] = ..., note: _Optional[str] = ...) -> None: ...
 
+class InputFaultRequest(_message.Message):
+    __slots__ = ("pin_id", "channel_id", "kind", "value", "until_restart")
+    PIN_ID_FIELD_NUMBER: _ClassVar[int]
+    CHANNEL_ID_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    UNTIL_RESTART_FIELD_NUMBER: _ClassVar[int]
+    pin_id: int
+    channel_id: int
+    kind: InputFaultKind
+    value: float
+    until_restart: bool
+    def __init__(self, pin_id: _Optional[int] = ..., channel_id: _Optional[int] = ..., kind: _Optional[_Union[InputFaultKind, str]] = ..., value: _Optional[float] = ..., until_restart: _Optional[bool] = ...) -> None: ...
+
+class InputFaultOffer(_message.Message):
+    __slots__ = ("kind", "text", "value", "needs_value", "hint_text")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    NEEDS_VALUE_FIELD_NUMBER: _ClassVar[int]
+    HINT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    kind: InputFaultKind
+    text: str
+    value: float
+    needs_value: bool
+    hint_text: str
+    def __init__(self, kind: _Optional[_Union[InputFaultKind, str]] = ..., text: _Optional[str] = ..., value: _Optional[float] = ..., needs_value: _Optional[bool] = ..., hint_text: _Optional[str] = ...) -> None: ...
+
+class InputFaultView(_message.Message):
+    __slots__ = ("kind", "text", "value", "since_us", "since_text", "until_restart")
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    TEXT_FIELD_NUMBER: _ClassVar[int]
+    VALUE_FIELD_NUMBER: _ClassVar[int]
+    SINCE_US_FIELD_NUMBER: _ClassVar[int]
+    SINCE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    UNTIL_RESTART_FIELD_NUMBER: _ClassVar[int]
+    kind: InputFaultKind
+    text: str
+    value: float
+    since_us: int
+    since_text: str
+    until_restart: bool
+    def __init__(self, kind: _Optional[_Union[InputFaultKind, str]] = ..., text: _Optional[str] = ..., value: _Optional[float] = ..., since_us: _Optional[int] = ..., since_text: _Optional[str] = ..., until_restart: _Optional[bool] = ...) -> None: ...
+
 class PinView(_message.Message):
-    __slots__ = ("pin_id", "name", "direction", "level", "is_active", "is_drivable", "polarity", "drive_text", "last_writer_text", "last_written_us", "last_writer_node_key", "is_driven_by_graph", "set_by_text", "open_drain", "pull_text", "drivers_text", "floating")
+    __slots__ = ("pin_id", "name", "direction", "level", "is_active", "is_drivable", "polarity", "drive_text", "last_writer_text", "last_written_us", "last_writer_node_key", "is_driven_by_graph", "set_by_text", "open_drain", "pull_text", "drivers_text", "floating", "fault_offers", "fault", "no_fault_text")
     PIN_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     DIRECTION_FIELD_NUMBER: _ClassVar[int]
@@ -3505,6 +3564,9 @@ class PinView(_message.Message):
     PULL_TEXT_FIELD_NUMBER: _ClassVar[int]
     DRIVERS_TEXT_FIELD_NUMBER: _ClassVar[int]
     FLOATING_FIELD_NUMBER: _ClassVar[int]
+    FAULT_OFFERS_FIELD_NUMBER: _ClassVar[int]
+    FAULT_FIELD_NUMBER: _ClassVar[int]
+    NO_FAULT_TEXT_FIELD_NUMBER: _ClassVar[int]
     pin_id: int
     name: str
     direction: str
@@ -3522,7 +3584,10 @@ class PinView(_message.Message):
     pull_text: str
     drivers_text: str
     floating: bool
-    def __init__(self, pin_id: _Optional[int] = ..., name: _Optional[str] = ..., direction: _Optional[str] = ..., level: _Optional[str] = ..., is_active: _Optional[bool] = ..., is_drivable: _Optional[bool] = ..., polarity: _Optional[str] = ..., drive_text: _Optional[str] = ..., last_writer_text: _Optional[str] = ..., last_written_us: _Optional[int] = ..., last_writer_node_key: _Optional[str] = ..., is_driven_by_graph: _Optional[bool] = ..., set_by_text: _Optional[str] = ..., open_drain: _Optional[bool] = ..., pull_text: _Optional[str] = ..., drivers_text: _Optional[str] = ..., floating: _Optional[bool] = ...) -> None: ...
+    fault_offers: _containers.RepeatedCompositeFieldContainer[InputFaultOffer]
+    fault: InputFaultView
+    no_fault_text: str
+    def __init__(self, pin_id: _Optional[int] = ..., name: _Optional[str] = ..., direction: _Optional[str] = ..., level: _Optional[str] = ..., is_active: _Optional[bool] = ..., is_drivable: _Optional[bool] = ..., polarity: _Optional[str] = ..., drive_text: _Optional[str] = ..., last_writer_text: _Optional[str] = ..., last_written_us: _Optional[int] = ..., last_writer_node_key: _Optional[str] = ..., is_driven_by_graph: _Optional[bool] = ..., set_by_text: _Optional[str] = ..., open_drain: _Optional[bool] = ..., pull_text: _Optional[str] = ..., drivers_text: _Optional[str] = ..., floating: _Optional[bool] = ..., fault_offers: _Optional[_Iterable[_Union[InputFaultOffer, _Mapping]]] = ..., fault: _Optional[_Union[InputFaultView, _Mapping]] = ..., no_fault_text: _Optional[str] = ...) -> None: ...
 
 class SimulationView(_message.Message):
     __slots__ = ("sim_us", "pins")
@@ -3575,7 +3640,7 @@ class SignalView(_message.Message):
     def __init__(self, waveform: _Optional[str] = ..., amplitude: _Optional[float] = ..., offset: _Optional[float] = ..., frequency_hz: _Optional[float] = ..., phase_degrees: _Optional[float] = ..., duty: _Optional[float] = ..., low: _Optional[float] = ..., high: _Optional[float] = ..., rectification: _Optional[str] = ..., sweep_from_hz: _Optional[float] = ..., sweep_to_hz: _Optional[float] = ..., sweep_seconds: _Optional[float] = ..., sweep_spacing: _Optional[str] = ..., sweep_end: _Optional[str] = ..., table_times: _Optional[_Iterable[float]] = ..., table_values: _Optional[_Iterable[float]] = ..., table_between: _Optional[str] = ..., table_end: _Optional[str] = ..., table_time_scale: _Optional[float] = ...) -> None: ...
 
 class ChannelView(_message.Message):
-    __slots__ = ("channel_id", "name", "unit", "direction", "value", "is_drivable", "signal", "is_silent", "display_value", "is_driven_by_graph", "is_settable", "settable_text", "value_text", "last_writer_text", "last_written_us", "last_writer_node_key", "read_period_us", "read_period_text", "bus_signal")
+    __slots__ = ("channel_id", "name", "unit", "direction", "value", "is_drivable", "signal", "is_silent", "display_value", "is_driven_by_graph", "is_settable", "settable_text", "value_text", "last_writer_text", "last_written_us", "last_writer_node_key", "read_period_us", "read_period_text", "bus_signal", "fault_offers", "fault", "no_fault_text")
     CHANNEL_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     UNIT_FIELD_NUMBER: _ClassVar[int]
@@ -3595,6 +3660,9 @@ class ChannelView(_message.Message):
     READ_PERIOD_US_FIELD_NUMBER: _ClassVar[int]
     READ_PERIOD_TEXT_FIELD_NUMBER: _ClassVar[int]
     BUS_SIGNAL_FIELD_NUMBER: _ClassVar[int]
+    FAULT_OFFERS_FIELD_NUMBER: _ClassVar[int]
+    FAULT_FIELD_NUMBER: _ClassVar[int]
+    NO_FAULT_TEXT_FIELD_NUMBER: _ClassVar[int]
     channel_id: int
     name: str
     unit: str
@@ -3614,7 +3682,10 @@ class ChannelView(_message.Message):
     read_period_us: int
     read_period_text: str
     bus_signal: BusSignalSource
-    def __init__(self, channel_id: _Optional[int] = ..., name: _Optional[str] = ..., unit: _Optional[str] = ..., direction: _Optional[str] = ..., value: _Optional[float] = ..., is_drivable: _Optional[bool] = ..., signal: _Optional[_Union[SignalView, _Mapping]] = ..., is_silent: _Optional[bool] = ..., display_value: _Optional[str] = ..., is_driven_by_graph: _Optional[bool] = ..., is_settable: _Optional[bool] = ..., settable_text: _Optional[str] = ..., value_text: _Optional[str] = ..., last_writer_text: _Optional[str] = ..., last_written_us: _Optional[int] = ..., last_writer_node_key: _Optional[str] = ..., read_period_us: _Optional[int] = ..., read_period_text: _Optional[str] = ..., bus_signal: _Optional[_Union[BusSignalSource, _Mapping]] = ...) -> None: ...
+    fault_offers: _containers.RepeatedCompositeFieldContainer[InputFaultOffer]
+    fault: InputFaultView
+    no_fault_text: str
+    def __init__(self, channel_id: _Optional[int] = ..., name: _Optional[str] = ..., unit: _Optional[str] = ..., direction: _Optional[str] = ..., value: _Optional[float] = ..., is_drivable: _Optional[bool] = ..., signal: _Optional[_Union[SignalView, _Mapping]] = ..., is_silent: _Optional[bool] = ..., display_value: _Optional[str] = ..., is_driven_by_graph: _Optional[bool] = ..., is_settable: _Optional[bool] = ..., settable_text: _Optional[str] = ..., value_text: _Optional[str] = ..., last_writer_text: _Optional[str] = ..., last_written_us: _Optional[int] = ..., last_writer_node_key: _Optional[str] = ..., read_period_us: _Optional[int] = ..., read_period_text: _Optional[str] = ..., bus_signal: _Optional[_Union[BusSignalSource, _Mapping]] = ..., fault_offers: _Optional[_Iterable[_Union[InputFaultOffer, _Mapping]]] = ..., fault: _Optional[_Union[InputFaultView, _Mapping]] = ..., no_fault_text: _Optional[str] = ...) -> None: ...
 
 class BusSignalSource(_message.Message):
     __slots__ = ("decoder_id", "bus_id", "message_name", "signal_name", "address", "extended", "minimum", "maximum", "multiplex_text", "decimals")
@@ -4364,7 +4435,7 @@ class WaveformList(_message.Message):
     def __init__(self, waveforms: _Optional[_Iterable[_Union[WaveformView, _Mapping]]] = ...) -> None: ...
 
 class VariableView(_message.Message):
-    __slots__ = ("variable_id", "path", "name", "root", "segments", "encoding", "byte_width", "link_time_address", "runtime_address", "is_writable", "bit_offset", "bit_width", "origin", "is_firmware", "declared_in", "display_type", "display_address", "is_enum", "enumerators", "target_address", "display_target_address", "target_region")
+    __slots__ = ("variable_id", "path", "name", "root", "segments", "encoding", "byte_width", "link_time_address", "runtime_address", "is_writable", "bit_offset", "bit_width", "origin", "is_firmware", "declared_in", "display_type", "display_address", "is_enum", "enumerators", "target_address", "display_target_address", "target_region", "declared_line")
     VARIABLE_ID_FIELD_NUMBER: _ClassVar[int]
     PATH_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
@@ -4387,6 +4458,7 @@ class VariableView(_message.Message):
     TARGET_ADDRESS_FIELD_NUMBER: _ClassVar[int]
     DISPLAY_TARGET_ADDRESS_FIELD_NUMBER: _ClassVar[int]
     TARGET_REGION_FIELD_NUMBER: _ClassVar[int]
+    DECLARED_LINE_FIELD_NUMBER: _ClassVar[int]
     variable_id: int
     path: str
     name: str
@@ -4409,7 +4481,8 @@ class VariableView(_message.Message):
     target_address: int
     display_target_address: str
     target_region: str
-    def __init__(self, variable_id: _Optional[int] = ..., path: _Optional[str] = ..., name: _Optional[str] = ..., root: _Optional[str] = ..., segments: _Optional[_Iterable[str]] = ..., encoding: _Optional[str] = ..., byte_width: _Optional[int] = ..., link_time_address: _Optional[int] = ..., runtime_address: _Optional[int] = ..., is_writable: _Optional[bool] = ..., bit_offset: _Optional[int] = ..., bit_width: _Optional[int] = ..., origin: _Optional[str] = ..., is_firmware: _Optional[bool] = ..., declared_in: _Optional[str] = ..., display_type: _Optional[str] = ..., display_address: _Optional[str] = ..., is_enum: _Optional[bool] = ..., enumerators: _Optional[_Iterable[_Union[Enumerator, _Mapping]]] = ..., target_address: _Optional[int] = ..., display_target_address: _Optional[str] = ..., target_region: _Optional[str] = ...) -> None: ...
+    declared_line: int
+    def __init__(self, variable_id: _Optional[int] = ..., path: _Optional[str] = ..., name: _Optional[str] = ..., root: _Optional[str] = ..., segments: _Optional[_Iterable[str]] = ..., encoding: _Optional[str] = ..., byte_width: _Optional[int] = ..., link_time_address: _Optional[int] = ..., runtime_address: _Optional[int] = ..., is_writable: _Optional[bool] = ..., bit_offset: _Optional[int] = ..., bit_width: _Optional[int] = ..., origin: _Optional[str] = ..., is_firmware: _Optional[bool] = ..., declared_in: _Optional[str] = ..., display_type: _Optional[str] = ..., display_address: _Optional[str] = ..., is_enum: _Optional[bool] = ..., enumerators: _Optional[_Iterable[_Union[Enumerator, _Mapping]]] = ..., target_address: _Optional[int] = ..., display_target_address: _Optional[str] = ..., target_region: _Optional[str] = ..., declared_line: _Optional[int] = ...) -> None: ...
 
 class Enumerator(_message.Message):
     __slots__ = ("value", "name")
@@ -7492,7 +7565,7 @@ class EventRecordingRequest(_message.Message):
     def __init__(self, sources: _Optional[_Iterable[_Union[EventRecordingChoice, _Mapping]]] = ..., channels: _Optional[_Iterable[_Union[EventRecordingChoice, _Mapping]]] = ..., interrupt_ring: _Optional[int] = ..., dma_ring: _Optional[int] = ..., at_least: _Optional[bool] = ..., holder: _Optional[str] = ...) -> None: ...
 
 class InterruptSourceView(_message.Message):
-    __slots__ = ("source_id", "name", "kind_text", "line", "priority", "enabled", "pending", "handler", "raised", "handled", "lost", "latency_max_us", "latency_text", "duration_max_us", "duration_text", "host_text", "period_us", "is_raisable", "raised_by_race", "state_text", "latency_mean_us", "duration_mean_us", "rate_hz", "rate_text", "period_min_us", "period_max_us", "period_text", "host_max_ns", "host_column_text", "load_permille", "load_text", "priority_text")
+    __slots__ = ("source_id", "name", "kind_text", "line", "priority", "enabled", "pending", "handler", "raised", "handled", "lost", "latency_max_us", "latency_text", "duration_max_us", "duration_text", "host_text", "period_us", "is_raisable", "raised_by_race", "state_text", "latency_mean_us", "duration_mean_us", "rate_hz", "rate_text", "period_min_us", "period_max_us", "period_text", "host_max_ns", "host_column_text", "load_permille", "load_text", "priority_text", "handler_place")
     SOURCE_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     KIND_TEXT_FIELD_NUMBER: _ClassVar[int]
@@ -7525,6 +7598,7 @@ class InterruptSourceView(_message.Message):
     LOAD_PERMILLE_FIELD_NUMBER: _ClassVar[int]
     LOAD_TEXT_FIELD_NUMBER: _ClassVar[int]
     PRIORITY_TEXT_FIELD_NUMBER: _ClassVar[int]
+    HANDLER_PLACE_FIELD_NUMBER: _ClassVar[int]
     source_id: int
     name: str
     kind_text: str
@@ -7557,7 +7631,8 @@ class InterruptSourceView(_message.Message):
     load_permille: int
     load_text: str
     priority_text: str
-    def __init__(self, source_id: _Optional[int] = ..., name: _Optional[str] = ..., kind_text: _Optional[str] = ..., line: _Optional[int] = ..., priority: _Optional[int] = ..., enabled: _Optional[bool] = ..., pending: _Optional[bool] = ..., handler: _Optional[str] = ..., raised: _Optional[int] = ..., handled: _Optional[int] = ..., lost: _Optional[int] = ..., latency_max_us: _Optional[int] = ..., latency_text: _Optional[str] = ..., duration_max_us: _Optional[int] = ..., duration_text: _Optional[str] = ..., host_text: _Optional[str] = ..., period_us: _Optional[int] = ..., is_raisable: _Optional[bool] = ..., raised_by_race: _Optional[int] = ..., state_text: _Optional[str] = ..., latency_mean_us: _Optional[int] = ..., duration_mean_us: _Optional[int] = ..., rate_hz: _Optional[float] = ..., rate_text: _Optional[str] = ..., period_min_us: _Optional[int] = ..., period_max_us: _Optional[int] = ..., period_text: _Optional[str] = ..., host_max_ns: _Optional[int] = ..., host_column_text: _Optional[str] = ..., load_permille: _Optional[int] = ..., load_text: _Optional[str] = ..., priority_text: _Optional[str] = ...) -> None: ...
+    handler_place: CodePlace
+    def __init__(self, source_id: _Optional[int] = ..., name: _Optional[str] = ..., kind_text: _Optional[str] = ..., line: _Optional[int] = ..., priority: _Optional[int] = ..., enabled: _Optional[bool] = ..., pending: _Optional[bool] = ..., handler: _Optional[str] = ..., raised: _Optional[int] = ..., handled: _Optional[int] = ..., lost: _Optional[int] = ..., latency_max_us: _Optional[int] = ..., latency_text: _Optional[str] = ..., duration_max_us: _Optional[int] = ..., duration_text: _Optional[str] = ..., host_text: _Optional[str] = ..., period_us: _Optional[int] = ..., is_raisable: _Optional[bool] = ..., raised_by_race: _Optional[int] = ..., state_text: _Optional[str] = ..., latency_mean_us: _Optional[int] = ..., duration_mean_us: _Optional[int] = ..., rate_hz: _Optional[float] = ..., rate_text: _Optional[str] = ..., period_min_us: _Optional[int] = ..., period_max_us: _Optional[int] = ..., period_text: _Optional[str] = ..., host_max_ns: _Optional[int] = ..., host_column_text: _Optional[str] = ..., load_permille: _Optional[int] = ..., load_text: _Optional[str] = ..., priority_text: _Optional[str] = ..., handler_place: _Optional[_Union[CodePlace, _Mapping]] = ...) -> None: ...
 
 class InterruptLockView(_message.Message):
     __slots__ = ("disabled_now", "sections", "longest_us", "longest_text", "longest_at_us", "longest_place", "total_us", "share_text", "limit_us", "limit_text", "state_text", "held_back")
@@ -7588,7 +7663,7 @@ class InterruptLockView(_message.Message):
     def __init__(self, disabled_now: _Optional[bool] = ..., sections: _Optional[int] = ..., longest_us: _Optional[int] = ..., longest_text: _Optional[str] = ..., longest_at_us: _Optional[int] = ..., longest_place: _Optional[_Union[CodePlace, _Mapping]] = ..., total_us: _Optional[int] = ..., share_text: _Optional[str] = ..., limit_us: _Optional[int] = ..., limit_text: _Optional[str] = ..., state_text: _Optional[str] = ..., held_back: _Optional[int] = ...) -> None: ...
 
 class InterruptReport(_message.Message):
-    __slots__ = ("sources", "lock", "points_text", "note", "installed", "loads", "load_window_text", "target_time")
+    __slots__ = ("sources", "lock", "points_text", "note", "installed", "loads", "load_window_text", "target_time", "duration_note")
     SOURCES_FIELD_NUMBER: _ClassVar[int]
     LOCK_FIELD_NUMBER: _ClassVar[int]
     POINTS_TEXT_FIELD_NUMBER: _ClassVar[int]
@@ -7597,6 +7672,7 @@ class InterruptReport(_message.Message):
     LOADS_FIELD_NUMBER: _ClassVar[int]
     LOAD_WINDOW_TEXT_FIELD_NUMBER: _ClassVar[int]
     TARGET_TIME_FIELD_NUMBER: _ClassVar[int]
+    DURATION_NOTE_FIELD_NUMBER: _ClassVar[int]
     sources: _containers.RepeatedCompositeFieldContainer[InterruptSourceView]
     lock: InterruptLockView
     points_text: str
@@ -7605,7 +7681,8 @@ class InterruptReport(_message.Message):
     loads: _containers.RepeatedCompositeFieldContainer[ContextLoadView]
     load_window_text: str
     target_time: bool
-    def __init__(self, sources: _Optional[_Iterable[_Union[InterruptSourceView, _Mapping]]] = ..., lock: _Optional[_Union[InterruptLockView, _Mapping]] = ..., points_text: _Optional[str] = ..., note: _Optional[str] = ..., installed: _Optional[bool] = ..., loads: _Optional[_Iterable[_Union[ContextLoadView, _Mapping]]] = ..., load_window_text: _Optional[str] = ..., target_time: _Optional[bool] = ...) -> None: ...
+    duration_note: str
+    def __init__(self, sources: _Optional[_Iterable[_Union[InterruptSourceView, _Mapping]]] = ..., lock: _Optional[_Union[InterruptLockView, _Mapping]] = ..., points_text: _Optional[str] = ..., note: _Optional[str] = ..., installed: _Optional[bool] = ..., loads: _Optional[_Iterable[_Union[ContextLoadView, _Mapping]]] = ..., load_window_text: _Optional[str] = ..., target_time: _Optional[bool] = ..., duration_note: _Optional[str] = ...) -> None: ...
 
 class ContextLoadView(_message.Message):
     __slots__ = ("context", "name", "load_permille", "load_text", "cycles")

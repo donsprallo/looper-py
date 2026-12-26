@@ -479,6 +479,43 @@ What else a board carries:
 Where the server shows no board at all, both calls raise
 `SimulationRefusedError` with the server's sentence.
 
+## Faults at the inputs
+
+`simulation.inputs` breaks an input of the firmware on purpose.
+`set_fault(name, kind, *, value=None, until_restart=False)` takes a pin or an
+analog channel by its name and holds it, whatever a signal graph, a signal or
+a drive says, and `clear_fault(name)` takes the fault back:
+
+```python
+simulation.inputs.set_fault("POT", "SHORT_TO_GROUND")
+simulation.inputs.set_fault("RTD_V", "OPEN", value=3.3)
+simulation.inputs.set_fault("BUTTON", "STUCK", value=0)
+simulation.inputs.clear_fault("POT")
+```
+
+| Kind | What the input reads |
+| --- | --- |
+| `STUCK` | `value`: a channel's in its unit, a pin's 0 (low) or 1 (high) |
+| `SHORT_TO_GROUND` | 0 |
+| `SHORT_TO_SUPPLY` | `value` |
+| `OPEN` | `value`; a pin without one goes to its pull, where the simulation knows it |
+
+A fault lasts until it is cleared, through a reset and a restart, or until the
+next restart with `until_restart=True`. It belongs to the session and is never
+written into a file. Setting or clearing one puts the signal graph in again:
+what the graph remembers stays, but a unit delay and a state model begin their
+steps anew. Faults at the inputs are free and need a looper-srv that reports the
+capability `input_faults`.
+
+```{eval-rst}
+.. autoclass:: looper.Inputs
+   :members:
+
+.. autoclass:: looper.InputFaultKind
+   :members:
+   :undoc-members:
+```
+
 ## Switch networks
 
 `simulation.switching` reads and drives the switch networks that `looper.toml`

@@ -31,6 +31,7 @@ from looper.application.ethernet import Ethernet
 from looper.application.event_stream import EventStream
 from looper.application.expectations import MICROSECONDS_PER_SECOND, Expectations
 from looper.application.graph_switching import GraphSwitching
+from looper.application.inputs import Inputs
 from looper.application.journal_reading import JournalReading
 from looper.application.memories import Flash, Retained
 from looper.application.ports import Inspector, SimulationRefusedError
@@ -310,6 +311,15 @@ class Simulation(
         without a simulation of the test's own.
         """
         return Scenarios(self._inspector)
+
+    @property
+    def inputs(self) -> Inputs:
+        """Faults at the pins and analog inputs the firmware reads.
+
+        ``simulation.inputs.set_fault("POT", "SHORT_TO_GROUND")`` holds the
+        input against every graph, signal and drive until ``clear_fault("POT")``.
+        """
+        return Inputs(self._inspector)
 
     @property
     def switching(self) -> Switching:

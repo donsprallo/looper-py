@@ -169,6 +169,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SignalRequest.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
                 _registered_method=True)
+        self.SetInputFault = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/SetInputFault',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.InputFaultRequest.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
+                _registered_method=True)
         self.ApplySignalGraph = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/ApplySignalGraph',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SignalGraphRequest.SerializeToString,
@@ -1065,6 +1070,20 @@ class InspectorServicer:
 
     def ApplySignal(self, request, context):
         """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def SetInputFault(self, request, context):
+        """Set or clear a fault at a digital or analog input (CAPABILITY_INPUT_FAULTS).
+        It holds against the signal graph, a chain and every client until it is
+        cleared; it outlives a reset and a restart and is no part of the project.
+        A new fault takes the place of the one before: an input has at most one.
+        Clearing an input without a fault is accepted and changes nothing.
+        Refused with a sentence: an output, an input the simulation does not have,
+        one a wire of the bench drives, a decoded channel, a missing value and a
+        graph without a free block.
+        """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -2418,6 +2437,11 @@ def add_InspectorServicer_to_server(servicer, server):
             'ApplySignal': grpc.unary_unary_rpc_method_handler(
                     servicer.ApplySignal,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SignalRequest.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.SerializeToString,
+            ),
+            'SetInputFault': grpc.unary_unary_rpc_method_handler(
+                    servicer.SetInputFault,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.InputFaultRequest.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.SerializeToString,
             ),
             'ApplySignalGraph': grpc.unary_unary_rpc_method_handler(
@@ -3854,6 +3878,33 @@ class Inspector:
             target,
             '/looper.inspector.v3.Inspector/ApplySignal',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.SignalRequest.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def SetInputFault(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/SetInputFault',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.InputFaultRequest.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Ack.FromString,
             options,
             channel_credentials,

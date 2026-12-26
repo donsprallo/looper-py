@@ -19,6 +19,7 @@ from chain_doubles import ScriptedChains
 from chip_register_doubles import ScriptedChipRegisters
 from display_doubles import ScriptedDisplays
 from ethernet_doubles import ScriptedEthernet
+from input_fault_doubles import ScriptedInputFaults
 from interrupt_doubles import ScriptedInterrupts
 from journal_doubles import ScriptedJournal
 from life_doubles import ScriptedLives
@@ -79,6 +80,7 @@ class ScriptedInspector(
     ScriptedScenarios,
     ScriptedChipRegisters,
     ScriptedSwitching,
+    ScriptedInputFaults,
     ScriptedDisplays,
     ScriptedJournal,
     ScriptedArchitect,
@@ -104,6 +106,7 @@ class ScriptedInspector(
         ScriptedScenarios.__init__(self)
         ScriptedChipRegisters.__init__(self)
         ScriptedSwitching.__init__(self)
+        ScriptedInputFaults.__init__(self)
         ScriptedDisplays.__init__(self)
         ScriptedJournal.__init__(self)
         ScriptedArchitect.__init__(self)
