@@ -68,6 +68,7 @@ class ProFeature(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     PRO_FEATURE_BREAKOUT_REAL_PORT: _ClassVar[ProFeature]
     PRO_FEATURE_SCHEMATIC: _ClassVar[ProFeature]
     PRO_FEATURE_CIRCUITS: _ClassVar[ProFeature]
+    PRO_FEATURE_FUZZING: _ClassVar[ProFeature]
 
 class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -883,6 +884,7 @@ PRO_FEATURE_BENCH: ProFeature
 PRO_FEATURE_BREAKOUT_REAL_PORT: ProFeature
 PRO_FEATURE_SCHEMATIC: ProFeature
 PRO_FEATURE_CIRCUITS: ProFeature
+PRO_FEATURE_FUZZING: ProFeature
 CAPABILITY_UNSPECIFIED: Capability
 CAPABILITY_PACED: Capability
 CAPABILITY_JOBS: Capability
