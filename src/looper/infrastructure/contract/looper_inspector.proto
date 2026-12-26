@@ -204,8 +204,21 @@ message Description {
   // names none and none lies beside it, and from a server that predates it.
   WindowProjectView window_project = 41;
 
+  // For each view of a client that needs an entry in the project's files,
+  // whether the project has it. A client folds the absent ones away and shows
+  // `text` in their place. Empty for a server of code or a board, whose
+  // refused_calls say it, and from a server that predates it.
+  repeated ViewNote view_notes = 42;
+
   reserved 3;
   reserved "time_mode";
+}
+
+// Whether a project has something for one view of a client.
+message ViewNote {
+  string view = 1;    // "flash", "boot", "interrupts", "switches"
+  bool present = 2;
+  string text = 3;    // while absent, the sentence that names the missing entry
 }
 
 // The window's own project file (pages, panels, watches, signal graph) that
