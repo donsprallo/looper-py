@@ -137,6 +137,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_BUS_ETHERNET: _ClassVar[Capability]
     CAPABILITY_PWM_LEG_TRIGGERS: _ClassVar[Capability]
     CAPABILITY_SCHEMATIC_VIEW: _ClassVar[Capability]
+    CAPABILITY_SCHEMATIC_LIVE: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -825,6 +826,25 @@ class SchematicAnchor(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     SCHEMATIC_ANCHOR_MIDDLE: _ClassVar[SchematicAnchor]
     SCHEMATIC_ANCHOR_START: _ClassVar[SchematicAnchor]
     SCHEMATIC_ANCHOR_END: _ClassVar[SchematicAnchor]
+
+class SchematicNetKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SCHEMATIC_NET_UNKNOWN: _ClassVar[SchematicNetKind]
+    SCHEMATIC_NET_DIGITAL: _ClassVar[SchematicNetKind]
+    SCHEMATIC_NET_ANALOG: _ClassVar[SchematicNetKind]
+    SCHEMATIC_NET_BUS: _ClassVar[SchematicNetKind]
+    SCHEMATIC_NET_PWM: _ClassVar[SchematicNetKind]
+    SCHEMATIC_NET_SUPPLY: _ClassVar[SchematicNetKind]
+
+class SchematicNetLevel(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
+    __slots__ = ()
+    SCHEMATIC_LEVEL_NONE: _ClassVar[SchematicNetLevel]
+    SCHEMATIC_LEVEL_LOW: _ClassVar[SchematicNetLevel]
+    SCHEMATIC_LEVEL_HIGH: _ClassVar[SchematicNetLevel]
+    SCHEMATIC_LEVEL_TOGGLING: _ClassVar[SchematicNetLevel]
+    SCHEMATIC_LEVEL_VALUE: _ClassVar[SchematicNetLevel]
+    SCHEMATIC_LEVEL_TRAFFIC: _ClassVar[SchematicNetLevel]
+    SCHEMATIC_LEVEL_FLOATING: _ClassVar[SchematicNetLevel]
 CONTRACT_VERSION_UNSPECIFIED: ContractVersion
 CONTRACT_VERSION_CURRENT: ContractVersion
 REFUSAL_NONE: Refusal
@@ -929,6 +949,7 @@ CAPABILITY_BUS_DECODE: Capability
 CAPABILITY_BUS_ETHERNET: Capability
 CAPABILITY_PWM_LEG_TRIGGERS: Capability
 CAPABILITY_SCHEMATIC_VIEW: Capability
+CAPABILITY_SCHEMATIC_LIVE: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -1353,6 +1374,19 @@ SCHEMATIC_ROLE_JUNCTION: SchematicRole
 SCHEMATIC_ANCHOR_MIDDLE: SchematicAnchor
 SCHEMATIC_ANCHOR_START: SchematicAnchor
 SCHEMATIC_ANCHOR_END: SchematicAnchor
+SCHEMATIC_NET_UNKNOWN: SchematicNetKind
+SCHEMATIC_NET_DIGITAL: SchematicNetKind
+SCHEMATIC_NET_ANALOG: SchematicNetKind
+SCHEMATIC_NET_BUS: SchematicNetKind
+SCHEMATIC_NET_PWM: SchematicNetKind
+SCHEMATIC_NET_SUPPLY: SchematicNetKind
+SCHEMATIC_LEVEL_NONE: SchematicNetLevel
+SCHEMATIC_LEVEL_LOW: SchematicNetLevel
+SCHEMATIC_LEVEL_HIGH: SchematicNetLevel
+SCHEMATIC_LEVEL_TOGGLING: SchematicNetLevel
+SCHEMATIC_LEVEL_VALUE: SchematicNetLevel
+SCHEMATIC_LEVEL_TRAFFIC: SchematicNetLevel
+SCHEMATIC_LEVEL_FLOATING: SchematicNetLevel
 
 class Empty(_message.Message):
     __slots__ = ()
@@ -10808,16 +10842,56 @@ class SchematicPin(_message.Message):
     def __init__(self, number: _Optional[str] = ..., name: _Optional[str] = ..., x: _Optional[int] = ..., y: _Optional[int] = ..., net_id: _Optional[int] = ...) -> None: ...
 
 class SchematicNet(_message.Message):
-    __slots__ = ("net_id", "name", "full_name", "pin_texts")
+    __slots__ = ("net_id", "name", "full_name", "pin_texts", "kind", "board_key", "known_text", "told_at", "entry_text")
     NET_ID_FIELD_NUMBER: _ClassVar[int]
     NAME_FIELD_NUMBER: _ClassVar[int]
     FULL_NAME_FIELD_NUMBER: _ClassVar[int]
     PIN_TEXTS_FIELD_NUMBER: _ClassVar[int]
+    KIND_FIELD_NUMBER: _ClassVar[int]
+    BOARD_KEY_FIELD_NUMBER: _ClassVar[int]
+    KNOWN_TEXT_FIELD_NUMBER: _ClassVar[int]
+    TOLD_AT_FIELD_NUMBER: _ClassVar[int]
+    ENTRY_TEXT_FIELD_NUMBER: _ClassVar[int]
     net_id: int
     name: str
     full_name: str
     pin_texts: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, net_id: _Optional[int] = ..., name: _Optional[str] = ..., full_name: _Optional[str] = ..., pin_texts: _Optional[_Iterable[str]] = ...) -> None: ...
+    kind: SchematicNetKind
+    board_key: str
+    known_text: str
+    told_at: str
+    entry_text: str
+    def __init__(self, net_id: _Optional[int] = ..., name: _Optional[str] = ..., full_name: _Optional[str] = ..., pin_texts: _Optional[_Iterable[str]] = ..., kind: _Optional[_Union[SchematicNetKind, str]] = ..., board_key: _Optional[str] = ..., known_text: _Optional[str] = ..., told_at: _Optional[str] = ..., entry_text: _Optional[str] = ...) -> None: ...
+
+class SchematicState(_message.Message):
+    __slots__ = ("board_revision", "revision", "sim_us", "nets", "held_text")
+    BOARD_REVISION_FIELD_NUMBER: _ClassVar[int]
+    REVISION_FIELD_NUMBER: _ClassVar[int]
+    SIM_US_FIELD_NUMBER: _ClassVar[int]
+    NETS_FIELD_NUMBER: _ClassVar[int]
+    HELD_TEXT_FIELD_NUMBER: _ClassVar[int]
+    board_revision: int
+    revision: int
+    sim_us: int
+    nets: _containers.RepeatedCompositeFieldContainer[SchematicNetState]
+    held_text: str
+    def __init__(self, board_revision: _Optional[int] = ..., revision: _Optional[int] = ..., sim_us: _Optional[int] = ..., nets: _Optional[_Iterable[_Union[SchematicNetState, _Mapping]]] = ..., held_text: _Optional[str] = ...) -> None: ...
+
+class SchematicNetState(_message.Message):
+    __slots__ = ("net_id", "level", "state_text", "detail_text", "active", "fault")
+    NET_ID_FIELD_NUMBER: _ClassVar[int]
+    LEVEL_FIELD_NUMBER: _ClassVar[int]
+    STATE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    DETAIL_TEXT_FIELD_NUMBER: _ClassVar[int]
+    ACTIVE_FIELD_NUMBER: _ClassVar[int]
+    FAULT_FIELD_NUMBER: _ClassVar[int]
+    net_id: int
+    level: SchematicNetLevel
+    state_text: str
+    detail_text: str
+    active: bool
+    fault: bool
+    def __init__(self, net_id: _Optional[int] = ..., level: _Optional[_Union[SchematicNetLevel, str]] = ..., state_text: _Optional[str] = ..., detail_text: _Optional[str] = ..., active: _Optional[bool] = ..., fault: _Optional[bool] = ...) -> None: ...
 
 class SchematicSheetBox(_message.Message):
     __slots__ = ("x", "y", "width", "height", "sheet_key")
