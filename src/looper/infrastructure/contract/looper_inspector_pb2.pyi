@@ -1393,7 +1393,7 @@ class When(_message.Message):
     def __init__(self, at_us: _Optional[int] = ..., after_us: _Optional[int] = ..., allow_late: _Optional[bool] = ...) -> None: ...
 
 class Description(_message.Message):
-    __slots__ = ("contract_version", "firmware_name", "reads_the_build", "definition_path", "capabilities", "retention_us", "max_events_per_batch", "mode", "mode_text", "input_text", "license", "refused_calls", "server_id", "instance_id", "started_at_unix_ms", "started_text", "started_by", "owner_pid", "started_by_text", "started_by_short_text", "lifetime_text", "clients", "clients_text", "clients_short_text", "mode_short_text", "definition_text", "host_text", "server_version_text", "compatible", "compatibility_text", "token_required", "tls", "certificate_sha256", "public_address", "time_models")
+    __slots__ = ("contract_version", "firmware_name", "reads_the_build", "definition_path", "capabilities", "retention_us", "max_events_per_batch", "mode", "mode_text", "input_text", "license", "refused_calls", "server_id", "instance_id", "started_at_unix_ms", "started_text", "started_by", "owner_pid", "started_by_text", "started_by_short_text", "lifetime_text", "clients", "clients_text", "clients_short_text", "mode_short_text", "definition_text", "host_text", "server_version_text", "compatible", "compatibility_text", "token_required", "tls", "certificate_sha256", "public_address", "time_models", "window_project")
     CONTRACT_VERSION_FIELD_NUMBER: _ClassVar[int]
     FIRMWARE_NAME_FIELD_NUMBER: _ClassVar[int]
     READS_THE_BUILD_FIELD_NUMBER: _ClassVar[int]
@@ -1429,6 +1429,7 @@ class Description(_message.Message):
     CERTIFICATE_SHA256_FIELD_NUMBER: _ClassVar[int]
     PUBLIC_ADDRESS_FIELD_NUMBER: _ClassVar[int]
     TIME_MODELS_FIELD_NUMBER: _ClassVar[int]
+    WINDOW_PROJECT_FIELD_NUMBER: _ClassVar[int]
     contract_version: ContractVersion
     firmware_name: str
     reads_the_build: bool
@@ -1464,7 +1465,18 @@ class Description(_message.Message):
     certificate_sha256: str
     public_address: str
     time_models: _containers.RepeatedCompositeFieldContainer[TimeModelView]
-    def __init__(self, contract_version: _Optional[_Union[ContractVersion, str]] = ..., firmware_name: _Optional[str] = ..., reads_the_build: _Optional[bool] = ..., definition_path: _Optional[str] = ..., capabilities: _Optional[_Iterable[_Union[Capability, str]]] = ..., retention_us: _Optional[int] = ..., max_events_per_batch: _Optional[int] = ..., mode: _Optional[_Union[ServerMode, str]] = ..., mode_text: _Optional[str] = ..., input_text: _Optional[str] = ..., license: _Optional[_Union[LicenseView, _Mapping]] = ..., refused_calls: _Optional[_Iterable[_Union[RefusedCall, _Mapping]]] = ..., server_id: _Optional[str] = ..., instance_id: _Optional[str] = ..., started_at_unix_ms: _Optional[int] = ..., started_text: _Optional[str] = ..., started_by: _Optional[_Union[StartedBy, str]] = ..., owner_pid: _Optional[int] = ..., started_by_text: _Optional[str] = ..., started_by_short_text: _Optional[str] = ..., lifetime_text: _Optional[str] = ..., clients: _Optional[int] = ..., clients_text: _Optional[str] = ..., clients_short_text: _Optional[str] = ..., mode_short_text: _Optional[str] = ..., definition_text: _Optional[str] = ..., host_text: _Optional[str] = ..., server_version_text: _Optional[str] = ..., compatible: _Optional[bool] = ..., compatibility_text: _Optional[str] = ..., token_required: _Optional[bool] = ..., tls: _Optional[bool] = ..., certificate_sha256: _Optional[str] = ..., public_address: _Optional[str] = ..., time_models: _Optional[_Iterable[_Union[TimeModelView, _Mapping]]] = ...) -> None: ...
+    window_project: WindowProjectView
+    def __init__(self, contract_version: _Optional[_Union[ContractVersion, str]] = ..., firmware_name: _Optional[str] = ..., reads_the_build: _Optional[bool] = ..., definition_path: _Optional[str] = ..., capabilities: _Optional[_Iterable[_Union[Capability, str]]] = ..., retention_us: _Optional[int] = ..., max_events_per_batch: _Optional[int] = ..., mode: _Optional[_Union[ServerMode, str]] = ..., mode_text: _Optional[str] = ..., input_text: _Optional[str] = ..., license: _Optional[_Union[LicenseView, _Mapping]] = ..., refused_calls: _Optional[_Iterable[_Union[RefusedCall, _Mapping]]] = ..., server_id: _Optional[str] = ..., instance_id: _Optional[str] = ..., started_at_unix_ms: _Optional[int] = ..., started_text: _Optional[str] = ..., started_by: _Optional[_Union[StartedBy, str]] = ..., owner_pid: _Optional[int] = ..., started_by_text: _Optional[str] = ..., started_by_short_text: _Optional[str] = ..., lifetime_text: _Optional[str] = ..., clients: _Optional[int] = ..., clients_text: _Optional[str] = ..., clients_short_text: _Optional[str] = ..., mode_short_text: _Optional[str] = ..., definition_text: _Optional[str] = ..., host_text: _Optional[str] = ..., server_version_text: _Optional[str] = ..., compatible: _Optional[bool] = ..., compatibility_text: _Optional[str] = ..., token_required: _Optional[bool] = ..., tls: _Optional[bool] = ..., certificate_sha256: _Optional[str] = ..., public_address: _Optional[str] = ..., time_models: _Optional[_Iterable[_Union[TimeModelView, _Mapping]]] = ..., window_project: _Optional[_Union[WindowProjectView, _Mapping]] = ...) -> None: ...
+
+class WindowProjectView(_message.Message):
+    __slots__ = ("path", "candidates", "problem_text")
+    PATH_FIELD_NUMBER: _ClassVar[int]
+    CANDIDATES_FIELD_NUMBER: _ClassVar[int]
+    PROBLEM_TEXT_FIELD_NUMBER: _ClassVar[int]
+    path: str
+    candidates: _containers.RepeatedScalarFieldContainer[str]
+    problem_text: str
+    def __init__(self, path: _Optional[str] = ..., candidates: _Optional[_Iterable[str]] = ..., problem_text: _Optional[str] = ...) -> None: ...
 
 class TimeModelView(_message.Message):
     __slots__ = ("name", "description_text", "source_text", "source_path", "built_in", "parameters", "problem_text")
