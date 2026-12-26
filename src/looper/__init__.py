@@ -31,6 +31,7 @@ from looper.application.bench import Bench
 from looper.application.bootloader import Otp, sweep_power_cuts
 from looper.application.ethernet import Ethernet
 from looper.application.expectations import Expectations
+from looper.application.inputs import Inputs
 from looper.application.memories import Flash, FlashPartition, Retained
 from looper.application.ports import (
     ProFeatureLockedError,
@@ -235,6 +236,7 @@ from looper.domain.model.content_conditions import (
 from looper.domain.model.displays import DisplayEntry, DisplayFrame
 from looper.domain.model.ethernet import EthernetFrame, EthernetLoss, RecordedFrame, mac_address
 from looper.domain.model.footprint import Footprint, FootprintFile, FootprintSymbol, Region, Section
+from looper.domain.model.input_faults import InputFaultKind
 from looper.domain.model.journal import FirmwareCall
 from looper.domain.model.leg_conditions import LegLevel, LegPattern
 from looper.domain.model.module_usage import FunctionUsage, ModuleState, ModuleUsage, RunUsage
@@ -514,6 +516,8 @@ __all__ = [
     "SweepPoint",
     "SweepCoordinate",
     "MeasuredValue",
+    "Inputs",
+    "InputFaultKind",
     # circuit simulation: stage D
     "Switching",
     "SwitchingState",

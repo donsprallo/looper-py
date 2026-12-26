@@ -629,6 +629,12 @@ enum Capability {
   // every project with a looper.toml. Only StartFuzzing is Pro (part
   // `fuzzing`).
   CAPABILITY_FUZZING = 75;
+  // ---- Faults at an input (looper-srv docs/input-faults.md, looper-gui#93) ----
+  // SetInputFault, PinView.fault_offers, ChannelView.fault_offers and the
+  // fault that holds each. Free. A runtime that drives no pins from the graph
+  // still offers the faults of its analog channels; PinView.no_fault_text says why
+  // its pins have none.
+  CAPABILITY_INPUT_FAULTS = 76;
 }
 
 enum ServerMode {
@@ -1717,6 +1723,15 @@ service Inspector {
   // ---- Changing (every one returns an Ack, directly or inside) ----
   rpc DrivePin(PinDrive) returns (PinDriven);
   rpc ApplySignal(SignalRequest) returns (Ack);
+  // Set or clear a fault at a digital or analog input (CAPABILITY_INPUT_FAULTS).
+  // It holds against the signal graph, a chain and every client until it is
+  // cleared; it outlives a reset and a restart and is no part of the project.
+  // A new fault takes the place of the one before: an input has at most one.
+  // Clearing an input without a fault is accepted and changes nothing.
+  // Refused with a sentence: an output, an input the simulation does not have,
+  // one a wire of the bench drives, a decoded channel, a missing value and a
+  // graph without a free block.
+  rpc SetInputFault(InputFaultRequest) returns (Ack);
   rpc ApplySignalGraph(SignalGraphRequest) returns (Ack);
   rpc ResetModelState(ModelNodeChoice) returns (Ack);
   // Change what one value node of the applied graph gives, without sending
@@ -2681,6 +2696,51 @@ message LifeDumpView {
   string note = 4;                 // why something is missing ("killed in a hang: no dump")
 }
 
+// What is wrong with an input.
+enum InputFaultKind {
+  INPUT_FAULT_NONE = 0;
+  INPUT_FAULT_STUCK = 1;            // a pin: low or high; a channel: a value
+  INPUT_FAULT_SHORT_TO_GROUND = 2;
+  INPUT_FAULT_SHORT_TO_SUPPLY = 3;
+  INPUT_FAULT_OPEN = 4;             // the wire is off
+}
+
+message InputFaultRequest {
+  oneof input {
+    uint32 pin_id = 1;
+    uint32 channel_id = 2;
+  }
+  // INPUT_FAULT_NONE clears the fault.
+  InputFaultKind kind = 3;
+  // What the input reads, in the channel's unit; a pin: 0 low, 1 high. A short
+  // to ground reads 0 without one, an open pin the level of its pull. Every
+  // other fault needs one.
+  optional double value = 4;
+  // Whether it ends with this simulation; otherwise it lasts until cleared.
+  bool until_restart = 5;
+  // 6-9: kept free (a time to start at, a duration).
+}
+
+// One fault a client can set now, in the order a menu lists them.
+message InputFaultOffer {
+  InputFaultKind kind = 1;
+  string text = 2;                  // "Stuck at 1.65 V", "Short to ground", "Open wire…"
+  // Sent back as it is; where needs_value is set, the value to start typing from.
+  optional double value = 3;
+  bool needs_value = 4;             // ask for the value first
+  string hint_text = 5;
+}
+
+// The fault that holds an input now.
+message InputFaultView {
+  InputFaultKind kind = 1;
+  string text = 2;                  // "Short to ground · reads 0 V"
+  double value = 3;
+  uint64 since_us = 4;              // 0 for one that outlived a restart
+  string since_text = 5;            // "since 12.481 s", "since the restart"
+  bool until_restart = 6;
+}
+
 message PinView {
   uint32 pin_id = 1;
   string name = 2;
@@ -2719,6 +2779,16 @@ message PinView {
   // A wired-AND line nobody pulls low and nothing pulls: it keeps its last
   // level, which `level` says (CAPABILITY_OPEN_DRAIN; signals stage 3, S3-5).
   bool floating = 27;
+  // The faults a client can set at this input; empty with no_fault_text where
+  // it can set none (CAPABILITY_INPUT_FAULTS).
+  repeated InputFaultOffer fault_offers = 28;
+  // The fault that holds the input now; unset without one. set_by_text is
+  // then "fault", drive_text says which. is_driven_by_graph stays what the
+  // client's own graph says.
+  InputFaultView fault = 29;
+  // Why an input can have no fault, in words a person is shown. Empty for an
+  // output, which has none to offer.
+  string no_fault_text = 30;
 }
 
 message SimulationView {
@@ -2824,6 +2894,12 @@ message ChannelView {
   // (CAPABILITY_BUS_DECODE). The simulation does not know such a channel: it
   // takes no signal, and no graph, chain or trigger reads it.
   BusSignalSource bus_signal = 19;
+  // As PinView's: what can be set, what holds the input now, and why nothing
+  // can be set (CAPABILITY_INPUT_FAULTS). While a fault holds it, is_settable is
+  // false and settable_text says which.
+  repeated InputFaultOffer fault_offers = 20;
+  InputFaultView fault = 21;
+  string no_fault_text = 22;
 }
 
 // The signal of a DBC a channel is, and the frame it comes from.
@@ -3725,6 +3801,8 @@ message VariableView {
   uint64 target_address = 20;
   string display_target_address = 21;    // "0x20000124"
   string target_region = 22;             // "RAM (.bss)"
+  // The line of declared_in it is declared on; 0 when not known.
+  uint32 declared_line = 23;
 }
 
 // One value an enumeration names.
@@ -5951,6 +6029,9 @@ message InterruptSourceView {
   string load_text = 31;         // "3.2 % CPU"
   // looper-srv#110: the priority as the project states it, which the number alone does not say.
   string priority_text = 32;     // "priority 3", or a PIC32's "IPL 3, subpriority 0"
+  // Where the handler is defined; unset without one, and where several
+  // functions have its name (CAPABILITY_INPUT_FAULTS).
+  CodePlace handler_place = 33;
 }
 
 // The global lock (PRIMASK) in this life.
@@ -5979,6 +6060,8 @@ message InterruptReport {
   repeated ContextLoadView loads = 6;  // main, every ISR, every task; most load first
   string load_window_text = 7;    // "over the last 1 s of simulated time"
   bool target_time = 8;           // durations are target time (cycles); else waits only
+  // Why a handler's time reads 0, and what to do about it; empty with target time.
+  string duration_note = 9;
 }
 
 // The CPU load of one context under the time model cycles; "idle" is the
