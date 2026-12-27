@@ -191,11 +191,13 @@ of two things happened:
 : The request was refused, and the message says why: an output pin driven,
   a signal applied to an output channel, a bus that takes no messages, time
   advanced on a clock that is not halted, a name the firmware does not have. Your test
-  asked for something the firmware does not allow -- fix the test.
+  asked for something the firmware does not allow -- fix the test. A firmware that
+  crashed is refused too: `The firmware crashed at 12.431 s. Restart to go on.` The
+  server stays, and what was recorded until then can still be read.
 
 `looper.SimulationUnreachableError`
-: The simulation, or the server in front of it, stopped answering. The
-  firmware may have crashed; what it printed is in your test's output.
+: The simulation, or the server in front of it, stopped answering:
+  it was stopped or killed, or the connection broke.
 
 A server that is too old or too new for this library is neither: it raises
 `looper.ContractMismatchError` when you attach.
