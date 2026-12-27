@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 import looper
+from project_copies import project_copy
 from server_under_test import FIXTURES, SRV_EXE, server_command
 
 GATEWAY = FIXTURES / "gateway"
@@ -47,10 +48,12 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     if shutil.which("gcc") is None and shutil.which("clang") is None:
         pytest.skip("no C compiler on PATH")
     monkeypatch.setenv("LOOPER_PACKAGE_CACHE", str(tmp_path / "cache"))
-    copied = tmp_path / "gateway"
-    shutil.copytree(GATEWAY, copied, ignore=shutil.ignore_patterns("build", ".looper"))
-    (tmp_path / "notes").mkdir()
-    (tmp_path / "notes" / "looper-package.toml").write_text(MANIFEST, encoding="utf-8")
+    copied = project_copy(GATEWAY, tmp_path / "gateway")
+    notes = copied.parent / "notes"
+    for left_by_the_last_run in (notes, copied.parent / "remarks"):
+        shutil.rmtree(left_by_the_last_run, ignore_errors=True)
+    notes.mkdir()
+    (notes / "looper-package.toml").write_text(MANIFEST, encoding="utf-8")
     _depend(copied, 'notes = { path = "../notes" }')
     updated = _deps_update(copied)
     if "unrecognized subcommand" in updated.stderr:

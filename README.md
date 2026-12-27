@@ -132,7 +132,8 @@ The figures are drawn by `docs/draw_figures.py`.
 
 ```console
 $ uv sync
-$ uv run pytest
+$ uv run python tests/in_parallel.py   # the whole suite, over 8 workers
+$ uv run pytest tests/test_starting.py # a file, or the whole suite one test after the other
 $ uv run ruff check src tests && uv run mypy
 ```
 
@@ -143,6 +144,20 @@ one (`LOOPER_FIXTURES` points elsewhere); they skip without it or without a C
 compiler. The breakout examples there talk to the firmware through pyserial
 and python-can, both in the dev group; they skip without them. looper-core is
 not started, not even as a reference.
+
+`tests/in_parallel.py` runs pytest twice: over the workers (`-n 6` for another
+number) everything that is not marked `alone`, then what is, one test after the
+other, because it compares simulated with real time. Other arguments go to both
+runs, such as `-k can`. A worker builds and runs the firmware in a copy of
+looper-docs of its own (`tests/worker_tree.py`), in `looper-test-trees` of the
+temporary folder (`LOOPER_TEST_TREES` names another place; keep its path short,
+since the tools stop at 260 characters). The copies stay, so that only the first
+run builds everything (a worker gets the files it had last time), and may be
+deleted at any time. A test that changes a project copies it with `project_copy`
+(`tests/project_copies.py`), which keeps the compiled objects of the last run. A
+file that needs a quiet machine is entered in `ALONE` in `tests/conftest.py`
+with the reason; a test that fails only among others usually shares something it
+should not.
 
 The contract is `src/looper/infrastructure/contract/looper_inspector.proto`,
 a copy of the schema in `looper-srv`; `tests/test_contract_in_step.py` fails

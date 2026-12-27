@@ -11,6 +11,7 @@ one, or its build lacks what a test asks for.
 from __future__ import annotations
 
 import json
+import os
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -20,7 +21,7 @@ import looper
 from server_under_test import SRV_EXE, server_command
 
 #: The looper-srv checkout the server comes from.
-SRV_CHECKOUT = SRV_EXE.parents[2]
+SRV_CHECKOUT = Path(os.environ.get("LOOPER_SRV", SRV_EXE.parents[2]))
 #: The debug firmware's definition there.
 DEFINITION = SRV_CHECKOUT / "tests" / "fixtures" / "nucleo_debug" / "looper.toml"
 #: looper-srv's own test SVD: GPIOA, GPIOB, RCC, and USART2 whose SR clears RXNE on a read.

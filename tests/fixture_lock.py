@@ -36,7 +36,25 @@ def lock_path(definition: Path) -> Path:
 @contextmanager
 def simulation_of(definition: Path) -> Iterator[None]:
     """Hold the fixture's lock for as long as the block runs."""
-    path = lock_path(definition)
+    with _held(lock_path(definition)):
+        yield
+
+
+@contextmanager
+def bench_named(name: str) -> Iterator[None]:
+    """Hold the name of a bench for as long as the block runs.
+
+    A bench's pipes are named after it, and the pipes of a computer are one
+    namespace: two benches of one name cannot run at once, wherever their
+    projects lie. Two devices that join each other's bus make a bench named
+    after both, such as "thermostat-gateway".
+    """
+    with _held(LOCKS / f"bench-{name}.lock"):
+        yield
+
+
+@contextmanager
+def _held(path: Path) -> Iterator[None]:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("a+b") as handle:
         _acquire(handle)

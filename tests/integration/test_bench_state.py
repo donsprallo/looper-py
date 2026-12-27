@@ -19,6 +19,7 @@ from pathlib import Path
 import pytest
 
 import looper
+from project_copies import project_copy
 from server_under_test import FIXTURES, SRV_EXE, server_command
 
 RESET_FIRMWARE = FIXTURES / "reset_firmware"
@@ -41,10 +42,8 @@ def bench_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("LOOPER_DEV_EDITION", "pro")
     lines = [f'[bench]\nname = "py-state-{os.getpid()}"\n']
     for member in MEMBERS:
-        shutil.copytree(
-            RESET_FIRMWARE, tmp_path / member, ignore=shutil.ignore_patterns("build", ".looper")
-        )
-        lines.append(f'[[members]]\nname = "{member}"\nproject = "{member}/looper.toml"\n')
+        definition = project_copy(RESET_FIRMWARE, tmp_path / member) / "looper.toml"
+        lines.append(f'[[members]]\nname = "{member}"\nproject = "{definition.as_posix()}"\n')
     path = tmp_path / "bench.toml"
     path.write_text("\n".join(lines), encoding="utf-8")
     return path
