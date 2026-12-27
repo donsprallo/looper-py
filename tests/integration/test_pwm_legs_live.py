@@ -21,6 +21,7 @@ import pytest
 
 import looper
 from looper import SIX_STEP_BACKWARD, SIX_STEP_FORWARD, PwmChange, PwmLeg
+from project_copies import project_copy
 from server_under_test import FIXTURES, run_alone
 
 DEFINITION = FIXTURES / "pwm_legs" / "looper.toml"
@@ -52,8 +53,7 @@ def swapped(tmp_path: Path) -> Iterator[looper.Simulation]:
     """The same firmware with steps 3 and 4 of its table swapped, in a directory of its own."""
     if not DEFINITION.is_file():
         pytest.skip(f"no fixture at {DEFINITION}")
-    project = tmp_path / "pwm_legs"
-    shutil.copytree(DEFINITION.parent, project, ignore=shutil.ignore_patterns("build", ".looper"))
+    project = project_copy(DEFINITION.parent, tmp_path / "pwm_legs")
     source = project / "src" / "app.c"
     written = source.read_text(encoding="utf-8")
     assert STEP_3 + STEP_4 in written, "the fixture's table is no longer the one swapped here"

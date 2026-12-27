@@ -21,7 +21,7 @@ from contextlib import ExitStack
 import pytest
 
 import looper
-from fixture_lock import simulation_of
+from fixture_lock import bench_named, simulation_of
 from looper import PinChange, Signal
 from server_under_test import FIXTURES, SRV_EXE, server_command
 
@@ -42,6 +42,7 @@ def pair() -> Iterator[tuple[looper.Simulation, looper.Simulation]]:
     if not SRV_EXE.is_file():
         pytest.skip(f"no looper-srv at {SRV_EXE}")
     with ExitStack() as stack, pytest.MonkeyPatch.context() as environment:
+        stack.enter_context(bench_named("thermostat-gateway"))
         stack.enter_context(simulation_of(THERMOSTAT))
         stack.enter_context(simulation_of(GATEWAY))
         environment.setenv("LOOPER_DEV_EDITION", "pro")

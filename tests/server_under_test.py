@@ -17,11 +17,15 @@ from typing import Any
 
 import looper
 from fixture_lock import simulation_of
+from worker_tree import own_docs
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-#: The test firmware, kept in looper-docs.
-FIXTURES = Path(os.environ.get("LOOPER_FIXTURES", PROJECT_ROOT.parent / "looper-docs" / "fixtures"))
+_SHARED_FIXTURES = Path(
+    os.environ.get("LOOPER_FIXTURES", PROJECT_ROOT.parent / "looper-docs" / "fixtures")
+)
+#: The test firmware, kept in looper-docs; a worker of a parallel run has a copy of its own.
+FIXTURES = own_docs(_SHARED_FIXTURES.parent) / _SHARED_FIXTURES.name
 
 #: The looper-srv executable the tests start.
 SRV_EXE = Path(

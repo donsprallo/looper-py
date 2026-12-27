@@ -29,6 +29,7 @@ import pytest
 
 import looper
 from fixture_lock import simulation_of
+from project_copies import project_copy
 from server_under_test import FIXTURES, server_command
 
 DEFINITION = FIXTURES / "blinky" / "looper.toml"
@@ -83,8 +84,7 @@ def simulation() -> Iterator[looper.Simulation]:
 def unattached(tmp_path_factory: pytest.TempPathFactory) -> Iterator[looper.Simulation]:
     """A copy of blinky whose board code leaves UART1's port 0 free for a breakout."""
     _skip_without_a_simulation()
-    copy = tmp_path_factory.mktemp("breakout") / "blinky"
-    shutil.copytree(DEFINITION.parent, copy, ignore=shutil.ignore_patterns("build"))
+    copy = project_copy(DEFINITION.parent, tmp_path_factory.mktemp("breakout") / "blinky")
     main = copy / "src" / "main.c"
     lines = main.read_text(encoding="utf-8").splitlines(keepends=True)
     main.write_text(

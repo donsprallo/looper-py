@@ -29,6 +29,8 @@ dev = [
     # library does not need them; their tests skip without them.
     "pyserial>=3.5",
     "python-can>=4.6.1",
+    # The suite over several workers: tests/in_parallel.py.
+    "pytest-xdist>=3.8",
 ]
 # The handbook in docs/: uv run --group docs sphinx-build -W docs docs/_build
 docs = [
@@ -56,6 +58,9 @@ packages = ["src/looper"]
 testpaths = ["tests"]
 # "tests" so that the stand-in inspector can be shared between directories.
 pythonpath = ["src", "tests"]
+markers = [
+    "alone: needs a quiet machine; tests/in_parallel.py runs it after the parallel part",
+]
 
 [tool.mypy]
 python_version = "3.13"

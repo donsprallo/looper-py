@@ -18,6 +18,7 @@ import pytest
 import looper
 from looper import EthernetFrame, EthernetLoss, mac_address
 from looper.decoding import tecmp
+from project_copies import project_copy
 from server_under_test import FIXTURES, run_alone, server_command
 
 NODE = FIXTURES / "ethernet_node"
@@ -111,8 +112,7 @@ def test_a_link_that_is_down_loses_what_the_firmware_sends(tmp_path: Path) -> No
 
 def _copied(folder: Path) -> Path:
     """A copy of the node without what was built of it: two of one fixture cannot run at once."""
-    shutil.copytree(NODE, folder, ignore=shutil.ignore_patterns("build", ".looper"))
-    return folder
+    return project_copy(NODE, folder)
 
 
 def test_two_simulations_at_once_keep_their_frames_apart(tmp_path: Path) -> None:
