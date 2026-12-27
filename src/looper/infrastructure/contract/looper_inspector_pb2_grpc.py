@@ -359,6 +359,11 @@ class InspectorStub:
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
                 response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RestartView.FromString,
                 _registered_method=True)
+        self.ObserveCrash = channel.unary_unary(
+                '/looper.inspector.v3.Inspector/ObserveCrash',
+                request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+                response_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CrashView.FromString,
+                _registered_method=True)
         self.ResetFirmware = channel.unary_unary(
                 '/looper.inspector.v3.Inspector/ResetFirmware',
                 request_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.ResetRequest.SerializeToString,
@@ -1379,6 +1384,15 @@ class InspectorServicer:
 
     def ObserveRestart(self, request, context):
         """Missing associated documentation comment in .proto file."""
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
+    def ObserveCrash(self, request, context):
+        """What ended the firmware (CAPABILITY_CRASH_VIEW). Answered without the
+        firmware, so a client that came later reads it too; crash_id 0 while
+        there is no crash. A client reads it once per RunState.crash_id.
+        """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
@@ -2628,6 +2642,11 @@ def add_InspectorServicer_to_server(servicer, server):
                     servicer.ObserveRestart,
                     request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
                     response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RestartView.SerializeToString,
+            ),
+            'ObserveCrash': grpc.unary_unary_rpc_method_handler(
+                    servicer.ObserveCrash,
+                    request_deserializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.FromString,
+                    response_serializer=looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CrashView.SerializeToString,
             ),
             'ResetFirmware': grpc.unary_unary_rpc_method_handler(
                     servicer.ResetFirmware,
@@ -4905,6 +4924,33 @@ class Inspector:
             '/looper.inspector.v3.Inspector/ObserveRestart',
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
             looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.RestartView.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def ObserveCrash(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/looper.inspector.v3.Inspector/ObserveCrash',
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.Empty.SerializeToString,
+            looper_dot_infrastructure_dot_contract_dot_looper__inspector__pb2.CrashView.FromString,
             options,
             channel_credentials,
             insecure,

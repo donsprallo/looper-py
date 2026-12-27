@@ -635,6 +635,12 @@ enum Capability {
   // still offers the faults of its analog channels; PinView.no_fault_text says why
   // its pins have none.
   CAPABILITY_INPUT_FAULTS = 76;
+  // ---- A crash of the running simulation (looper-srv docs/running.md, looper-srv#146) ----
+  // HALT_CRASH, RunState.crash_id, ObserveCrash and
+  // RestartView.sources_changed. The server stays when the firmware's process
+  // ends, and a client reads what happened and where. Free, in every
+  // simulation.
+  CAPABILITY_CRASH_VIEW = 77;
 }
 
 enum ServerMode {
@@ -775,6 +781,12 @@ message RunState {
   // Empty once the graph is applied or refused; a refusal then fills
   // models_problem_text.
   string models_starting_text = 32;
+  // The firmware crashed or ended its own process (CAPABILITY_CRASH_VIEW):
+  // a new number for each crash of this server, 0 while there is none. halt
+  // is then HALT_CRASH, hold_reason its sentence, and now_us where simulated
+  // time stood. The rest is ObserveCrash's, read once per number. A restart
+  // clears it.
+  uint64 crash_id = 33;
 }
 
 // The watchdog of the running life, as the runtime last noted it. Every
@@ -1341,6 +1353,8 @@ message JobEvent {
   string text = 3;
 }
 
+// source "crash": the firmware's process ended by itself, or the bench host
+// caught its fault; the last event of the recording.
 message Fault { string source = 1; string text = 2; }
 
 message RunEvent {
@@ -1846,6 +1860,10 @@ service Inspector {
   // ClearRecordings.
   rpc RestartSimulation(RestartRequest) returns (RestartView);
   rpc ObserveRestart(Empty) returns (RestartView);
+  // What ended the firmware (CAPABILITY_CRASH_VIEW). Answered without the
+  // firmware, so a client that came later reads it too; crash_id 0 while
+  // there is no crash. A client reads it once per RunState.crash_id.
+  rpc ObserveCrash(Empty) returns (CrashView);
 
   // ---- Reset and lives (CAPABILITY_RESET) ----
   // A reset is not a restart: the firmware begins a new life, simulated time
@@ -4690,6 +4708,10 @@ enum HaltKind {
   HALT_FAULT = 10;
   HALT_HANG = 11;
   HALT_BENCH = 12;        // another device of the bench stands
+  // The firmware's process ended by itself (CAPABILITY_CRASH_VIEW). text is
+  // the one sentence of everything refused until then: "The firmware crashed
+  // at 12.431 s. Restart to go on."; short_text "CRASH", "ASSERT" or "ENDED".
+  HALT_CRASH = 13;
 }
 
 message DebugFrame {
@@ -4723,7 +4745,7 @@ message DebugVariable {
 message DebugView {
   bool available = 1;         // a debugger can be attached at all
   bool attached = 2;
-  bool stopped = 3;
+  bool stopped = 3;            // the firmware stands: at a line, or for good after a crash (no stopped_at)
   string status_text = 4;
   DebugFrame stopped_at = 5;
   repeated BreakpointView breakpoints = 6;
@@ -4861,6 +4883,38 @@ message RestartView {
   PackagesState packages_state = 16;
   string packages_problem_text = 17;
   string packages_command = 18;
+  // CAPABILITY_CRASH_VIEW. While the firmware stands at a crash
+  // (RunState.crash_id): whether a source of the running build changed since
+  // it was built, looked at again within a second or two. A client then offers
+  // to build before it restarts. False while the simulation runs.
+  bool sources_changed = 19;
+}
+
+// Why the firmware's process ended by itself, in the server's words
+// (ObserveCrash). Every text but crash_id and failure may be empty.
+message CrashView {
+  uint64 crash_id = 1;            // as RunState.crash_id; 0: there is no crash
+  // "The firmware crashed", "An assertion failed", "The firmware ended".
+  string title_text = 2;
+  string at_text = 3;             // "at 12.431 s"
+  // reason_text, place, fails_at_us and frames. With a place there is at
+  // least one frame, without a function where only the line is known. The
+  // paths are ListSources' ones, to open the file; a finding's are the
+  // project's.
+  ScenarioFailure failure = 4;
+  // How to learn where it happened; empty when failure.place says it.
+  string advice_text = 5;
+  // From the second crash of the same kind and place with one build on:
+  // "Crashed again at the same place, 3 times with this build. Change the
+  // code before you restart."
+  string repeat_text = 6;
+  // "Sanitizer report" or "Error output"; empty with an empty report.
+  string report_title = 7;
+  string report_text = 8;         // without this computer's folders
+  // For the status line: "Crashed at 12.431 s · recording kept until
+  // Restart", or how much of the time before it the recording lacks.
+  string status_text = 9;
+  string copy_text = 10;          // the whole report, to paste into an issue
 }
 
 // A power-cut sweep over the flash (DescribePowerCutSweep; Pro).

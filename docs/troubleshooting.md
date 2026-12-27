@@ -97,9 +97,13 @@ A test behaves as if an old firmware were running, with `build=False`
   is stuck, `looper.SimulationUnreachableError: the server's event log did not
   reach the end of the window in time` follows after 10 seconds.
 
-`looper.SimulationUnreachableError: The simulation closed the channel`
-: The firmware stopped -- it crashed, called `exit`, or was killed. What it
-  printed is in the test's error output.
+`looper.SimulationRefusedError: The firmware crashed at 12.431 s. Restart to go on.`
+: The firmware's process ended by itself: it crashed, an `assert` failed, or it
+  called `exit`. The call that ran into it names the reason, every later one says
+  this sentence. What the firmware printed is in the test's error output. The
+  recording is kept until `simulation.restart()`. An older server ends together
+  with its firmware: then it is `looper.SimulationUnreachableError: The
+  simulation closed the channel`.
 
 ## When a report surprises you
 

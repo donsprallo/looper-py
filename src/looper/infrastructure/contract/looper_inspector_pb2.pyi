@@ -141,6 +141,7 @@ class Capability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CAPABILITY_SCHEMATIC_LIVE: _ClassVar[Capability]
     CAPABILITY_FUZZING: _ClassVar[Capability]
     CAPABILITY_INPUT_FAULTS: _ClassVar[Capability]
+    CAPABILITY_CRASH_VIEW: _ClassVar[Capability]
 
 class ServerMode(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -478,6 +479,7 @@ class HaltKind(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     HALT_FAULT: _ClassVar[HaltKind]
     HALT_HANG: _ClassVar[HaltKind]
     HALT_BENCH: _ClassVar[HaltKind]
+    HALT_CRASH: _ClassVar[HaltKind]
 
 class PackagesState(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -989,6 +991,7 @@ CAPABILITY_SCHEMATIC_VIEW: Capability
 CAPABILITY_SCHEMATIC_LIVE: Capability
 CAPABILITY_FUZZING: Capability
 CAPABILITY_INPUT_FAULTS: Capability
+CAPABILITY_CRASH_VIEW: Capability
 SERVER_MODE_SIMULATION: ServerMode
 SERVER_MODE_STATIC: ServerMode
 SERVER_MODE_HARDWARE: ServerMode
@@ -1212,6 +1215,7 @@ HALT_IMAGE_BREAK: HaltKind
 HALT_FAULT: HaltKind
 HALT_HANG: HaltKind
 HALT_BENCH: HaltKind
+HALT_CRASH: HaltKind
 PACKAGES_STATE_NONE: PackagesState
 PACKAGES_STATE_FITS: PackagesState
 PACKAGES_STATE_LOCK_MISSING: PackagesState
@@ -1774,7 +1778,7 @@ class RunReply(_message.Message):
     def __init__(self, ack: _Optional[_Union[Ack, _Mapping]] = ..., state: _Optional[_Union[RunState, _Mapping]] = ...) -> None: ...
 
 class RunState(_message.Message):
-    __slots__ = ("now_us", "mode", "pace_ratio", "behind_us", "slipped_us", "epoch", "next_event_seq", "pass_cost_us", "target_us", "queued_commands", "hold_reason", "life", "resets", "life_text", "watchdog", "reset_loop_text", "power_cut_text", "time_model", "bench_text", "peer_stop_text", "bench_chip_text", "bench_chip_hover_text", "open_breakouts", "breakout_clock_text", "breakout_clock_hover_text", "breakout_traffic_text", "breakout_traffic_hover_text", "halt", "models_problem_text", "pace_note_text", "pace_hover_text", "models_starting_text")
+    __slots__ = ("now_us", "mode", "pace_ratio", "behind_us", "slipped_us", "epoch", "next_event_seq", "pass_cost_us", "target_us", "queued_commands", "hold_reason", "life", "resets", "life_text", "watchdog", "reset_loop_text", "power_cut_text", "time_model", "bench_text", "peer_stop_text", "bench_chip_text", "bench_chip_hover_text", "open_breakouts", "breakout_clock_text", "breakout_clock_hover_text", "breakout_traffic_text", "breakout_traffic_hover_text", "halt", "models_problem_text", "pace_note_text", "pace_hover_text", "models_starting_text", "crash_id")
     NOW_US_FIELD_NUMBER: _ClassVar[int]
     MODE_FIELD_NUMBER: _ClassVar[int]
     PACE_RATIO_FIELD_NUMBER: _ClassVar[int]
@@ -1807,6 +1811,7 @@ class RunState(_message.Message):
     PACE_NOTE_TEXT_FIELD_NUMBER: _ClassVar[int]
     PACE_HOVER_TEXT_FIELD_NUMBER: _ClassVar[int]
     MODELS_STARTING_TEXT_FIELD_NUMBER: _ClassVar[int]
+    CRASH_ID_FIELD_NUMBER: _ClassVar[int]
     now_us: int
     mode: ClockMode
     pace_ratio: float
@@ -1839,7 +1844,8 @@ class RunState(_message.Message):
     pace_note_text: str
     pace_hover_text: str
     models_starting_text: str
-    def __init__(self, now_us: _Optional[int] = ..., mode: _Optional[_Union[ClockMode, str]] = ..., pace_ratio: _Optional[float] = ..., behind_us: _Optional[int] = ..., slipped_us: _Optional[int] = ..., epoch: _Optional[int] = ..., next_event_seq: _Optional[int] = ..., pass_cost_us: _Optional[int] = ..., target_us: _Optional[int] = ..., queued_commands: _Optional[int] = ..., hold_reason: _Optional[str] = ..., life: _Optional[int] = ..., resets: _Optional[int] = ..., life_text: _Optional[str] = ..., watchdog: _Optional[_Union[WatchdogState, _Mapping]] = ..., reset_loop_text: _Optional[str] = ..., power_cut_text: _Optional[str] = ..., time_model: _Optional[_Union[TimeModelState, _Mapping]] = ..., bench_text: _Optional[str] = ..., peer_stop_text: _Optional[str] = ..., bench_chip_text: _Optional[str] = ..., bench_chip_hover_text: _Optional[str] = ..., open_breakouts: _Optional[int] = ..., breakout_clock_text: _Optional[str] = ..., breakout_clock_hover_text: _Optional[str] = ..., breakout_traffic_text: _Optional[str] = ..., breakout_traffic_hover_text: _Optional[str] = ..., halt: _Optional[_Union[HaltView, _Mapping]] = ..., models_problem_text: _Optional[str] = ..., pace_note_text: _Optional[str] = ..., pace_hover_text: _Optional[str] = ..., models_starting_text: _Optional[str] = ...) -> None: ...
+    crash_id: int
+    def __init__(self, now_us: _Optional[int] = ..., mode: _Optional[_Union[ClockMode, str]] = ..., pace_ratio: _Optional[float] = ..., behind_us: _Optional[int] = ..., slipped_us: _Optional[int] = ..., epoch: _Optional[int] = ..., next_event_seq: _Optional[int] = ..., pass_cost_us: _Optional[int] = ..., target_us: _Optional[int] = ..., queued_commands: _Optional[int] = ..., hold_reason: _Optional[str] = ..., life: _Optional[int] = ..., resets: _Optional[int] = ..., life_text: _Optional[str] = ..., watchdog: _Optional[_Union[WatchdogState, _Mapping]] = ..., reset_loop_text: _Optional[str] = ..., power_cut_text: _Optional[str] = ..., time_model: _Optional[_Union[TimeModelState, _Mapping]] = ..., bench_text: _Optional[str] = ..., peer_stop_text: _Optional[str] = ..., bench_chip_text: _Optional[str] = ..., bench_chip_hover_text: _Optional[str] = ..., open_breakouts: _Optional[int] = ..., breakout_clock_text: _Optional[str] = ..., breakout_clock_hover_text: _Optional[str] = ..., breakout_traffic_text: _Optional[str] = ..., breakout_traffic_hover_text: _Optional[str] = ..., halt: _Optional[_Union[HaltView, _Mapping]] = ..., models_problem_text: _Optional[str] = ..., pace_note_text: _Optional[str] = ..., pace_hover_text: _Optional[str] = ..., models_starting_text: _Optional[str] = ..., crash_id: _Optional[int] = ...) -> None: ...
 
 class WatchdogState(_message.Message):
     __slots__ = ("running", "timeout_us", "last_kick_us", "deadline_us", "remaining_us", "kicks", "is_close", "remaining_text", "last_kick_text", "text")
@@ -5883,7 +5889,7 @@ class BuildResult(_message.Message):
     def __init__(self, failed: _Optional[bool] = ..., title_text: _Optional[str] = ..., summary_text: _Optional[str] = ..., diagnostics: _Optional[_Iterable[_Union[BuildDiagnostic, _Mapping]]] = ..., output: _Optional[str] = ..., command: _Optional[str] = ...) -> None: ...
 
 class RestartView(_message.Message):
-    __slots__ = ("phase", "can_restart", "restart_unavailable", "can_rebuild", "rebuild_unavailable", "last_build", "generation", "done_text", "refused_text", "refused_parameter", "pending_time_model_text", "counting", "can_count", "count_unavailable", "pending_build_text", "packages_state", "packages_problem_text", "packages_command")
+    __slots__ = ("phase", "can_restart", "restart_unavailable", "can_rebuild", "rebuild_unavailable", "last_build", "generation", "done_text", "refused_text", "refused_parameter", "pending_time_model_text", "counting", "can_count", "count_unavailable", "pending_build_text", "packages_state", "packages_problem_text", "packages_command", "sources_changed")
     PHASE_FIELD_NUMBER: _ClassVar[int]
     CAN_RESTART_FIELD_NUMBER: _ClassVar[int]
     RESTART_UNAVAILABLE_FIELD_NUMBER: _ClassVar[int]
@@ -5902,6 +5908,7 @@ class RestartView(_message.Message):
     PACKAGES_STATE_FIELD_NUMBER: _ClassVar[int]
     PACKAGES_PROBLEM_TEXT_FIELD_NUMBER: _ClassVar[int]
     PACKAGES_COMMAND_FIELD_NUMBER: _ClassVar[int]
+    SOURCES_CHANGED_FIELD_NUMBER: _ClassVar[int]
     phase: RestartPhase
     can_restart: bool
     restart_unavailable: str
@@ -5920,7 +5927,32 @@ class RestartView(_message.Message):
     packages_state: PackagesState
     packages_problem_text: str
     packages_command: str
-    def __init__(self, phase: _Optional[_Union[RestartPhase, str]] = ..., can_restart: _Optional[bool] = ..., restart_unavailable: _Optional[str] = ..., can_rebuild: _Optional[bool] = ..., rebuild_unavailable: _Optional[str] = ..., last_build: _Optional[_Union[BuildResult, _Mapping]] = ..., generation: _Optional[int] = ..., done_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., refused_parameter: _Optional[str] = ..., pending_time_model_text: _Optional[str] = ..., counting: _Optional[bool] = ..., can_count: _Optional[bool] = ..., count_unavailable: _Optional[str] = ..., pending_build_text: _Optional[str] = ..., packages_state: _Optional[_Union[PackagesState, str]] = ..., packages_problem_text: _Optional[str] = ..., packages_command: _Optional[str] = ...) -> None: ...
+    sources_changed: bool
+    def __init__(self, phase: _Optional[_Union[RestartPhase, str]] = ..., can_restart: _Optional[bool] = ..., restart_unavailable: _Optional[str] = ..., can_rebuild: _Optional[bool] = ..., rebuild_unavailable: _Optional[str] = ..., last_build: _Optional[_Union[BuildResult, _Mapping]] = ..., generation: _Optional[int] = ..., done_text: _Optional[str] = ..., refused_text: _Optional[str] = ..., refused_parameter: _Optional[str] = ..., pending_time_model_text: _Optional[str] = ..., counting: _Optional[bool] = ..., can_count: _Optional[bool] = ..., count_unavailable: _Optional[str] = ..., pending_build_text: _Optional[str] = ..., packages_state: _Optional[_Union[PackagesState, str]] = ..., packages_problem_text: _Optional[str] = ..., packages_command: _Optional[str] = ..., sources_changed: _Optional[bool] = ...) -> None: ...
+
+class CrashView(_message.Message):
+    __slots__ = ("crash_id", "title_text", "at_text", "failure", "advice_text", "repeat_text", "report_title", "report_text", "status_text", "copy_text")
+    CRASH_ID_FIELD_NUMBER: _ClassVar[int]
+    TITLE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    AT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    FAILURE_FIELD_NUMBER: _ClassVar[int]
+    ADVICE_TEXT_FIELD_NUMBER: _ClassVar[int]
+    REPEAT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    REPORT_TITLE_FIELD_NUMBER: _ClassVar[int]
+    REPORT_TEXT_FIELD_NUMBER: _ClassVar[int]
+    STATUS_TEXT_FIELD_NUMBER: _ClassVar[int]
+    COPY_TEXT_FIELD_NUMBER: _ClassVar[int]
+    crash_id: int
+    title_text: str
+    at_text: str
+    failure: ScenarioFailure
+    advice_text: str
+    repeat_text: str
+    report_title: str
+    report_text: str
+    status_text: str
+    copy_text: str
+    def __init__(self, crash_id: _Optional[int] = ..., title_text: _Optional[str] = ..., at_text: _Optional[str] = ..., failure: _Optional[_Union[ScenarioFailure, _Mapping]] = ..., advice_text: _Optional[str] = ..., repeat_text: _Optional[str] = ..., report_title: _Optional[str] = ..., report_text: _Optional[str] = ..., status_text: _Optional[str] = ..., copy_text: _Optional[str] = ...) -> None: ...
 
 class PowerCutSweepRequest(_message.Message):
     __slots__ = ("every_bytes", "during", "off_for_us", "total_bytes")
