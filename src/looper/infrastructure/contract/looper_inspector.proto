@@ -902,7 +902,10 @@ message EventBatch {
   repeated Event events = 2;
   // Ranges this client will not get, exact in event_seq and sim_us. Per
   // client: other clients may have them. The server's own log is lossless up
-  // to its retention (HELD and MAX stop the run before the ring overflows).
+  // to its retention in every clock mode: the firmware waits, its time
+  // standing still, until the server has read what it recorded. It never
+  // waits for a client: one that reads so slowly that the log forgets what it
+  // has yet to read gets a range of RETENTION here.
   repeated Lost lost = 3;
   // First event_seq the client should ask for next.
   uint64 next_event_seq = 4;
@@ -1142,7 +1145,8 @@ message Lost {
   repeated RingLossView rings = 6;
 }
 
-// What one ring of the simulation dropped to make room before it was read.
+// What one ring of the simulation dropped to make room about the time of the
+// gap. It counts what had been read as well, so it can exceed the gap.
 message RingLossView {
   string ring = 1;   // interrupts, dma, exchanges, samples, pins, calls, ...
   uint64 dropped = 2;
@@ -1154,8 +1158,12 @@ message RingLossView {
 
 enum LossReason {
   LOSS_REASON_UNSPECIFIED = 0;
-  LOSS_REASON_RING_FULL = 1;       // the simulation's ring was overwritten (PACED only)
-  LOSS_REASON_CLIENT_TOO_SLOW = 2; // this client's buffer overflowed
+  // The simulation's ring was overwritten before the server read it: with a
+  // looper-rt up to v0.43.0, whose firmware does not wait for every ring.
+  // With a later one only by a single pass of the firmware that records more than a
+  // million events, or on a computer out of memory.
+  LOSS_REASON_RING_FULL = 1;
+  LOSS_REASON_CLIENT_TOO_SLOW = 2; // this client's buffer overflowed; looper-srv has none and says RETENTION
   LOSS_REASON_RETENTION = 3;       // older than the server keeps
 }
 
